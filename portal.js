@@ -1,0 +1,1066 @@
+/* ==========================================================================
+   ClickAstra Portal — Dual Adapter (Real Supabase Cloud + Local Preview Mode)
+   - Zero alert()/confirm()/prompt()
+   - Strict HTML escaping & URL validation against XSS
+   - Real RLS security when connected to Supabase (see supabase-schema.sql)
+   ========================================================================== */
+
+(() => {
+  const CFG = window.CLICKASTRA_CONFIG || {};
+  const STUDIO_WA = CFG.STUDIO_WHATSAPP || "917651841247";
+  const HAS_CLOUD = Boolean(
+    CFG.SUPABASE_URL &&
+      CFG.SUPABASE_ANON_KEY &&
+      CFG.SUPABASE_URL.startsWith("https://") &&
+      !CFG.SUPABASE_URL.includes("your-project")
+  );
+
+  const LOCAL_KEYS = {
+    USERS: "clickastra_local_users_v1",
+    SESSION: "clickastra_local_session_v1",
+    BOOKINGS: "clickastra_local_bookings_v1"
+  };
+
+  /* ---------- Safe Utilities ---------- */
+  function esc(val) {
+    return String(val ?? "").replace(/[&<>"']/g, (ch) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[ch]));
+  }
+
+  function safeUrl(raw) {
+    const url = String(raw ?? "").trim();
+    if (!url) return "";
+    try {
+      const parsed = new URL(url);
+      return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.href : "";
+    } catch {
+      return "";
+    }
+  }
+
+  function formatINR(num) {
+    const n = Number(num) || 0;
+    return "₹" + new Intl.NumberFormat("en-IN").format(n);
+  }
+
+  function formatDate(dateStr) {
+    if (!dateStr) return "TBD";
+    const d = new Date(`${dateStr}T00:00:00`);
+    if (Number.isNaN(d.getTime())) return dateStr;
+    return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  }
+
+  function csvCell(val) {
+    let s = String(val ?? "").replace(/\r?\n/g, " ");
+    if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+    return `"${s.replace(/"/g, '""')}"`;
+  }
+
+  function normalizeWaPhone(raw) {
+    const digits = String(raw ?? "").replace(/\D/g, "");
+    if (!digits) return "";
+    return digits.length === 10 ? `91${digits}` : digits;
+  }
+
+  async function hashPassword(pw, salt) {
+    const data = new TextEncoder().encode(`${salt}::${pw}`);
+    if (window.crypto?.subtle) {
+      const digest = await window.crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+    let h = 2166136261;
+    for (let i = 0; i < data.length; i++) {
+      h ^= data[i];
+      h = Math.imul(h, 16777619);
+    }
+    return `fnv_${(h >>> 0).toString(16)}`;
+  }
+
+  function randomId() {
+    if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+    return `id_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+  }
+
+  /* ---------- Toast ---------- */
+  const toastEl = document.getElementById("toast");
+  let toastTimer = null;
+  function showToast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add("is-visible");
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => toastEl.classList.remove("is-visible"), 2600);
+  }
+
+  /* ==========================================================================
+     Adapter 1: Real Supabase Cloud Auth + PostgreSQL
+     ========================================================================== */
+  function createSupabaseAdapter() {
+    const sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
+
+    async function loadProfile(user) {
+      const { data, error } = await sb
+        .from("profiles")
+        .select("*")
+        .eq("id", user.id)
+        .single();
+      if (error || !data) {
+        return {
+          id: user.id,
+          full_name: user.user_metadata?.full_name || user.email.split("@")[0],
+          phone: user.user_metadata?.phone || "",
+          email: user.email,
+          role: "client"
+        };
+      }
+      return data;
+    }
+
+    return {
+      isDemo: false,
+      async getSession() {
+        const { data, error } = await sb.auth.getSession();
+        if (error || !data?.session?.user) return null;
+        const user = data.session.user;
+        const profile = await loadProfile(user);
+        return { user, profile };
+      },
+      async signUp({ fullName, phone, email, password }) {
+        const { data, error } = await sb.auth.signUp({
+          email,
+          password,
+          options: { data: { full_name: fullName, phone } }
+        });
+        if (error) throw error;
+        if (!data.session) {
+          return { needsVerification: true };
+        }
+        const profile = await loadProfile(data.user);
+        return { user: data.user, profile };
+      },
+      async signIn({ email, password }) {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        const profile = await loadProfile(data.user);
+        return { user: data.user, profile };
+      },
+      async signOut() {
+        await sb.auth.signOut();
+      },
+      async updateProfile({ id, fullName, phone }) {
+        const { data, error } = await sb
+          .from("profiles")
+          .update({ full_name: fullName, phone })
+          .eq("id", id)
+          .select("*")
+          .single();
+        if (error) throw error;
+        return data;
+      },
+      async listBookings() {
+        const { data, error } = await sb
+          .from("bookings")
+          .select("*")
+          .order("event_date", { ascending: true });
+        if (error) throw error;
+        return data || [];
+      },
+      async createBooking(payload) {
+        const { data, error } = await sb.from("bookings").insert(payload).select("*").single();
+        if (error) throw error;
+        return data;
+      },
+      async updateBooking(id, patch) {
+        const { data, error } = await sb
+          .from("bookings")
+          .update(patch)
+          .eq("id", id)
+          .select("*")
+          .single();
+        if (error) throw error;
+        return data;
+      },
+      async deleteBooking(id) {
+        const { error } = await sb.from("bookings").delete().eq("id", id);
+        if (error) throw error;
+      }
+    };
+  }
+
+  /* ==========================================================================
+     Adapter 2: Local Preview Mode (Browser Storage Only — Pre-Supabase Setup)
+     ========================================================================== */
+  function createLocalPreviewAdapter() {
+    function readJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+    function writeJSON(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+
+    function ensureSeedData() {
+      const existing = readJSON(LOCAL_KEYS.BOOKINGS, null);
+      if (existing !== null) {
+        const cleaned = existing.map((b) =>
+          b.id === "demo_ealbum_1" || b.user_id === "__demo_client__"
+            ? {
+                ...b,
+                id: randomId(),
+                user_id: "sample_client_1",
+                client_name: "[Sample] Ankit & Neha",
+                client_email: "",
+                event_date: "2027-02-14",
+                status: "confirmed",
+                advance_paid: 25000,
+                gallery_url: "",
+                admin_notes: "Drone & leather-box album noted.",
+                notes: "Sample preview entry — delete or edit freely."
+              }
+            : b
+        );
+        writeJSON(LOCAL_KEYS.BOOKINGS, cleaned);
+        return;
+      }
+      const sample = [
+        {
+          id: randomId(),
+          user_id: "sample_client_1",
+          client_name: "[Sample] Ankit & Neha",
+          client_phone: "9800000001",
+          client_email: "",
+          event_date: "2027-02-14",
+          event_city: "Rath, Hamirpur",
+          event_type: "Haldi, Mehndi & Wedding",
+          package_name: "Premium Wedding Package (₹75,000)",
+          package_price: 75000,
+          advance_paid: 25000,
+          status: "confirmed",
+          notes: "Sample preview entry — delete or edit freely.",
+          admin_notes: "Drone & leather-box album noted.",
+          gallery_url: "",
+          created_at: new Date().toISOString()
+        },
+        {
+          id: randomId(),
+          user_id: "sample_client_2",
+          client_name: "[Sample] Rohit & Pooja",
+          client_phone: "9800000002",
+          client_email: "",
+          event_date: "2027-02-28",
+          event_city: "Orchha, Jhansi",
+          event_type: "Destination Multi-Day Wedding",
+          package_name: "Super Elite Wedding Package (₹1,20,000)",
+          package_price: 120000,
+          advance_paid: 40000,
+          status: "confirmed",
+          notes: "Sample preview entry — LED wall + crane confirmed.",
+          admin_notes: "5 Instagram reels scheduled.",
+          gallery_url: "",
+          created_at: new Date().toISOString()
+        },
+        {
+          id: randomId(),
+          user_id: "sample_client_3",
+          client_name: "[Sample] Aman & Kavya",
+          client_phone: "9800000003",
+          client_email: "",
+          event_date: "2027-03-11",
+          event_city: "Charkhari, Mahoba",
+          event_type: "Full Wedding Coverage",
+          package_name: "Standard Wedding Package (₹60,000)",
+          package_price: 60000,
+          advance_paid: 0,
+          status: "pending",
+          notes: "Sample inquiry waiting for confirmation.",
+          admin_notes: "",
+          gallery_url: "",
+          created_at: new Date().toISOString()
+        }
+      ];
+      writeJSON(LOCAL_KEYS.BOOKINGS, sample);
+    }
+
+    ensureSeedData();
+
+    return {
+      isDemo: true,
+      async getSession() {
+        const sessionId = localStorage.getItem(LOCAL_KEYS.SESSION);
+        if (!sessionId) return null;
+        if (sessionId === "__demo_admin__") {
+          const adminProfile = readJSON("clickastra_demo_admin_profile", {
+            id: "__demo_admin__",
+            full_name: CFG.OWNER_NAME || "Hariom Shakhya",
+            phone: "7651841247",
+            email: "admin-preview@clickastra.local",
+            role: "admin"
+          });
+          return { user: { id: adminProfile.id, email: adminProfile.email }, profile: adminProfile };
+        }
+        const users = readJSON(LOCAL_KEYS.USERS, []);
+        const found = users.find((u) => u.id === sessionId);
+        if (!found) return null;
+        return {
+          user: { id: found.id, email: found.email },
+          profile: { id: found.id, full_name: found.full_name, phone: found.phone, email: found.email, role: "client" }
+        };
+      },
+      async signUp({ fullName, phone, email, password }) {
+        const users = readJSON(LOCAL_KEYS.USERS, []);
+        const cleanEmail = email.toLowerCase();
+        if (users.some((u) => u.email === cleanEmail)) {
+          throw new Error("An account with this email already exists on this device.");
+        }
+        const salt = randomId();
+        const hash = await hashPassword(password, salt);
+        const newUser = {
+          id: randomId(),
+          full_name: fullName,
+          phone,
+          email: cleanEmail,
+          salt,
+          hash,
+          role: "client",
+          created_at: new Date().toISOString()
+        };
+        users.push(newUser);
+        writeJSON(LOCAL_KEYS.USERS, users);
+        localStorage.setItem(LOCAL_KEYS.SESSION, newUser.id);
+        return {
+          user: { id: newUser.id, email: newUser.email },
+          profile: { id: newUser.id, full_name: fullName, phone, email: cleanEmail, role: "client" }
+        };
+      },
+      async signIn({ email, password }) {
+        const users = readJSON(LOCAL_KEYS.USERS, []);
+        const cleanEmail = email.toLowerCase();
+        const found = users.find((u) => u.email === cleanEmail);
+        if (!found) throw new Error("No account found for this email. Please create an account first.");
+        const hash = await hashPassword(password, found.salt);
+        if (hash !== found.hash) throw new Error("Incorrect password. Please try again.");
+        localStorage.setItem(LOCAL_KEYS.SESSION, found.id);
+        return {
+          user: { id: found.id, email: found.email },
+          profile: { id: found.id, full_name: found.full_name, phone: found.phone, email: found.email, role: "client" }
+        };
+      },
+      async signInDemoAdmin() {
+        localStorage.setItem(LOCAL_KEYS.SESSION, "__demo_admin__");
+        return this.getSession();
+      },
+      async signOut() {
+        localStorage.removeItem(LOCAL_KEYS.SESSION);
+      },
+      async updateProfile({ id, fullName, phone }) {
+        if (id === "__demo_admin__") {
+          const updated = {
+            id,
+            full_name: fullName,
+            phone,
+            email: "admin-preview@clickastra.local",
+            role: "admin"
+          };
+          writeJSON("clickastra_demo_admin_profile", updated);
+          return updated;
+        }
+        const users = readJSON(LOCAL_KEYS.USERS, []);
+        const idx = users.findIndex((u) => u.id === id);
+        if (idx === -1) throw new Error("Account not found.");
+        users[idx].full_name = fullName;
+        users[idx].phone = phone;
+        writeJSON(LOCAL_KEYS.USERS, users);
+        return { id, full_name: fullName, phone, email: users[idx].email, role: "client" };
+      },
+      async listBookings(currentProfile) {
+        const all = readJSON(LOCAL_KEYS.BOOKINGS, []);
+        if (currentProfile.role === "admin") return all;
+        return all.filter((b) => b.user_id === currentProfile.id);
+      },
+      async createBooking(payload) {
+        const all = readJSON(LOCAL_KEYS.BOOKINGS, []);
+        const row = { id: randomId(), ...payload, created_at: new Date().toISOString() };
+        all.push(row);
+        writeJSON(LOCAL_KEYS.BOOKINGS, all);
+        return row;
+      },
+      async updateBooking(id, patch) {
+        const all = readJSON(LOCAL_KEYS.BOOKINGS, []);
+        const idx = all.findIndex((b) => b.id === id);
+        if (idx === -1) throw new Error("Booking not found.");
+        all[idx] = { ...all[idx], ...patch, updated_at: new Date().toISOString() };
+        writeJSON(LOCAL_KEYS.BOOKINGS, all);
+        return all[idx];
+      },
+      async deleteBooking(id) {
+        const all = readJSON(LOCAL_KEYS.BOOKINGS, []).filter((b) => b.id !== id);
+        writeJSON(LOCAL_KEYS.BOOKINGS, all);
+      }
+    };
+  }
+
+  /* ---------- Init ---------- */
+  const useCloud = HAS_CLOUD && Boolean(window.supabase?.createClient);
+  const api = useCloud ? createSupabaseAdapter() : createLocalPreviewAdapter();
+
+  let currentUser = null;
+  let currentProfile = null;
+  let bookings = [];
+  let deleteConfirmArmed = false;
+
+  /* ---------- DOM Refs ---------- */
+  const modePill = document.getElementById("modePill");
+  const demoBanner = document.getElementById("demoBanner");
+  const demoLoginBox = document.getElementById("demoLoginBox");
+  const demoAdminBtn = document.getElementById("demoAdminBtn");
+  const signOutBtn = document.getElementById("signOutBtn");
+  const loadingView = document.getElementById("loadingView");
+  const authView = document.getElementById("authView");
+  const dashboardView = document.getElementById("dashboardView");
+
+  const authTabs = document.querySelectorAll(".auth-tab");
+  const signInForm = document.getElementById("signInForm");
+  const signUpForm = document.getElementById("signUpForm");
+  const loginError = document.getElementById("loginError");
+  const regError = document.getElementById("regError");
+  const regSuccess = document.getElementById("regSuccess");
+
+  const dashRoleEyebrow = document.getElementById("dashRoleEyebrow");
+  const dashUserName = document.getElementById("dashUserName");
+  const dashSubtitle = document.getElementById("dashSubtitle");
+  const exportCsvBtn = document.getElementById("exportCsvBtn");
+  const kpiGrid = document.getElementById("kpiGrid");
+  const upcomingPanel = document.getElementById("upcomingPanel");
+  const upcomingCount = document.getElementById("upcomingCount");
+  const upcomingStrip = document.getElementById("upcomingStrip");
+  const searchInput = document.getElementById("searchInput");
+  const statusFilter = document.getElementById("statusFilter");
+  const sortSelect = document.getElementById("sortSelect");
+  const bookingsContainer = document.getElementById("bookingsContainer");
+
+  const bookingModal = document.getElementById("bookingModal");
+  const bookingModalTitle = document.getElementById("bookingModalTitle");
+  const portalBookingForm = document.getElementById("portalBookingForm");
+  const editBookingId = document.getElementById("editBookingId");
+  const adminFields = document.getElementById("adminFields");
+  const bPackage = document.getElementById("bPackage");
+  const bPrice = document.getElementById("bPrice");
+  const bAdvance = document.getElementById("bAdvance");
+  const balancePreview = document.getElementById("balancePreview");
+  const deleteBookingBtn = document.getElementById("deleteBookingBtn");
+  const bookingFormError = document.getElementById("bookingFormError");
+
+  const profileModal = document.getElementById("profileModal");
+  const profileForm = document.getElementById("profileForm");
+  const profileError = document.getElementById("profileError");
+
+  /* Mode Indicators */
+  if (api.isDemo) {
+    modePill.textContent = "Preview Mode";
+    modePill.classList.add("mode-pill--demo");
+    demoBanner.hidden = false;
+    demoLoginBox.hidden = false;
+  } else {
+    modePill.textContent = "Cloud Synced";
+    modePill.classList.add("mode-pill--cloud");
+    demoBanner.hidden = true;
+    demoLoginBox.hidden = true;
+  }
+
+  /* ---------- Modal Helpers ---------- */
+  function openModal(el) {
+    el.hidden = false;
+    document.body.classList.add("no-scroll");
+  }
+  function closeModal(el) {
+    el.hidden = true;
+    document.body.classList.remove("no-scroll");
+    deleteConfirmArmed = false;
+    deleteBookingBtn.classList.remove("is-confirming");
+    deleteBookingBtn.textContent = "Delete Booking";
+  }
+  document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = document.getElementById(btn.dataset.closeModal);
+      if (target) closeModal(target);
+    });
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (!bookingModal.hidden) closeModal(bookingModal);
+      if (!profileModal.hidden) closeModal(profileModal);
+    }
+  });
+
+  /* ---------- Auth Tabs ---------- */
+  function switchAuthTab(tabName) {
+    authTabs.forEach((btn) => {
+      const active = btn.dataset.authTab === tabName;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", String(active));
+    });
+    signInForm.hidden = tabName !== "signin";
+    signUpForm.hidden = tabName !== "signup";
+    loginError.hidden = true;
+    regError.hidden = true;
+    regSuccess.hidden = true;
+  }
+  authTabs.forEach((btn) => btn.addEventListener("click", () => switchAuthTab(btn.dataset.authTab)));
+
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("mode") === "signup") switchAuthTab("signup");
+
+  /* ---------- View Switching ---------- */
+  function showAuth() {
+    loadingView.hidden = true;
+    dashboardView.hidden = true;
+    signOutBtn.hidden = true;
+    authView.hidden = false;
+  }
+
+  async function showDashboard(session) {
+    currentUser = session.user;
+    currentProfile = session.profile;
+    const isAdmin = currentProfile.role === "admin";
+
+    loadingView.hidden = true;
+    authView.hidden = true;
+    dashboardView.hidden = false;
+    signOutBtn.hidden = false;
+    exportCsvBtn.hidden = !isAdmin;
+
+    dashRoleEyebrow.textContent = isAdmin ? "Studio Admin Dashboard" : "Client Booking Diary";
+    dashUserName.textContent = currentProfile.full_name || currentProfile.email.split("@")[0];
+    dashSubtitle.textContent = isAdmin
+      ? "Manage all ClickAstra weddings, confirmation status, advance payments & gallery delivery links."
+      : `Signed in as ${currentProfile.email} — track all your booked weddings & updates here.`;
+
+    await refreshBookings();
+  }
+
+  async function refreshBookings() {
+    try {
+      bookings = await api.listBookings(currentProfile);
+      renderDashboard();
+    } catch (err) {
+      showToast(err.message || "Could not load bookings.");
+    }
+  }
+
+  /* ---------- Render KPIs, Upcoming & Cards ---------- */
+  function renderDashboard() {
+    const isAdmin = currentProfile?.role === "admin";
+    const active = bookings.filter((b) => b.status !== "cancelled");
+    const confirmed = bookings.filter((b) => b.status === "confirmed");
+    const pending = bookings.filter((b) => b.status === "pending");
+    const completed = bookings.filter((b) => b.status === "completed");
+    const totalAdvance = active.reduce((s, b) => s + (Number(b.advance_paid) || 0), 0);
+    const totalBalance = active.reduce(
+      (s, b) => s + Math.max(0, (Number(b.package_price) || 0) - (Number(b.advance_paid) || 0)),
+      0
+    );
+
+    kpiGrid.className = `kpi-grid ${isAdmin ? "kpi-grid--admin" : "kpi-grid--client"}`;
+    const kpis = isAdmin
+      ? [
+          { label: "Total Bookings", value: bookings.length, gold: true },
+          { label: "Confirmed", value: confirmed.length },
+          { label: "Pending", value: pending.length },
+          { label: "Completed", value: completed.length },
+          { label: "Advance Received", value: formatINR(totalAdvance), gold: true },
+          { label: "Balance Pending", value: formatINR(totalBalance) }
+        ]
+      : [
+          { label: "Total Bookings", value: bookings.length, gold: true },
+          { label: "Confirmed Weddings", value: confirmed.length },
+          { label: "Completed", value: completed.length },
+          { label: "Balance Pending", value: formatINR(totalBalance), gold: true }
+        ];
+
+    kpiGrid.innerHTML = kpis
+      .map(
+        (k) => `
+        <div class="kpi-card ${k.gold ? "kpi-card--gold" : ""}">
+          <span class="kpi-card__label">${esc(k.label)}</span>
+          <span class="kpi-card__value">${esc(k.value)}</span>
+        </div>`
+      )
+      .join("");
+
+    /* Upcoming Confirmed Dates */
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const upcoming = confirmed
+      .filter((b) => new Date(`${b.event_date}T00:00:00`) >= today)
+      .sort((a, b) => String(a.event_date).localeCompare(String(b.event_date)))
+      .slice(0, 4);
+
+    if (upcoming.length) {
+      upcomingPanel.hidden = false;
+      upcomingCount.textContent = `${upcoming.length} next scheduled`;
+      upcomingStrip.innerHTML = upcoming
+        .map(
+          (b) => `
+          <div class="upcoming-chip">
+            <span class="upcoming-chip__date">${esc(formatDate(b.event_date))}</span>
+            <span class="upcoming-chip__name">${esc(b.client_name)}</span>
+            <span class="upcoming-chip__meta">${esc(b.event_city)} &middot; ${esc(b.event_type)}</span>
+          </div>`
+        )
+        .join("");
+    } else {
+      upcomingPanel.hidden = true;
+    }
+
+    renderBookingList();
+  }
+
+  function renderBookingList() {
+    const isAdmin = currentProfile?.role === "admin";
+    const q = searchInput.value.trim().toLowerCase();
+    const st = statusFilter.value;
+    const sort = sortSelect.value;
+
+    const filtered = bookings
+      .filter((b) => {
+        if (st !== "all" && b.status !== st) return false;
+        if (!q) return true;
+        return [b.client_name, b.client_phone, b.event_city, b.package_name, b.event_type]
+          .join(" ")
+          .toLowerCase()
+          .includes(q);
+      })
+      .sort((a, b) => {
+        if (sort === "date_desc") return String(b.event_date).localeCompare(String(a.event_date));
+        if (sort === "created_desc") return String(b.created_at || "").localeCompare(String(a.created_at || ""));
+        return String(a.event_date).localeCompare(String(b.event_date));
+      });
+
+    if (!filtered.length) {
+      bookingsContainer.innerHTML = `
+        <div class="empty-state">
+          <h3 class="empty-state__title">${bookings.length ? "No matching bookings" : "No bookings yet"}</h3>
+          <p class="empty-state__text">
+            ${bookings.length
+              ? "Try clearing your search or changing the status filter."
+              : "Tap '+ New Booking' to reserve your wedding date with ClickAstra."}
+          </p>
+          <button type="button" class="btn btn--gold btn--sm" id="emptyNewBookingBtn">+ New Booking</button>
+        </div>`;
+      document.getElementById("emptyNewBookingBtn")?.addEventListener("click", openCreateBooking);
+      return;
+    }
+
+    bookingsContainer.innerHTML = filtered
+      .map((b) => {
+        const price = Number(b.package_price) || 0;
+        const adv = Number(b.advance_paid) || 0;
+        const bal = Math.max(0, price - adv);
+        const galleryHref = safeUrl(b.gallery_url);
+        const waTarget = isAdmin ? normalizeWaPhone(b.client_phone) : STUDIO_WA;
+        const waText = isAdmin
+          ? `Namaste ${b.client_name}! Update from ClickAstra regarding your ${b.event_type} on ${formatDate(b.event_date)} (${b.package_name}). Status: ${b.status.toUpperCase()}. Balance pending: ${formatINR(bal)}.`
+          : `Namaste ClickAstra! Following up on my booking: ${b.client_name}, ${formatDate(b.event_date)}, ${b.package_name}.`;
+
+        return `
+          <article class="booking-item">
+            <div class="booking-item__top">
+              <div>
+                <span class="booking-item__date">${esc(formatDate(b.event_date))}</span>
+                <h3 class="booking-item__title">${esc(b.client_name)}</h3>
+                <p class="booking-item__sub">${esc(b.event_type)} &middot; ${esc(b.event_city)}${isAdmin ? ` &middot; ${esc(b.client_phone)}` : ""}</p>
+              </div>
+              <span class="status-pill status-pill--${esc(b.status)}">${esc(b.status)}</span>
+            </div>
+
+            <div class="booking-item__pkg">${esc(b.package_name)}</div>
+
+            <div class="booking-item__grid">
+              <div class="b-stat">
+                <span class="b-stat__label">Package Rate</span>
+                <span class="b-stat__value">${esc(price ? formatINR(price) : "Custom")}</span>
+              </div>
+              <div class="b-stat">
+                <span class="b-stat__label">Advance Paid</span>
+                <span class="b-stat__value">${esc(formatINR(adv))}</span>
+              </div>
+              <div class="b-stat">
+                <span class="b-stat__label">Balance Due</span>
+                <span class="b-stat__value b-stat__value--gold">${esc(price ? formatINR(bal) : "TBD")}</span>
+              </div>
+            </div>
+
+            ${b.notes ? `<p class="booking-item__note"><strong>Notes:</strong> ${esc(b.notes)}</p>` : ""}
+            ${b.admin_notes ? `<div class="booking-item__admin-note"><strong>Studio Update:</strong> ${esc(b.admin_notes)}</div>` : ""}
+
+            <div class="booking-item__actions">
+              ${isAdmin ? `<button type="button" class="btn btn--gold btn--sm" data-manage-id="${esc(b.id)}">Manage</button>` : ""}
+              ${galleryHref ? `<a href="${esc(galleryHref)}" target="_blank" rel="noopener noreferrer" class="btn btn--gold btn--sm">Open Gallery</a>` : ""}
+              ${waTarget ? `<a href="https://wa.me/${esc(waTarget)}?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--sm">${isAdmin ? "WhatsApp Client" : "WhatsApp Studio"}</a>` : ""}
+            </div>
+          </article>`;
+      })
+      .join("");
+
+    bookingsContainer.querySelectorAll("[data-manage-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const found = bookings.find((b) => b.id === btn.dataset.manageId);
+        if (found) openEditBooking(found);
+      });
+    });
+  }
+
+  /* ---------- Booking Create / Edit Modal ---------- */
+  function updateBalancePreview() {
+    const p = Number(bPrice.value) || 0;
+    const a = Number(bAdvance.value) || 0;
+    balancePreview.textContent = `Balance Pending: ${formatINR(Math.max(0, p - a))}`;
+  }
+
+  bPackage.addEventListener("change", () => {
+    const opt = bPackage.options[bPackage.selectedIndex];
+    const price = Number(opt?.dataset.price) || 0;
+    if (price > 0) bPrice.value = String(price);
+    updateBalancePreview();
+  });
+  bPrice.addEventListener("input", updateBalancePreview);
+  bAdvance.addEventListener("input", updateBalancePreview);
+
+  function openCreateBooking() {
+    const isAdmin = currentProfile?.role === "admin";
+    bookingFormError.hidden = true;
+    editBookingId.value = "";
+    bookingModalTitle.textContent = isAdmin ? "Add Wedding Booking" : "Book a New Wedding / Event";
+    portalBookingForm.reset();
+
+    document.getElementById("bName").value = isAdmin ? "" : currentProfile.full_name || "";
+    document.getElementById("bPhone").value = isAdmin ? "" : currentProfile.phone || "";
+    document.getElementById("bEmail").value = "";
+    document.getElementById("bStatus").value = isAdmin ? "confirmed" : "pending";
+    document.getElementById("bPrice").value = "75000";
+    document.getElementById("bAdvance").value = "0";
+    document.getElementById("bGalleryUrl").value = "";
+    document.getElementById("bAdminNotes").value = "";
+    adminFields.hidden = !isAdmin;
+    deleteBookingBtn.hidden = true;
+    deleteConfirmArmed = false;
+    updateBalancePreview();
+    openModal(bookingModal);
+  }
+
+  function openEditBooking(b) {
+    bookingFormError.hidden = true;
+    editBookingId.value = b.id;
+    bookingModalTitle.textContent = `Manage — ${b.client_name}`;
+    document.getElementById("bName").value = b.client_name || "";
+    document.getElementById("bPhone").value = b.client_phone || "";
+    document.getElementById("bEmail").value = b.client_email || "";
+    document.getElementById("bDate").value = b.event_date || "";
+    document.getElementById("bCity").value = b.event_city || "";
+    document.getElementById("bType").value = b.event_type || "Full Wedding Coverage";
+    document.getElementById("bPackage").value = b.package_name || "Premium Wedding Package (₹75,000)";
+    document.getElementById("bStatus").value = b.status || "pending";
+    document.getElementById("bPrice").value = String(Number(b.package_price) || 0);
+    document.getElementById("bAdvance").value = String(Number(b.advance_paid) || 0);
+    document.getElementById("bGalleryUrl").value = b.gallery_url || "";
+    document.getElementById("bAdminNotes").value = b.admin_notes || "";
+    document.getElementById("bNotes").value = b.notes || "";
+    adminFields.hidden = false;
+    deleteBookingBtn.hidden = false;
+    deleteConfirmArmed = false;
+    deleteBookingBtn.classList.remove("is-confirming");
+    deleteBookingBtn.textContent = "Delete Booking";
+    updateBalancePreview();
+    openModal(bookingModal);
+  }
+
+  document.getElementById("newBookingBtn").addEventListener("click", openCreateBooking);
+
+  portalBookingForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    bookingFormError.hidden = true;
+    const isAdmin = currentProfile?.role === "admin";
+    const id = editBookingId.value;
+
+    const client_name = document.getElementById("bName").value.trim();
+    const client_phone = document.getElementById("bPhone").value.replace(/[^\d+]/g, "").trim();
+    const event_date = document.getElementById("bDate").value;
+    const event_city = document.getElementById("bCity").value.trim();
+    const event_type = document.getElementById("bType").value;
+    const package_name = bPackage.value;
+    const notes = document.getElementById("bNotes").value.trim();
+    const selectedPrice = Number(bPackage.options[bPackage.selectedIndex]?.dataset.price) || 0;
+
+    if (!client_name) {
+      bookingFormError.textContent = "Please enter the client name.";
+      bookingFormError.hidden = false;
+      return;
+    }
+    if (client_phone.replace(/\D/g, "").length < 10) {
+      bookingFormError.textContent = "Please enter a valid 10-digit mobile number.";
+      bookingFormError.hidden = false;
+      return;
+    }
+    if (!event_date || !event_city) {
+      bookingFormError.textContent = "Please choose an event date and enter city / venue.";
+      bookingFormError.hidden = false;
+      return;
+    }
+
+    const payload = {
+      client_name,
+      client_phone,
+      event_date,
+      event_city,
+      event_type,
+      package_name,
+      notes
+    };
+
+    if (isAdmin) {
+      const rawGallery = document.getElementById("bGalleryUrl").value.trim();
+      if (rawGallery && !safeUrl(rawGallery)) {
+        bookingFormError.textContent = "Gallery link must start with https:// or http://";
+        bookingFormError.hidden = false;
+        return;
+      }
+      payload.client_email = document.getElementById("bEmail").value.trim();
+      payload.status = document.getElementById("bStatus").value;
+      payload.package_price = Math.max(0, Number(bPrice.value) || 0);
+      payload.advance_paid = Math.max(0, Number(bAdvance.value) || 0);
+      payload.gallery_url = rawGallery;
+      payload.admin_notes = document.getElementById("bAdminNotes").value.trim();
+    } else {
+      payload.user_id = currentUser.id;
+      payload.client_email = currentProfile.email || "";
+      payload.package_price = selectedPrice;
+      payload.advance_paid = 0;
+      payload.status = "pending";
+    }
+
+    try {
+      if (id && isAdmin) {
+        await api.updateBooking(id, payload);
+        showToast("Booking updated.");
+      } else {
+        await api.createBooking(payload);
+        showToast(isAdmin ? "Booking added!" : "Booking request saved!");
+      }
+      closeModal(bookingModal);
+      await refreshBookings();
+    } catch (err) {
+      bookingFormError.textContent = err.message || "Could not save booking.";
+      bookingFormError.hidden = false;
+    }
+  });
+
+  deleteBookingBtn.addEventListener("click", async () => {
+    const id = editBookingId.value;
+    if (!id) return;
+    if (!deleteConfirmArmed) {
+      deleteConfirmArmed = true;
+      deleteBookingBtn.classList.add("is-confirming");
+      deleteBookingBtn.textContent = "Click Again to Confirm Delete";
+      return;
+    }
+    try {
+      await api.deleteBooking(id);
+      closeModal(bookingModal);
+      showToast("Booking deleted.");
+      await refreshBookings();
+    } catch (err) {
+      bookingFormError.textContent = err.message || "Could not delete booking.";
+      bookingFormError.hidden = false;
+    }
+  });
+
+  /* ---------- Profile Edit Modal ---------- */
+  document.getElementById("editProfileBtn").addEventListener("click", () => {
+    profileError.hidden = true;
+    document.getElementById("pEmail").value = currentProfile.email || "";
+    document.getElementById("pName").value = currentProfile.full_name || "";
+    document.getElementById("pPhone").value = currentProfile.phone || "";
+    openModal(profileModal);
+  });
+
+  profileForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    profileError.hidden = true;
+    const fullName = document.getElementById("pName").value.trim();
+    const phone = document.getElementById("pPhone").value.replace(/[^\d+]/g, "").trim();
+    if (!fullName) {
+      profileError.textContent = "Please enter your name.";
+      profileError.hidden = false;
+      return;
+    }
+    try {
+      currentProfile = await api.updateProfile({ id: currentProfile.id, fullName, phone });
+      dashUserName.textContent = currentProfile.full_name;
+      closeModal(profileModal);
+      showToast("Profile updated.");
+    } catch (err) {
+      profileError.textContent = err.message || "Could not update profile.";
+      profileError.hidden = false;
+    }
+  });
+
+  /* ---------- CSV Export (Admin) ---------- */
+  exportCsvBtn.addEventListener("click", () => {
+    const headers = [
+      "Event Date",
+      "Client Name",
+      "Phone",
+      "Email",
+      "City",
+      "Event Type",
+      "Package",
+      "Rate (INR)",
+      "Advance Paid (INR)",
+      "Balance Due (INR)",
+      "Status",
+      "Notes",
+      "Studio Update",
+      "Gallery Link"
+    ];
+    const rows = bookings.map((b) => {
+      const price = Number(b.package_price) || 0;
+      const adv = Number(b.advance_paid) || 0;
+      return [
+        b.event_date,
+        b.client_name,
+        b.client_phone,
+        b.client_email,
+        b.event_city,
+        b.event_type,
+        b.package_name,
+        price,
+        adv,
+        Math.max(0, price - adv),
+        b.status,
+        b.notes,
+        b.admin_notes,
+        b.gallery_url
+      ].map(csvCell).join(",");
+    });
+    const csv = [headers.map(csvCell).join(","), ...rows].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `clickastra-bookings-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast("CSV diary downloaded.");
+  });
+
+  /* ---------- Search / Filter / Sort ---------- */
+  searchInput.addEventListener("input", renderBookingList);
+  statusFilter.addEventListener("change", renderBookingList);
+  sortSelect.addEventListener("change", renderBookingList);
+
+  /* ---------- Auth Form Handlers ---------- */
+  signInForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    loginError.hidden = true;
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+    if (!email || !password) {
+      loginError.textContent = "Please enter both email and password.";
+      loginError.hidden = false;
+      return;
+    }
+    try {
+      const session = await api.signIn({ email, password });
+      await showDashboard(session);
+    } catch (err) {
+      loginError.textContent = err.message || "Sign in failed.";
+      loginError.hidden = false;
+    }
+  });
+
+  signUpForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    regError.hidden = true;
+    regSuccess.hidden = true;
+    const fullName = document.getElementById("regName").value.trim();
+    const phone = document.getElementById("regPhone").value.replace(/[^\d+]/g, "").trim();
+    const email = document.getElementById("regEmail").value.trim();
+    const password = document.getElementById("regPassword").value;
+
+    if (!fullName) {
+      regError.textContent = "Please enter your full name.";
+      regError.hidden = false;
+      return;
+    }
+    if (phone.replace(/\D/g, "").length < 10) {
+      regError.textContent = "Please enter a valid 10-digit WhatsApp/mobile number.";
+      regError.hidden = false;
+      return;
+    }
+    if (!email || !email.includes("@")) {
+      regError.textContent = "Please enter a valid email address.";
+      regError.hidden = false;
+      return;
+    }
+    if (password.length < 6) {
+      regError.textContent = "Password must be at least 6 characters long.";
+      regError.hidden = false;
+      return;
+    }
+
+    try {
+      const result = await api.signUp({ fullName, phone, email, password });
+      if (result.needsVerification) {
+        regSuccess.textContent = "Account created! Check your email inbox to confirm your address, then sign in.";
+        regSuccess.hidden = false;
+        signUpForm.reset();
+        return;
+      }
+      showToast("Welcome to ClickAstra!");
+      await showDashboard(result);
+    } catch (err) {
+      regError.textContent = err.message || "Could not create account.";
+      regError.hidden = false;
+    }
+  });
+
+  demoAdminBtn?.addEventListener("click", async () => {
+    if (!api.isDemo || !api.signInDemoAdmin) return;
+    const session = await api.signInDemoAdmin();
+    await showDashboard(session);
+  });
+
+  signOutBtn.addEventListener("click", async () => {
+    await api.signOut();
+    currentUser = null;
+    currentProfile = null;
+    bookings = [];
+    showAuth();
+    showToast("Signed out.");
+  });
+
+  /* ---------- Boot ---------- */
+  (async () => {
+    try {
+      const session = await api.getSession();
+      if (session) {
+        await showDashboard(session);
+      } else {
+        showAuth();
+      }
+    } catch {
+      showAuth();
+    }
+  })();
+})();

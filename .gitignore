@@ -1,0 +1,4 @@
+# Keep internal backend setup docs private on local machine
+supabase-schema.sql
+SUPABASE-SETUP.md
+.DS_Store

@@ -1,0 +1,521 @@
+/* ==========================================================================
+   ClickAstra — Interactive Experience Script
+   Zero external dependencies, zero blocking browser dialogs.
+   ========================================================================== */
+
+(() => {
+  const WHATSAPP_NUMBER = "917651841247";
+
+  /* ---------- Toast Notification ---------- */
+  const toastEl = document.getElementById("toast");
+  let toastTimer = null;
+
+  function showToast(message) {
+    if (!toastEl) return;
+    toastEl.textContent = message;
+    toastEl.classList.add("is-visible");
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => {
+      toastEl.classList.remove("is-visible");
+    }, 2400);
+  }
+
+  async function copyText(text, successMsg) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const helper = document.createElement("textarea");
+        helper.value = text;
+        helper.setAttribute("readonly", "");
+        helper.style.position = "fixed";
+        helper.style.opacity = "0";
+        document.body.appendChild(helper);
+        helper.select();
+        document.execCommand("copy");
+        document.body.removeChild(helper);
+      }
+      showToast(successMsg);
+    } catch {
+      showToast("Copy unavailable — long-press to copy.");
+    }
+  }
+
+  /* ---------- Header Scroll State & Progress Rail ---------- */
+  const siteHeader = document.getElementById("siteHeader");
+  const scrollProgress = document.getElementById("scrollProgress");
+
+  function onScroll() {
+    const scrollY = window.scrollY || window.pageYOffset;
+    if (siteHeader) {
+      siteHeader.classList.toggle("is-scrolled", scrollY > 36);
+    }
+    if (scrollProgress) {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, (scrollY / docHeight) * 100) : 0;
+      scrollProgress.style.width = `${pct.toFixed(1)}%`;
+    }
+  }
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  /* ---------- Mobile Menu Drawer ---------- */
+  const menuToggle = document.getElementById("menuToggle");
+  const mobileDrawer = document.getElementById("mobileDrawer");
+
+  function closeDrawer() {
+    if (!menuToggle || !mobileDrawer) return;
+    menuToggle.setAttribute("aria-expanded", "false");
+    mobileDrawer.hidden = true;
+  }
+
+  if (menuToggle && mobileDrawer) {
+    menuToggle.addEventListener("click", () => {
+      const expanded = menuToggle.getAttribute("aria-expanded") === "true";
+      menuToggle.setAttribute("aria-expanded", String(!expanded));
+      mobileDrawer.hidden = expanded;
+    });
+
+    mobileDrawer.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", closeDrawer);
+    });
+  }
+
+  /* ---------- Subtle Golden Ember Particles (Hero Canvas) ---------- */
+  const canvas = document.getElementById("emberCanvas");
+  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (canvas && !prefersReduced) {
+    const ctx = canvas.getContext("2d");
+    let width = 0;
+    let height = 0;
+    let particles = [];
+    let animId = null;
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      canvas.width = Math.max(1, Math.floor(width * dpr));
+      canvas.height = Math.max(1, Math.floor(height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = width < 640 ? 22 : 42;
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 1.8 + 0.5,
+        vy: -(Math.random() * 0.28 + 0.1),
+        vx: (Math.random() - 0.5) * 0.2,
+        a: Math.random() * 0.5 + 0.18,
+        phase: Math.random() * Math.PI * 2
+      }));
+    }
+
+    function drawEmbers() {
+      ctx.clearRect(0, 0, width, height);
+      const now = performance.now() * 0.001;
+      for (const p of particles) {
+        p.x += p.vx + Math.sin(now + p.phase) * 0.12;
+        p.y += p.vy;
+        if (p.y < -12) {
+          p.y = height + 10;
+          p.x = Math.random() * width;
+        }
+        if (p.x < -10) p.x = width + 10;
+        if (p.x > width + 10) p.x = -10;
+        const twinkle = 0.65 + 0.35 * Math.sin(now * 2 + p.phase);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(236, 206, 138, ${(p.a * twinkle).toFixed(3)})`;
+        ctx.fill();
+      }
+      animId = window.requestAnimationFrame(drawEmbers);
+    }
+
+    resizeCanvas();
+    drawEmbers();
+    window.addEventListener("resize", resizeCanvas);
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && animId) {
+        cancelAnimationFrame(animId);
+        animId = null;
+      } else if (!document.hidden && !animId) {
+        drawEmbers();
+      }
+    });
+  }
+
+  /* ---------- Reveal on Scroll ---------- */
+  const revealEls = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window && !prefersReduced) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
+    );
+    revealEls.forEach((el) => observer.observe(el));
+
+    /* Safety fallback for in-app browsers (Instagram/WhatsApp WebView) */
+    window.setTimeout(() => {
+      revealEls.forEach((el) => el.classList.add("is-visible"));
+    }, 1800);
+  } else {
+    revealEls.forEach((el) => el.classList.add("is-visible"));
+  }
+
+  /* ---------- Portfolio Filtering ---------- */
+  const filterButtons = document.querySelectorAll(".filter-btn");
+  const galleryCards = Array.from(document.querySelectorAll(".gallery-card"));
+
+  filterButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const filter = btn.dataset.filter;
+      filterButtons.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      galleryCards.forEach((card) => {
+        const match = filter === "all" || card.dataset.category === filter;
+        card.classList.toggle("is-hidden", !match);
+        if (match) card.classList.add("is-visible");
+      });
+    });
+  });
+
+  /* ---------- Lightbox Viewer ---------- */
+  const lightbox = document.getElementById("lightbox");
+  const lbImage = document.getElementById("lbImage");
+  const lbTag = document.getElementById("lbTag");
+  const lbTitle = document.getElementById("lbTitle");
+  const lbCounter = document.getElementById("lbCounter");
+  const lbBookLink = document.getElementById("lbBookLink");
+  const lbClose = document.getElementById("lbClose");
+  const lbPrev = document.getElementById("lbPrev");
+  const lbNext = document.getElementById("lbNext");
+
+  let activeCards = [];
+  let currentIndex = 0;
+
+  function renderLightbox() {
+    if (!activeCards.length) return;
+    const card = activeCards[currentIndex];
+    const img = card.querySelector("img");
+    const tag = card.querySelector(".gallery-card__tag")?.textContent || "ClickAstra";
+    const title = card.querySelector(".gallery-card__title")?.textContent || "Signature Frame";
+
+    lbImage.src = img.currentSrc || img.src;
+    lbImage.alt = img.alt;
+    lbTag.textContent = tag;
+    lbTitle.textContent = title;
+    lbCounter.textContent = `${currentIndex + 1} / ${activeCards.length}`;
+
+    if (lbBookLink) {
+      lbBookLink.onclick = (e) => {
+        e.preventDefault();
+        closeLightbox();
+        openBookModal({
+          notes: `Interested in the "${title}" (${tag}) style from your portfolio.`
+        });
+      };
+    }
+  }
+
+  function openLightbox(card) {
+    activeCards = galleryCards.filter((c) => !c.classList.contains("is-hidden"));
+    currentIndex = Math.max(0, activeCards.indexOf(card));
+    renderLightbox();
+    lightbox.hidden = false;
+    document.body.classList.add("no-scroll");
+    lbClose?.focus();
+  }
+
+  function closeLightbox() {
+    lightbox.hidden = true;
+    document.body.classList.remove("no-scroll");
+  }
+
+  function stepLightbox(dir) {
+    if (!activeCards.length) return;
+    currentIndex = (currentIndex + dir + activeCards.length) % activeCards.length;
+    renderLightbox();
+  }
+
+  galleryCards.forEach((card) => {
+    card.addEventListener("click", () => openLightbox(card));
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openLightbox(card);
+      }
+    });
+  });
+
+  lbClose?.addEventListener("click", closeLightbox);
+  lbPrev?.addEventListener("click", () => stepLightbox(-1));
+  lbNext?.addEventListener("click", () => stepLightbox(1));
+
+  lightbox?.addEventListener("click", (e) => {
+    if (e.target.dataset.close === "true") closeLightbox();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (lightbox.hidden) return;
+    if (e.key === "Escape") closeLightbox();
+    if (e.key === "ArrowLeft") stepLightbox(-1);
+    if (e.key === "ArrowRight") stepLightbox(1);
+  });
+
+  let touchStartX = 0;
+  lightbox?.addEventListener("touchstart", (e) => {
+    touchStartX = e.changedTouches[0].clientX;
+  }, { passive: true });
+  lightbox?.addEventListener("touchend", (e) => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 48) stepLightbox(dx < 0 ? 1 : -1);
+  }, { passive: true });
+
+  /* ---------- Popup Booking Modal & Shared Form Logic ---------- */
+  const bookModal = document.getElementById("bookModal");
+  const bookModalClose = document.getElementById("bookModalClose");
+  const bookModalFormWrap = document.getElementById("bookModalFormWrap");
+  const bookModalSuccess = document.getElementById("bookModalSuccess");
+  const bookModalChip = document.getElementById("bookModalChip");
+  const modalBookingForm = document.getElementById("modalBookingForm");
+  const mPackageSelect = document.getElementById("mPackageChoice");
+  const mEventTypeSelect = document.getElementById("mEventType");
+  const mEventNotes = document.getElementById("mEventNotes");
+  const mFormError = document.getElementById("mFormError");
+  const mMessagePreview = document.getElementById("mMessagePreview");
+  const mWaSendLink = document.getElementById("mWaSendLink");
+  const mCopyBtn = document.getElementById("mCopyBtn");
+  const mEditBtn = document.getElementById("mEditBtn");
+
+  const packageSelect = document.getElementById("packageChoice");
+  const eventTypeSelect = document.getElementById("eventType");
+  let latestModalMessage = "";
+
+  function openBookModal({ pkg, eventType, notes } = {}) {
+    if (!bookModal) return;
+    closeDrawer();
+    if (mFormError) mFormError.hidden = true;
+    if (bookModalSuccess) bookModalSuccess.hidden = true;
+    if (bookModalFormWrap) bookModalFormWrap.hidden = false;
+
+    if (pkg && mPackageSelect) {
+      mPackageSelect.value = pkg;
+      if (packageSelect) packageSelect.value = pkg;
+      if (bookModalChip) {
+        bookModalChip.textContent = `Selected: ${pkg}`;
+        bookModalChip.hidden = false;
+      }
+    } else if (bookModalChip) {
+      bookModalChip.hidden = true;
+    }
+
+    if (eventType && mEventTypeSelect) {
+      mEventTypeSelect.value = eventType;
+      if (eventTypeSelect) eventTypeSelect.value = eventType;
+    }
+
+    if (notes && mEventNotes) {
+      mEventNotes.value = notes;
+    }
+
+    bookModal.hidden = false;
+    document.body.classList.add("no-scroll");
+    window.setTimeout(() => document.getElementById("mClientName")?.focus(), 80);
+  }
+
+  function closeBookModal() {
+    if (!bookModal) return;
+    bookModal.hidden = true;
+    document.body.classList.remove("no-scroll");
+  }
+
+  document.querySelectorAll("[data-open-book]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      openBookModal();
+    });
+  });
+
+  document.querySelectorAll(".package-cta").forEach((cta) => {
+    cta.addEventListener("click", (e) => {
+      e.preventDefault();
+      openBookModal({ pkg: cta.dataset.package });
+    });
+  });
+
+  document.querySelectorAll("[data-prefill]").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      openBookModal({ eventType: link.dataset.prefill });
+    });
+  });
+
+  bookModalClose?.addEventListener("click", closeBookModal);
+  bookModal?.addEventListener("click", (e) => {
+    if (e.target.dataset.closeBook === "true") closeBookModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && bookModal && !bookModal.hidden) closeBookModal();
+  });
+
+  function buildBookingMessage({ name, phone, date, city, eventType, pkg, notes }) {
+    if (!name) return { error: "Please enter your name." };
+    if (phone.replace(/\D/g, "").length < 10) {
+      return { error: "Please enter a valid 10-digit WhatsApp/mobile number." };
+    }
+    if (!date) return { error: "Please select your wedding or event date." };
+    if (!city) return { error: "Please enter your city or venue." };
+
+    const formattedDate = new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+
+    const text = [
+      `Namaste ClickAstra! ✦`,
+      `I would like to check availability & confirm my booking:`,
+      ``,
+      `• Name: ${name}`,
+      `• Phone: ${phone}`,
+      `• Event Date: ${formattedDate}`,
+      `• City / Venue: ${city}`,
+      `• Event Type: ${eventType}`,
+      `• Package Interest: ${pkg}`,
+      notes ? `• Notes: ${notes}` : null,
+      ``,
+      `Sent via ClickAstra Website (@clickastra.in)`
+    ]
+      .filter((line) => line !== null)
+      .join("\n");
+
+    return { text };
+  }
+
+  modalBookingForm?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (mFormError) mFormError.hidden = true;
+    const res = buildBookingMessage({
+      name: document.getElementById("mClientName").value.trim(),
+      phone: document.getElementById("mClientPhone").value.replace(/[^\d+]/g, "").trim(),
+      date: document.getElementById("mEventDate").value,
+      city: document.getElementById("mEventCity").value.trim(),
+      eventType: mEventTypeSelect.value,
+      pkg: mPackageSelect.value,
+      notes: mEventNotes.value.trim()
+    });
+    if (res.error) {
+      mFormError.textContent = res.error;
+      mFormError.hidden = false;
+      return;
+    }
+    latestModalMessage = res.text;
+    mMessagePreview.textContent = latestModalMessage;
+    mWaSendLink.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(latestModalMessage)}`;
+    bookModalFormWrap.hidden = true;
+    bookModalSuccess.hidden = false;
+  });
+
+  mCopyBtn?.addEventListener("click", () => {
+    if (latestModalMessage) copyText(latestModalMessage, "Booking message copied!");
+  });
+
+  mEditBtn?.addEventListener("click", () => {
+    bookModalSuccess.hidden = true;
+    bookModalFormWrap.hidden = false;
+  });
+
+  /* ---------- FAQ Accordion ---------- */
+  document.querySelectorAll(".faq-q").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const item = btn.closest(".faq-item");
+      const answer = item.querySelector(".faq-a");
+      const isOpen = btn.getAttribute("aria-expanded") === "true";
+
+      document.querySelectorAll(".faq-item").forEach((other) => {
+        const ob = other.querySelector(".faq-q");
+        const oa = other.querySelector(".faq-a");
+        if (other !== item) {
+          other.classList.remove("is-open");
+          ob.setAttribute("aria-expanded", "false");
+          oa.hidden = true;
+        }
+      });
+
+      item.classList.toggle("is-open", !isOpen);
+      btn.setAttribute("aria-expanded", String(!isOpen));
+      answer.hidden = isOpen;
+    });
+  });
+
+  /* ---------- Copy Contact Buttons ---------- */
+  document.querySelectorAll(".copy-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const val = btn.dataset.copy;
+      if (val) copyText(val, `Copied ${val}`);
+    });
+  });
+
+  /* ---------- Booking Form → WhatsApp Message Builder ---------- */
+  const bookingForm = document.getElementById("bookingForm");
+  const formError = document.getElementById("formError");
+  const bookingSuccess = document.getElementById("bookingSuccess");
+  const messagePreview = document.getElementById("messagePreview");
+  const waSendLink = document.getElementById("waSendLink");
+  const copyMessageBtn = document.getElementById("copyMessageBtn");
+  const resetFormBtn = document.getElementById("resetFormBtn");
+
+  let latestMessage = "";
+
+  function showError(msg) {
+    if (!formError) return;
+    formError.textContent = msg;
+    formError.hidden = false;
+  }
+
+  bookingForm?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (formError) formError.hidden = true;
+
+    const res = buildBookingMessage({
+      name: document.getElementById("clientName").value.trim(),
+      phone: document.getElementById("clientPhone").value.replace(/[^\d+]/g, "").trim(),
+      date: document.getElementById("eventDate").value,
+      city: document.getElementById("eventCity").value.trim(),
+      eventType: eventTypeSelect.value,
+      pkg: packageSelect.value,
+      notes: document.getElementById("eventNotes").value.trim()
+    });
+
+    if (res.error) return showError(res.error);
+
+    latestMessage = res.text;
+    messagePreview.textContent = latestMessage;
+    waSendLink.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(latestMessage)}`;
+
+    bookingForm.hidden = true;
+    bookingSuccess.hidden = false;
+    bookingSuccess.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+
+  copyMessageBtn?.addEventListener("click", () => {
+    if (latestMessage) copyText(latestMessage, "Booking message copied!");
+  });
+
+  resetFormBtn?.addEventListener("click", () => {
+    bookingSuccess.hidden = true;
+    bookingForm.hidden = false;
+  });
+})();

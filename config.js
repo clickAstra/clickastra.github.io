@@ -1,0 +1,17 @@
+/* ==========================================================================
+   ClickAstra Cloud Backend Configuration (Supabase Free Tier)
+   --------------------------------------------------------------------------
+   Leave both values empty ("") to test in Local Preview Mode (browser-only).
+   Once you paste your Supabase Project URL and public Anon Key below,
+   every mobile & PC automatically switches to real Cloud Login & Database!
+   See SUPABASE-SETUP.md for the 5-minute setup steps.
+   ========================================================================== */
+
+window.CLICKASTRA_CONFIG = {
+  SUPABASE_URL: "",
+  SUPABASE_ANON_KEY: "",
+  STUDIO_WHATSAPP: "917651841247",
+  STUDIO_NAME: "ClickAstra",
+  STUDIO_INSTAGRAM: "@clickastra.in",
+  OWNER_NAME: "Hariom Shakhya"
+};
