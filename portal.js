@@ -125,6 +125,40 @@
 
     return {
       isDemo: false,
+      client: sb,
+      async loadStudioContext(requestedSlug) {
+        const slug = requestedSlug && /^[a-z0-9-]+$/.test(requestedSlug) ? requestedSlug : "clickastra";
+        const { data: st, error: stErr } = await sb
+          .from("public_studios")
+          .select("id, slug, studio_name, city, phone, plan")
+          .eq("slug", slug)
+          .maybeSingle();
+        if (stErr || !st) {
+          if (slug !== "clickastra") {
+            const { data: fallback } = await sb
+              .from("public_studios")
+              .select("id, slug, studio_name, city, phone, plan")
+              .eq("slug", "clickastra")
+              .maybeSingle();
+            if (!fallback) return { studio: null, packages: [], slugNotFound: true };
+            const { data: fPkgs } = await sb
+              .from("packages")
+              .select("name, price, badge, is_featured, sort_order")
+              .eq("studio_id", fallback.id)
+              .eq("is_active", true)
+              .order("sort_order", { ascending: true });
+            return { studio: fallback, packages: fPkgs || [], slugNotFound: true };
+          }
+          return { studio: null, packages: [], slugNotFound: false };
+        }
+        const { data: pkgs } = await sb
+          .from("packages")
+          .select("name, price, badge, is_featured, sort_order")
+          .eq("studio_id", st.id)
+          .eq("is_active", true)
+          .order("sort_order", { ascending: true });
+        return { studio: st, packages: pkgs || [], slugNotFound: false };
+      },
       async getSession() {
         const { data, error } = await sb.auth.getSession();
         if (error || !data?.session?.user) return null;
@@ -418,6 +452,10 @@
   let currentProfile = null;
   let bookings = [];
   let deleteConfirmArmed = false;
+  let targetStudio = null;
+  let activeStudioWa = STUDIO_WA;
+  let activeStudioName = CFG.STUDIO_NAME || "ClickAstra Studio & Films";
+  const requestedStudioSlug = (new URLSearchParams(window.location.search).get("studio") || "").trim().toLowerCase();
 
   /* ---------- DOM Refs ---------- */
   const modePill = document.getElementById("modePill");
@@ -549,6 +587,11 @@
       return;
     }
 
+    if (!IS_ADMIN_PAGE && role === "studio_owner") {
+      window.location.replace("./studio.html");
+      return;
+    }
+
     currentUser = session.user;
     currentProfile = session.profile;
     const isAdmin = role === "admin";
@@ -559,11 +602,15 @@
     signOutBtn.hidden = false;
     exportCsvBtn.hidden = !isAdmin;
 
-    dashRoleEyebrow.textContent = isAdmin ? "Studio Admin Dashboard" : "Client Booking Diary";
+    dashRoleEyebrow.textContent = isAdmin
+      ? "Studio Admin Dashboard"
+      : targetStudio && targetStudio.slug !== "clickastra"
+      ? `${activeStudioName} · Client Portal`
+      : "Client Booking Diary";
     dashUserName.textContent = currentProfile.full_name || currentProfile.email.split("@")[0];
     dashSubtitle.textContent = isAdmin
       ? "Manage all ClickAstra weddings, confirmation status, advance payments & gallery delivery links."
-      : `Signed in as ${currentProfile.email} — track all your booked weddings & updates here.`;
+      : `Signed in as ${currentProfile.email} — track all your booked weddings & updates with ${activeStudioName}.`;
 
     await refreshBookings();
   }
@@ -687,10 +734,10 @@
         const adv = Number(b.advance_paid) || 0;
         const bal = Math.max(0, price - adv);
         const galleryHref = safeUrl(b.gallery_url);
-        const waTarget = isAdmin ? normalizeWaPhone(b.client_phone) : STUDIO_WA;
+        const waTarget = isAdmin ? normalizeWaPhone(b.client_phone) : activeStudioWa;
         const waText = isAdmin
           ? `Namaste ${b.client_name}! Update from ClickAstra regarding your ${b.event_type} on ${formatDate(b.event_date)} (${b.package_name}). Status: ${b.status.toUpperCase()}. Balance pending: ${formatINR(bal)}.`
-          : `Namaste ClickAstra! Following up on my booking: ${b.client_name}, ${formatDate(b.event_date)}, ${b.package_name}.`;
+          : `Namaste ${activeStudioName}! Following up on my booking: ${b.client_name}, ${formatDate(b.event_date)}, ${b.package_name}.`;
 
         return `
           <article class="booking-item">
@@ -767,7 +814,9 @@
     document.getElementById("bPhone").value = isAdmin ? "" : currentProfile.phone || "";
     document.getElementById("bEmail").value = "";
     document.getElementById("bStatus").value = isAdmin ? "confirmed" : "pending";
-    document.getElementById("bPrice").value = "75000";
+    const selOpt = bPackage.options[bPackage.selectedIndex];
+    const defaultPkgPrice = Number(selOpt?.dataset.price) || 0;
+    document.getElementById("bPrice").value = String(defaultPkgPrice);
     document.getElementById("bAdvance").value = "0";
     document.getElementById("bGalleryUrl").value = "";
     document.getElementById("bAdminNotes").value = "";
@@ -866,6 +915,7 @@
       payload.package_price = selectedPrice;
       payload.advance_paid = 0;
       payload.status = "pending";
+      if (targetStudio?.id) payload.studio_id = targetStudio.id;
     }
 
     try {
@@ -1071,9 +1121,57 @@
     showToast("Signed out.");
   });
 
+  /* ---------- Studio Branding & Live Packages ---------- */
+  function applyStudioBranding(studio, pkgs) {
+    if (studio) {
+      targetStudio = studio;
+      if (studio.slug !== "clickastra") {
+        activeStudioName = studio.studio_name;
+        const wa = normalizeWaPhone(studio.phone);
+        if (wa) activeStudioWa = wa;
+        document.title = `${studio.studio_name} — Client Booking Portal`;
+        const bName = document.querySelector(".brand__name");
+        const bSub = document.querySelector(".brand__sub");
+        const brandLink = document.querySelector(".brand");
+        if (bName) bName.textContent = studio.studio_name.toUpperCase();
+        if (bSub) bSub.textContent = `${studio.city || "Photography Studio"} · Client Portal`;
+        if (brandLink) brandLink.setAttribute("href", `./portal.html?studio=${encodeURIComponent(studio.slug)}`);
+        const authTitle = document.querySelector(".auth-title");
+        const authDesc = document.querySelector(".auth-desc");
+        const perks = document.querySelector(".auth-perks");
+        const regBtn = document.getElementById("regSubmitBtn");
+        if (authTitle) authTitle.innerHTML = `Book With <em>${esc(studio.studio_name)}</em>`;
+        if (authDesc) authDesc.textContent = `Create your client account to book events with ${studio.studio_name}${studio.city ? ` (${studio.city})` : ""}, track advance payments, and receive your delivered photo/video gallery links.`;
+        if (perks && studio.phone) {
+          const items = perks.querySelectorAll("li");
+          if (items[2]) items[2].textContent = `Direct WhatsApp support with ${studio.studio_name} (+${activeStudioWa})`;
+        }
+        if (regBtn) regBtn.textContent = `Create Account & Book`;
+      }
+    }
+    if (Array.isArray(pkgs) && pkgs.length && bPackage) {
+      const opts = pkgs
+        .map((p) => {
+          const labelVal = `${p.name} Wedding Package (${formatINR(p.price)})`;
+          return `<option value="${esc(labelVal)}" data-price="${esc(p.price)}"${p.is_featured ? " selected" : ""}>${esc(p.name)} — ${esc(formatINR(p.price))}</option>`;
+        })
+        .join("") + `<option value="Custom / Pre-Wedding Package" data-price="0">Custom / Pre-Wedding Quote</option>`;
+      bPackage.innerHTML = opts;
+    } else if (studio && studio.slug !== "clickastra" && bPackage) {
+      bPackage.innerHTML = `<option value="Custom Wedding / Event Package" data-price="0" selected>Custom Wedding / Event Quote</option>`;
+    }
+  }
+
   /* ---------- Boot ---------- */
   (async () => {
     try {
+      if (!api.isDemo && api.loadStudioContext) {
+        const ctx = await api.loadStudioContext(requestedStudioSlug);
+        applyStudioBranding(ctx.studio, ctx.packages);
+        if (ctx.slugNotFound && requestedStudioSlug && requestedStudioSlug !== "clickastra") {
+          showToast("Studio link not active or Pro plan required — showing ClickAstra.");
+        }
+      }
       const session = await api.getSession();
       if (session) {
         await showDashboard(session);

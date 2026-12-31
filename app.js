@@ -518,4 +518,131 @@
     bookingSuccess.hidden = true;
     bookingForm.hidden = false;
   });
+
+  /* ---------- Live Dynamic Packages Sync from Supabase ---------- */
+  function escHtml(val) {
+    return String(val ?? "").replace(/[&<>"']/g, (ch) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[ch]));
+  }
+
+  function formatINR(num) {
+    return "₹" + new Intl.NumberFormat("en-IN").format(Number(num) || 0);
+  }
+
+  async function syncLivePackages() {
+    const cfg = window.CLICKASTRA_CONFIG || {};
+    if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY || !window.supabase?.createClient) return;
+    const grid = document.getElementById("packagesGrid");
+    const strip = document.getElementById("rateStrip");
+    if (!grid || !strip) return;
+
+    try {
+      const sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+      const { data: st } = await sb
+        .from("public_studios")
+        .select("id")
+        .eq("slug", "clickastra")
+        .maybeSingle();
+      if (!st?.id) return;
+
+      const { data: pkgs, error } = await sb
+        .from("packages")
+        .select("*")
+        .eq("studio_id", st.id)
+        .eq("is_active", true)
+        .order("sort_order", { ascending: true });
+      if (error || !pkgs?.length) return;
+
+      /* Rebuild quick-jump strip */
+      strip.innerHTML = pkgs
+        .map((p, idx) => {
+          const slug = `pkg-live-${idx + 1}`;
+          return `<a href="#${slug}" class="rate-chip${p.is_featured ? " rate-chip--gold" : ""}">${escHtml(p.name)} <span>${escHtml(formatINR(p.price))}</span></a>`;
+        })
+        .join("");
+
+      /* Rebuild package cards */
+      grid.innerHTML = pkgs
+        .map((p, idx) => {
+          const slug = `pkg-live-${idx + 1}`;
+          const services = Array.isArray(p.services) ? p.services : [];
+          const gifts = Array.isArray(p.gifts) ? p.gifts : [];
+          const mrpNum = Number(p.mrp) || 0;
+          const priceNum = Number(p.price) || 0;
+          const saveAmt = mrpNum > priceNum ? mrpNum - priceNum : 0;
+          const labelVal = `${p.name} Wedding Package (${formatINR(priceNum)})`;
+          const cardCls = [
+            "package-card",
+            p.is_featured && !p.is_wide ? "package-card--featured" : "",
+            p.is_wide ? "package-card--wide" : "",
+            p.is_featured && p.is_wide ? "package-card--super" : "",
+            "reveal",
+            "is-visible"
+          ].filter(Boolean).join(" ");
+
+          return `
+            <article class="${cardCls}" id="${slug}">
+              ${p.badge ? `<span class="package-card__badge">${escHtml(p.badge)}</span>` : ""}
+              <div class="package-card__head">
+                <span class="package-card__tier">Package ${String(idx + 1).padStart(2, "0")}</span>
+                <h3 class="package-card__name">${escHtml(p.name)}</h3>
+                ${mrpNum > priceNum ? `
+                  <p class="package-card__mrp">
+                    <span class="package-card__mrp-label">Package Price:</span>
+                    <s>${escHtml(formatINR(mrpNum))}/-</s>
+                    <span class="package-card__save">Save ${escHtml(formatINR(saveAmt))}</span>
+                  </p>
+                  <p class="package-card__offer-label">Special Offer</p>
+                ` : ""}
+                <p class="package-card__price">${escHtml(formatINR(priceNum))}<span class="package-card__slash">/-</span></p>
+                <span class="package-card__funcs">${escHtml(p.functions_text || "Haldi · Mehndi · Wedding")}</span>
+              </div>
+              <p class="package-card__group-label">Services Included</p>
+              <ul class="package-card__list${p.is_wide ? " package-card__list--cols" : ""}">
+                ${services.map((item) => `<li>${escHtml(item)}</li>`).join("")}
+              </ul>
+              ${gifts.length ? `
+                <div class="package-card__gifts">
+                  <p class="package-card__gifts-title">Complimentary Gifts</p>
+                  <ul${p.is_wide ? ' class="package-card__gifts-row"' : ""}>
+                    ${gifts.map((g) => `<li>${escHtml(g)}</li>`).join("")}
+                  </ul>
+                </div>
+              ` : ""}
+              <a
+                href="#contact"
+                class="btn ${p.is_featured ? "btn--gold" : "btn--ghost"} btn--block package-cta"
+                data-package="${escHtml(labelVal)}"
+              >
+                Book ${escHtml(p.name)} &mdash; ${escHtml(formatINR(priceNum))}
+              </a>
+            </article>`;
+        })
+        .join("");
+
+      /* Sync both booking form dropdowns */
+      const optsHtml =
+        pkgs
+          .map((p) => {
+            const labelVal = `${p.name} Wedding Package (${formatINR(p.price)})`;
+            return `<option value="${escHtml(labelVal)}"${p.is_featured ? " selected" : ""}>${escHtml(p.name)} — ${escHtml(formatINR(p.price))}${p.badge ? ` (${escHtml(p.badge)})` : ""}</option>`;
+          })
+          .join("") + `<option value="Custom / Pre-Wedding Package">Custom / Pre-Wedding Quote</option>`;
+      if (packageSelect) packageSelect.innerHTML = optsHtml;
+      if (mPackageSelect) mPackageSelect.innerHTML = optsHtml;
+
+      /* Re-bind Book buttons to popup modal */
+      grid.querySelectorAll(".package-cta").forEach((cta) => {
+        cta.addEventListener("click", (e) => {
+          e.preventDefault();
+          openBookModal({ pkg: cta.dataset.package });
+        });
+      });
+    } catch {
+      /* Gracefully retain static fallback packages if offline */
+    }
+  }
+
+  syncLivePackages();
 })();

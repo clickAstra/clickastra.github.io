@@ -472,7 +472,7 @@
           </p>
         </div>
 
-        <nav class="rate-strip reveal" aria-label="Jump to wedding package">
+        <nav class="rate-strip reveal" id="rateStrip" aria-label="Jump to wedding package">
           <a href="#pkg-basic" class="rate-chip">Basic <span>&#8377;35,000</span></a>
           <a href="#pkg-standard" class="rate-chip">Standard <span>&#8377;60,000</span></a>
           <a href="#pkg-premium" class="rate-chip rate-chip--gold">Premium <span>&#8377;75,000</span></a>
@@ -480,7 +480,7 @@
           <a href="#pkg-super-elite" class="rate-chip">Super Elite <span>&#8377;1,20,000</span></a>
         </nav>
 
-        <div class="package-grid package-grid--five">
+        <div class="package-grid package-grid--five" id="packagesGrid">
           <!-- 1. Basic Wedding Package -->
           <article class="package-card reveal" id="pkg-basic">
             <div class="package-card__head">
@@ -1030,6 +1030,7 @@
         <a href="#about">About</a>
         <a href="#faq">FAQ</a>
         <a href="./portal.html">Client Login</a>
+        <a href="./studio.html">For Studios</a>
         <a href="#contact">Contact</a>
       </div>
 
@@ -1196,6 +1197,8 @@
   <!-- Inline Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
+  <script src="./config.js"></script>
   <script src="./app.js" defer></script>
 </body>
 </html>

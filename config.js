@@ -13,5 +13,10 @@ window.CLICKASTRA_CONFIG = {
   STUDIO_WHATSAPP: "917651841247",
   STUDIO_NAME: "ClickAstra Studio & Films",
   STUDIO_INSTAGRAM: "@clickastra.in",
-  OWNER_NAME: "Hariom Shakhya"
+  OWNER_NAME: "Hariom Shakhya",
+  OWNER_UPI_ID: "",
+  PLANS: {
+    basic: { name: "Basic Studio", price: 50, monthlyBookingLimit: 10 },
+    pro: { name: "Pro Studio", price: 100, monthlyBookingLimit: null }
+  }
 };

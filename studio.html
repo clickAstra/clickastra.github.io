@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For Photography Studios — ClickAstra Studio SaaS</title>
+  <meta name="description" content="Manage your photography studio bookings, clients, and wedding packages with ClickAstra SaaS. Start 7-day free trial. Basic ₹50/month, Pro ₹100/month." />
+  <meta name="theme-color" content="#09090B" />
+  <link rel="icon" type="image/png" href="./assets/favicon.png" />
+  <link rel="apple-touch-icon" href="./assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./portal.css" />
+</head>
+<body class="portal-body">
+  <header class="site-header is-scrolled portal-header">
+    <div class="container site-header__inner">
+      <a href="./index.html" class="brand" aria-label="ClickAstra Home">
+        <span class="brand__mark">
+          <img src="./assets/logo.jpg" alt="ClickAstra logo" width="42" height="42" />
+        </span>
+        <span class="brand__text">
+          <span class="brand__name">CLICKASTRA</span>
+          <span class="brand__sub">Studio Partner CRM</span>
+        </span>
+      </a>
+      <div class="portal-header__right">
+        <span class="mode-pill mode-pill--cloud">Studio SaaS</span>
+        <button type="button" class="btn btn--gold btn--sm" id="signOutBtn" hidden>Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="portal-main">
+    <div class="container">
+      <section class="portal-loading" id="loadingView">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>Loading Studio Workspace&hellip;</p>
+      </section>
+
+      <!-- Studio Auth & Pricing Landing -->
+      <section class="auth-shell" id="authView" hidden>
+        <div class="auth-intro">
+          <p class="eyebrow"><span class="eyebrow__dot"></span> For Photography Studios</p>
+          <h1 class="auth-title">Run Your Studio <em>Like a Pro</em></h1>
+          <p class="auth-desc">
+            Create your own private photography studio workspace — manage clients, wedding dates,
+            advance payments &amp; packages from any mobile or PC. Start with a <strong>7-Day Free Trial</strong>.
+          </p>
+          <div class="plan-cards">
+            <div class="saas-plan">
+              <span class="package-card__tier">Basic Studio</span>
+              <div class="saas-plan__price">&#8377;50<span>/month</span></div>
+              <ul>
+                <li>Private Studio Dashboard</li>
+                <li>Up to 10 Bookings / Month</li>
+                <li>Confirm / Cancel / Update Bookings</li>
+                <li>Advance &amp; Balance Tracker</li>
+                <li>WhatsApp Client Button</li>
+                <li class="is-locked">Custom Packages Manager</li>
+                <li class="is-locked">CSV Export &amp; Gallery Links</li>
+                <li class="is-locked">Shareable Booking Page</li>
+              </ul>
+            </div>
+            <div class="saas-plan saas-plan--pro">
+              <span class="package-card__tier">Pro Studio &middot; Recommended</span>
+              <div class="saas-plan__price">&#8377;100<span>/month</span></div>
+              <ul>
+                <li>Everything in Basic Plan</li>
+                <li><strong>Unlimited</strong> Bookings / Month</li>
+                <li>Custom Packages (Add / Edit / Remove)</li>
+                <li>CSV Wedding Diary Export</li>
+                <li>Client Gallery / Drive Links</li>
+                <li>Shareable Public Booking Link</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="auth-card">
+          <div class="auth-tabs" role="tablist">
+            <button type="button" class="auth-tab is-active" data-stab="signin">Studio Sign In</button>
+            <button type="button" class="auth-tab" data-stab="signup">Start 7-Day Trial</button>
+          </div>
+          <form id="signInForm" novalidate>
+            <div class="field"><label for="sLoginEmail">Email</label><input id="sLoginEmail" type="email" required /></div>
+            <div class="field"><label for="sLoginPass">Password</label><input id="sLoginPass" type="password" required /></div>
+            <p class="form-error" id="loginErr" role="alert" hidden></p>
+            <button type="submit" class="btn btn--gold btn--lg btn--block">Open My Studio</button>
+          </form>
+          <form id="signUpForm" hidden novalidate>
+            <div class="field"><label for="sStudioName">Studio Name *</label><input id="sStudioName" type="text" placeholder="e.g., Royal Lens Studio" required /></div>
+            <div class="field"><label for="sOwnerName">Owner Name *</label><input id="sOwnerName" type="text" placeholder="Your full name" required /></div>
+            <div class="form-row">
+              <div class="field"><label for="sPhone">WhatsApp *</label><input id="sPhone" type="tel" inputmode="numeric" placeholder="10-digit number" required /></div>
+              <div class="field"><label for="sCity">City *</label><input id="sCity" type="text" placeholder="e.g., Rath, Jhansi" required /></div>
+            </div>
+            <div class="field"><label for="sEmail">Email *</label><input id="sEmail" type="email" required /></div>
+            <div class="field"><label for="sPass">Password *</label><input id="sPass" type="password" placeholder="Min 6 characters" required /></div>
+            <p class="form-error" id="regErr" role="alert" hidden></p>
+            <p class="form-info" id="regInfo" role="status" hidden></p>
+            <button type="submit" class="btn btn--gold btn--lg btn--block">Create Free Trial Account</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Authenticated Studio Setup (if user signed up & confirmed email, finish studio profile) -->
+      <section class="auth-shell auth-shell--admin" id="setupView" hidden>
+        <div class="auth-card auth-card--admin">
+          <p class="eyebrow">Almost Ready</p>
+          <h1 class="admin-auth-title">Finish Your <em>Studio Setup</em></h1>
+          <p class="admin-auth-sub" style="margin-bottom:1.25rem;">Enter your studio details to start your 7-day free trial.</p>
+          <form id="setupStudioForm" novalidate>
+            <div class="field"><label for="stNewName">Studio Name *</label><input id="stNewName" type="text" required /></div>
+            <div class="field"><label for="stNewOwner">Owner Name *</label><input id="stNewOwner" type="text" required /></div>
+            <div class="field"><label for="stNewPhone">WhatsApp Number *</label><input id="stNewPhone" type="tel" inputmode="numeric" required /></div>
+            <div class="field"><label for="stNewCity">City *</label><input id="stNewCity" type="text" required /></div>
+            <p class="form-error" id="setupErr" role="alert" hidden></p>
+            <button type="submit" class="btn btn--gold btn--lg btn--block">Launch My Studio (7-Day Trial)</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Studio Workspace Dashboard -->
+      <section class="dashboard" id="dashboardView" hidden>
+        <div class="dash-head">
+          <div>
+            <p class="eyebrow" id="stPlanBadge">Basic Studio</p>
+            <h1 class="dash-title" id="stDashName">My Studio</h1>
+            <p class="dash-sub" id="stDashSub"></p>
+          </div>
+          <div class="dash-actions">
+            <button type="button" class="btn btn--ghost btn--sm" id="stExportBtn" hidden>Export CSV</button>
+            <button type="button" class="btn btn--gold btn--sm" id="stPrimaryBtn">+ Add Booking</button>
+          </div>
+        </div>
+
+        <div class="sub-banner" id="subBanner">
+          <div>
+            <p class="sub-banner__title" id="subBannerTitle"></p>
+            <p class="sub-banner__sub" id="subBannerSub"></p>
+            <div class="usage-meter" id="usageMeterWrap" hidden><div class="usage-meter__fill" id="usageMeterFill"></div></div>
+          </div>
+          <button type="button" class="btn btn--gold btn--sm" id="goBillingBtn">Upgrade / Renew</button>
+        </div>
+
+        <nav class="dash-tabs" role="tablist">
+          <button type="button" class="dash-tab is-active" data-dtab="bookings">Bookings</button>
+          <button type="button" class="dash-tab" data-dtab="packages">My Packages</button>
+          <button type="button" class="dash-tab" data-dtab="billing">Plan &amp; Billing</button>
+        </nav>
+
+        <!-- Bookings Tab -->
+        <div class="tab-pane" id="stPaneBookings">
+          <div class="kpi-grid kpi-grid--client" id="stKpis"></div>
+          <div class="toolbar">
+            <div class="toolbar__search"><input type="search" id="stSearch" placeholder="Search client, city, phone&hellip;" /></div>
+            <div class="toolbar__controls">
+              <select id="stStatusFilter"><option value="all">All Statuses</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select>
+            </div>
+          </div>
+          <div class="bookings-list" id="stBookingsList"></div>
+        </div>
+
+        <!-- Packages Tab (Pro only) -->
+        <div class="tab-pane" id="stPanePackages" hidden>
+          <div id="stPkgLocked" class="locked-feature" hidden>
+            <p class="eyebrow" style="justify-content:center;">Pro Studio Feature</p>
+            <h3>Upgrade to Pro (&#8377;100/month)</h3>
+            <p>Basic (&#8377;50/mo) includes booking management only (10/month). Upgrade to Pro for unlimited bookings, custom packages, CSV export, gallery links, and your own shareable client booking link!</p>
+            <button type="button" class="btn btn--gold btn--lg" id="unlockProBtn">Upgrade to Pro — &#8377;100/mo</button>
+          </div>
+          <div id="stPkgUnlocked" hidden>
+            <div class="share-box">
+              <span class="booking-item__date">Shareable Client Booking Link:</span>
+              <code id="shareUrlText"></code>
+              <button type="button" class="btn btn--gold btn--sm" id="copyShareBtn">Copy Link</button>
+            </div>
+            <div class="pkg-mgr-grid" id="stPackagesGrid"></div>
+          </div>
+        </div>
+
+        <!-- Billing Tab -->
+        <div class="tab-pane" id="stPaneBilling" hidden>
+          <div class="plan-cards">
+            <div class="saas-plan">
+              <span class="package-card__tier">Basic Plan</span>
+              <div class="saas-plan__price">&#8377;50<span>/month</span></div>
+              <ul>
+                <li>10 Bookings / Month</li>
+                <li>Confirm / Cancel / Update Bookings</li>
+                <li>Advance &amp; Balance Calculation</li>
+                <li class="is-locked">Custom Packages, CSV &amp; Gallery Links</li>
+              </ul>
+              <button type="button" class="btn btn--ghost btn--block" data-select-plan="basic">Pay &#8377;50 &amp; Activate Basic</button>
+            </div>
+            <div class="saas-plan saas-plan--pro">
+              <span class="package-card__tier">Pro Studio Plan</span>
+              <div class="saas-plan__price">&#8377;100<span>/month</span></div>
+              <ul>
+                <li>Unlimited Bookings / Month</li>
+                <li>Custom Packages Manager</li>
+                <li>CSV Export &amp; Gallery Delivery Links</li>
+                <li>Shareable Public Client Booking Link</li>
+              </ul>
+              <button type="button" class="btn btn--gold btn--block" data-select-plan="pro">Pay &#8377;100 &amp; Activate Pro</button>
+            </div>
+          </div>
+
+          <div class="panel-card" style="margin-top:1.5rem;" id="payRequestCard">
+            <h2 class="panel-card__title" style="margin-bottom:0.4rem;">Submit UPI Payment Reference (UTR)</h2>
+            <p class="booking-item__note" style="margin-bottom:1rem;">
+              Pay <strong>&#8377;50 (Basic)</strong> or <strong>&#8377;100 (Pro)</strong> via UPI / WhatsApp to ClickAstra (<strong>+91 7651841247</strong><span id="ownerUpiHint"></span>), then enter your 12-digit UTR below. Admin approves within minutes for +30 days!
+            </p>
+            <form id="payRequestForm" novalidate>
+              <div class="form-row">
+                <div class="field">
+                  <label for="payPlan">Selected Plan</label>
+                  <select id="payPlan">
+                    <option value="basic">Basic — &#8377;50/month</option>
+                    <option value="pro" selected>Pro — &#8377;100/month</option>
+                  </select>
+                </div>
+                <div class="field"><label for="payUtr">UPI Transaction / UTR Ref *</label><input id="payUtr" type="text" placeholder="e.g., 512345678901" required /></div>
+              </div>
+              <div class="field"><label for="payNotes">Note (Optional)</label><input id="payNotes" type="text" placeholder="Your UPI app name / sender name" /></div>
+              <p class="form-error" id="payErr" role="alert" hidden></p>
+              <div class="quick-actions">
+                <button type="submit" class="btn btn--gold btn--sm">Submit for Admin Approval</button>
+                <a href="https://wa.me/917651841247?text=Hi%20ClickAstra%20Admin%2C%20I%20want%20to%20activate%20my%20Studio%20Subscription." target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--sm">Pay / Ask on WhatsApp</a>
+              </div>
+            </form>
+          </div>
+
+          <h2 class="panel-card__title" style="margin:1.5rem 0 0.75rem;">Payment History</h2>
+          <div class="bookings-list" id="stPayHistory"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Studio Booking Modal -->
+  <div class="modal" id="stBookingModal" role="dialog" aria-modal="true" hidden>
+    <div class="modal__backdrop" data-close-modal="stBookingModal"></div>
+    <div class="modal__card">
+      <div class="modal__head">
+        <h2 class="modal__title" id="stBookingTitle">Add Booking</h2>
+        <button type="button" class="modal__close" data-close-modal="stBookingModal">&times;</button>
+      </div>
+      <form id="stBookingForm" novalidate>
+        <input type="hidden" id="sbId" />
+        <div class="form-row">
+          <div class="field"><label for="sbName">Client Name *</label><input id="sbName" type="text" required /></div>
+          <div class="field"><label for="sbPhone">Phone / WhatsApp *</label><input id="sbPhone" type="tel" inputmode="numeric" required /></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label for="sbDate">Event Date *</label><input id="sbDate" type="date" required /></div>
+          <div class="field"><label for="sbCity">City / Venue *</label><input id="sbCity" type="text" required /></div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="sbType">Event Type</label>
+            <select id="sbType"><option value="Full Wedding Coverage">Full Wedding Coverage</option><option value="Haldi, Mehndi & Wedding">Haldi, Mehndi &amp; Wedding</option><option value="Pre-Wedding Shoot">Pre-Wedding Shoot</option><option value="Engagement">Engagement</option><option value="Reception">Reception</option></select>
+          </div>
+          <div class="field"><label for="sbPackage">Package / Service</label><input id="sbPackage" type="text" placeholder="e.g., Full Wedding Package" required /></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label for="sbStatus">Status</label><select id="sbStatus"><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div>
+          <div class="field"><label for="sbPrice">Total Rate (&#8377;)</label><input id="sbPrice" type="number" min="0" step="500" /></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label for="sbAdvance">Advance Paid (&#8377;)</label><input id="sbAdvance" type="number" min="0" step="500" /></div>
+          <div class="field" id="sbGalleryWrap" hidden><label for="sbGallery">Gallery Link (Pro)</label><input id="sbGallery" type="url" placeholder="https://..." /></div>
+        </div>
+        <div class="field"><label for="sbNotes">Notes</label><textarea id="sbNotes" rows="2"></textarea></div>
+        <p class="form-error" id="sbErr" role="alert" hidden></p>
+        <div class="modal__actions">
+          <button type="button" class="btn btn--danger btn--sm" id="sbDeleteBtn" hidden>Delete</button>
+          <div class="modal__actions-right">
+            <button type="button" class="btn btn--ghost btn--sm" data-close-modal="stBookingModal">Cancel</button>
+            <button type="submit" class="btn btn--gold btn--sm">Save Booking</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Studio Package Modal (Pro only) -->
+  <div class="modal" id="stPkgModal" role="dialog" aria-modal="true" hidden>
+    <div class="modal__backdrop" data-close-modal="stPkgModal"></div>
+    <div class="modal__card">
+      <div class="modal__head">
+        <h2 class="modal__title" id="stPkgModalTitle">Add Package</h2>
+        <button type="button" class="modal__close" data-close-modal="stPkgModal">&times;</button>
+      </div>
+      <form id="stPkgForm" novalidate>
+        <input type="hidden" id="spId" />
+        <div class="form-row">
+          <div class="field"><label for="spName">Package Name *</label><input id="spName" type="text" required /></div>
+          <div class="field"><label for="spPrice">Price (&#8377;) *</label><input id="spPrice" type="number" min="0" step="500" required /></div>
+        </div>
+        <div class="field"><label for="spFuncs">Functions</label><input id="spFuncs" type="text" value="Haldi · Mehndi · Wedding" /></div>
+        <div class="field"><label for="spServices">Services (one per line)</label><textarea id="spServices" rows="4"></textarea></div>
+        <div class="field"><label for="spGifts">Gifts (one per line)</label><textarea id="spGifts" rows="2"></textarea></div>
+        <p class="form-error" id="spErr" role="alert" hidden></p>
+        <div class="modal__actions">
+          <button type="button" class="btn btn--danger btn--sm" id="spDeleteBtn" hidden>Remove</button>
+          <div class="modal__actions-right">
+            <button type="button" class="btn btn--ghost btn--sm" data-close-modal="stPkgModal">Cancel</button>
+            <button type="submit" class="btn btn--gold btn--sm">Save Package</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
+  <script src="./config.js"></script>
+  <script src="./studio.js" defer></script>
+</body>
+</html>

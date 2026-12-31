@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Admin Login — ClickAstra Studio &amp; Films</title>
+  <title>Admin Command Center — ClickAstra Studio &amp; Films</title>
   <meta name="theme-color" content="#09090B" />
   <link rel="icon" type="image/png" href="./assets/favicon.png" />
   <link rel="apple-touch-icon" href="./assets/favicon.png" />
@@ -17,22 +17,20 @@
   <link rel="stylesheet" href="./styles.css" />
   <link rel="stylesheet" href="./portal.css" />
 </head>
-<body class="portal-body portal-body--admin" data-portal-mode="admin">
-  <!-- Header -->
+<body class="portal-body portal-body--admin">
   <header class="site-header is-scrolled portal-header">
     <div class="container site-header__inner">
-      <a href="./index.html" class="brand" aria-label="Back to ClickAstra Website">
+      <a href="./index.html" class="brand" aria-label="ClickAstra Home">
         <span class="brand__mark">
-          <img src="./assets/logo.jpg" alt="ClickAstra Photography Studio logo" width="42" height="42" />
+          <img src="./assets/logo.jpg" alt="ClickAstra logo" width="42" height="42" />
         </span>
         <span class="brand__text">
           <span class="brand__name">CLICKASTRA</span>
-          <span class="brand__sub">Studio &amp; Films &middot; Admin</span>
+          <span class="brand__sub">Super Admin Console</span>
         </span>
       </a>
-
       <div class="portal-header__right">
-        <span class="mode-pill" id="modePill">Checking mode&hellip;</span>
+        <span class="mode-pill mode-pill--cloud" id="adminModePill">Admin Cloud</span>
         <a href="./index.html" class="btn btn--ghost btn--sm">Main Website</a>
         <button type="button" class="btn btn--gold btn--sm" id="signOutBtn" hidden>Sign Out</button>
       </div>
@@ -41,144 +39,142 @@
 
   <main class="portal-main">
     <div class="container">
-      <div class="demo-banner" id="demoBanner" hidden>
-        <div class="demo-banner__text">
-          <strong>Local Preview Mode</strong> — Cloud keys missing in <code>config.js</code>.
-        </div>
-      </div>
-
       <section class="portal-loading" id="loadingView">
         <div class="spinner" aria-hidden="true"></div>
-        <p>Verifying Studio Admin access&hellip;</p>
+        <p>Verifying Super Admin access&hellip;</p>
       </section>
 
-      <!-- Admin-Only Sign In View (No Public Signup) -->
+      <!-- Admin-Only Sign In -->
       <section class="auth-shell auth-shell--admin" id="authView" hidden>
         <div class="auth-card auth-card--admin">
           <div class="admin-auth-head">
             <span class="admin-avatar-ring">
               <img src="./assets/founder-avatar.jpg" alt="Hariom Shakhya" width="64" height="64" />
             </span>
-            <p class="eyebrow admin-eyebrow">Restricted Studio Access</p>
+            <p class="eyebrow admin-eyebrow">Restricted Super Admin Access</p>
             <h1 class="admin-auth-title">Admin <em>Sign In</em></h1>
             <p class="admin-auth-sub">
-              ClickAstra Command Center — Hariom Shakhya. Manage all weddings, payments, schedules
-              &amp; client gallery deliveries.
+              Manage ClickAstra bookings, live website packages, and all subscribed partner studios.
             </p>
           </div>
-
-          <form id="signInForm" class="auth-form" novalidate>
+          <form id="signInForm" novalidate>
             <div class="field">
               <label for="loginEmail">Admin Email</label>
               <input id="loginEmail" type="email" autocomplete="email" placeholder="hariomshakya9936@gmail.com" required />
             </div>
             <div class="field">
               <label for="loginPassword">Password</label>
-              <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter your admin password" required />
+              <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter admin password" required />
             </div>
             <p class="form-error" id="loginError" role="alert" hidden></p>
-            <button type="submit" class="btn btn--gold btn--lg btn--block" id="loginSubmitBtn">
-              Unlock Admin Dashboard
-            </button>
+            <button type="submit" class="btn btn--gold btn--lg btn--block">Unlock Admin Console</button>
           </form>
-
           <p class="admin-auth-foot">
-            Are you a wedding client?
-            <a href="./portal.html">Go to Client Portal &rarr;</a>
+            Wedding client? <a href="./portal.html">Client Login</a> &middot;
+            Studio owner? <a href="./studio.html">Studio Portal</a>
           </p>
-
-          <div class="demo-login-box" id="demoLoginBox" hidden>
-            <p class="demo-login-box__label">Local Preview Mode Only</p>
-            <button type="button" class="btn btn--ghost btn--block" id="demoAdminBtn">
-              Preview Admin Dashboard
-            </button>
-          </div>
         </div>
       </section>
 
-      <!-- Admin Dashboard View -->
+      <!-- Super Admin Dashboard -->
       <section class="dashboard" id="dashboardView" hidden>
         <div class="dash-head">
           <div>
-            <p class="eyebrow" id="dashRoleEyebrow">Studio Admin Dashboard</p>
+            <p class="eyebrow">Super Admin &middot; ClickAstra Studio &amp; Films</p>
             <h1 class="dash-title">Namaste, <em id="dashUserName">Hariom</em></h1>
-            <p class="dash-sub" id="dashSubtitle"></p>
+            <p class="dash-sub">Confirm/cancel bookings, edit live website packages &amp; approve studio subscriptions (₹50 / ₹100).</p>
           </div>
           <div class="dash-actions">
-            <button type="button" class="btn btn--ghost btn--sm" id="editProfileBtn">My Profile</button>
             <button type="button" class="btn btn--ghost btn--sm" id="exportCsvBtn">Export CSV</button>
-            <button type="button" class="btn btn--gold btn--sm" id="newBookingBtn">+ Add Booking</button>
+            <button type="button" class="btn btn--gold btn--sm" id="primaryActionBtn">+ Add Booking</button>
           </div>
         </div>
 
-        <div class="kpi-grid" id="kpiGrid" aria-label="Studio statistics"></div>
+        <nav class="dash-tabs" role="tablist" aria-label="Admin Sections">
+          <button type="button" class="dash-tab is-active" role="tab" aria-selected="true" data-tab="bookings">Bookings</button>
+          <button type="button" class="dash-tab" role="tab" aria-selected="false" data-tab="packages">My Packages</button>
+          <button type="button" class="dash-tab" role="tab" aria-selected="false" data-tab="studios">Studios &amp; Plans</button>
+        </nav>
 
-        <div class="panel-card" id="upcomingPanel" hidden>
-          <div class="panel-card__head">
-            <h2 class="panel-card__title">Upcoming Confirmed Dates</h2>
-            <span class="panel-card__meta" id="upcomingCount"></span>
+        <!-- TAB 1: Bookings -->
+        <div class="tab-pane" id="paneBookings">
+          <div class="kpi-grid kpi-grid--admin" id="bookingKpis"></div>
+
+          <div class="panel-card" id="upcomingPanel" hidden>
+            <div class="panel-card__head">
+              <h2 class="panel-card__title">Upcoming Confirmed Dates</h2>
+              <span class="panel-card__meta" id="upcomingCount"></span>
+            </div>
+            <div class="upcoming-strip" id="upcomingStrip"></div>
           </div>
-          <div class="upcoming-strip" id="upcomingStrip"></div>
+
+          <div class="toolbar">
+            <div class="toolbar__search">
+              <input type="search" id="searchInput" placeholder="Search client, phone, city, package&hellip;" />
+            </div>
+            <div class="toolbar__controls">
+              <select id="statusFilter" aria-label="Filter status">
+                <option value="all">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="confirmed">Confirmed</option>
+                <option value="completed">Completed</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+              <select id="sortSelect" aria-label="Sort bookings">
+                <option value="date_asc">Upcoming Date</option>
+                <option value="date_desc">Latest Date</option>
+                <option value="created_desc">Recently Added</option>
+              </select>
+            </div>
+          </div>
+          <div class="bookings-list" id="bookingsContainer"></div>
         </div>
 
-        <div class="toolbar">
-          <div class="toolbar__search">
-            <input type="search" id="searchInput" placeholder="Search by client name, city, phone, or package&hellip;" aria-label="Search bookings" />
+        <!-- TAB 2: My Packages -->
+        <div class="tab-pane" id="panePackages" hidden>
+          <div class="demo-banner">
+            <strong>Live Website Sync:</strong> Yahan jo bhi package Add, Update ya Remove karoge, wo turant <strong>clickastra.github.io/#packages</strong> par update ho jayega!
           </div>
-          <div class="toolbar__controls">
-            <select id="statusFilter" aria-label="Filter by status">
-              <option value="all">All Statuses</option>
-              <option value="pending">Pending</option>
-              <option value="confirmed">Confirmed</option>
-              <option value="completed">Completed</option>
-              <option value="cancelled">Cancelled</option>
-            </select>
-            <select id="sortSelect" aria-label="Sort bookings">
-              <option value="date_asc">Upcoming Date First</option>
-              <option value="date_desc">Latest Date First</option>
-              <option value="created_desc">Recently Added</option>
-            </select>
-          </div>
+          <div class="pkg-mgr-grid" id="packagesContainer"></div>
         </div>
 
-        <div id="bookingsContainer" class="bookings-list"></div>
+        <!-- TAB 3: Studios & Subscriptions SaaS -->
+        <div class="tab-pane" id="paneStudios" hidden>
+          <div class="kpi-grid" id="saasKpis"></div>
+
+          <div class="panel-card" id="pendingPaymentsPanel">
+            <div class="panel-card__head">
+              <h2 class="panel-card__title">Pending UPI Payment Requests</h2>
+              <span class="panel-card__meta" id="pendingPayCount">0 pending</span>
+            </div>
+            <div class="bookings-list" id="pendingPaymentsList"></div>
+          </div>
+
+          <h2 class="panel-card__title" style="margin: 1.5rem 0 0.85rem;">All Registered Studios</h2>
+          <div class="bookings-list" id="studiosContainer"></div>
+        </div>
       </section>
     </div>
   </main>
 
-  <!-- Admin Booking Create / Manage Modal -->
-  <div class="modal" id="bookingModal" role="dialog" aria-modal="true" aria-labelledby="bookingModalTitle" hidden>
+  <!-- Booking Modal -->
+  <div class="modal" id="bookingModal" role="dialog" aria-modal="true" hidden>
     <div class="modal__backdrop" data-close-modal="bookingModal"></div>
     <div class="modal__card">
       <div class="modal__head">
-        <h2 class="modal__title" id="bookingModalTitle">Add Wedding Booking</h2>
-        <button type="button" class="modal__close" data-close-modal="bookingModal" aria-label="Close modal">&times;</button>
+        <h2 class="modal__title" id="bookingModalTitle">Add Booking</h2>
+        <button type="button" class="modal__close" data-close-modal="bookingModal">&times;</button>
       </div>
-
-      <form id="portalBookingForm" novalidate>
+      <form id="bookingForm" novalidate>
         <input type="hidden" id="editBookingId" />
         <div class="form-row">
-          <div class="field">
-            <label for="bName">Client Name *</label>
-            <input id="bName" type="text" placeholder="e.g., Rahul &amp; Priya" required />
-          </div>
-          <div class="field">
-            <label for="bPhone">Mobile / WhatsApp *</label>
-            <input id="bPhone" type="tel" inputmode="numeric" placeholder="10-digit number" required />
-          </div>
+          <div class="field"><label for="bName">Client Name *</label><input id="bName" type="text" required /></div>
+          <div class="field"><label for="bPhone">Mobile / WhatsApp *</label><input id="bPhone" type="tel" inputmode="numeric" required /></div>
         </div>
-
         <div class="form-row">
-          <div class="field">
-            <label for="bDate">Event / Wedding Date *</label>
-            <input id="bDate" type="date" required />
-          </div>
-          <div class="field">
-            <label for="bCity">City / Venue *</label>
-            <input id="bCity" type="text" placeholder="e.g., Rath, Hamirpur" required />
-          </div>
+          <div class="field"><label for="bDate">Event Date *</label><input id="bDate" type="date" required /></div>
+          <div class="field"><label for="bCity">City / Venue *</label><input id="bCity" type="text" required /></div>
         </div>
-
         <div class="form-row">
           <div class="field">
             <label for="bType">Event Type</label>
@@ -192,27 +188,16 @@
             </select>
           </div>
           <div class="field">
-            <label for="bPackage">Wedding Package</label>
-            <select id="bPackage">
-              <option value="Basic Wedding Package (₹35,000)" data-price="35000">Basic — &#8377;35,000</option>
-              <option value="Standard Wedding Package (₹60,000)" data-price="60000">Standard — &#8377;60,000</option>
-              <option value="Premium Wedding Package (₹75,000)" data-price="75000" selected>Premium — &#8377;75,000</option>
-              <option value="Elite Wedding Package (₹95,000)" data-price="95000">Elite — &#8377;95,000</option>
-              <option value="Super Elite Wedding Package (₹1,20,000)" data-price="120000">Super Elite — &#8377;1,20,000</option>
-              <option value="Custom / Pre-Wedding Package" data-price="0">Custom / Pre-Wedding Quote</option>
-            </select>
+            <label for="bPackage">Package</label>
+            <select id="bPackage"></select>
           </div>
         </div>
-
-        <div class="admin-fields" id="adminFields">
-          <p class="admin-fields__title">Studio Admin Controls</p>
+        <div class="admin-fields">
+          <p class="admin-fields__title">Status, Payment &amp; Delivery</p>
           <div class="form-row">
+            <div class="field"><label for="bEmail">Client Email</label><input id="bEmail" type="email" /></div>
             <div class="field">
-              <label for="bEmail">Client Email (Optional)</label>
-              <input id="bEmail" type="email" placeholder="client@example.com" />
-            </div>
-            <div class="field">
-              <label for="bStatus">Booking Status</label>
+              <label for="bStatus">Status</label>
               <select id="bStatus">
                 <option value="pending">Pending</option>
                 <option value="confirmed">Confirmed</option>
@@ -222,71 +207,104 @@
             </div>
           </div>
           <div class="form-row">
-            <div class="field">
-              <label for="bPrice">Final Package Rate (&#8377;)</label>
-              <input id="bPrice" type="number" min="0" step="500" placeholder="75000" />
-            </div>
-            <div class="field">
-              <label for="bAdvance">Advance Paid (&#8377;)</label>
-              <input id="bAdvance" type="number" min="0" step="500" placeholder="0" />
-            </div>
+            <div class="field"><label for="bPrice">Final Rate (&#8377;)</label><input id="bPrice" type="number" min="0" step="500" /></div>
+            <div class="field"><label for="bAdvance">Advance Paid (&#8377;)</label><input id="bAdvance" type="number" min="0" step="500" /></div>
           </div>
           <p class="balance-preview" id="balancePreview">Balance Pending: &#8377;0</p>
-          <div class="field">
-            <label for="bGalleryUrl">Delivered Gallery / Drive Link (https://)</label>
-            <input id="bGalleryUrl" type="url" placeholder="https://drive.google.com/..." />
-          </div>
-          <div class="field">
-            <label for="bAdminNotes">Studio Update / Note (visible to client)</label>
-            <textarea id="bAdminNotes" rows="2" placeholder="e.g., Advance received, drone &amp; 2nd camera booked."></textarea>
-          </div>
+          <div class="field"><label for="bGalleryUrl">Gallery Link (https://)</label><input id="bGalleryUrl" type="url" placeholder="https://drive.google.com/..." /></div>
+          <div class="field"><label for="bAdminNotes">Studio Update (visible to client)</label><textarea id="bAdminNotes" rows="2"></textarea></div>
         </div>
-
-        <div class="field">
-          <label for="bNotes">Client Notes / Functions Details</label>
-          <textarea id="bNotes" rows="2" placeholder="Haldi, Mehndi, Baraat timings, venue details..."></textarea>
-        </div>
-
+        <div class="field"><label for="bNotes">Client Notes</label><textarea id="bNotes" rows="2"></textarea></div>
         <p class="form-error" id="bookingFormError" role="alert" hidden></p>
-
         <div class="modal__actions">
-          <button type="button" class="btn btn--danger btn--sm" id="deleteBookingBtn" hidden>
-            Delete Booking
-          </button>
+          <button type="button" class="btn btn--danger btn--sm" id="deleteBookingBtn" hidden>Delete Booking</button>
           <div class="modal__actions-right">
             <button type="button" class="btn btn--ghost btn--sm" data-close-modal="bookingModal">Cancel</button>
-            <button type="submit" class="btn btn--gold btn--sm" id="saveBookingBtn">Save Booking</button>
+            <button type="submit" class="btn btn--gold btn--sm">Save Booking</button>
           </div>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Profile Modal -->
-  <div class="modal" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle" hidden>
-    <div class="modal__backdrop" data-close-modal="profileModal"></div>
+  <!-- Package Modal (Add / Update / Remove) -->
+  <div class="modal" id="packageModal" role="dialog" aria-modal="true" hidden>
+    <div class="modal__backdrop" data-close-modal="packageModal"></div>
+    <div class="modal__card">
+      <div class="modal__head">
+        <h2 class="modal__title" id="packageModalTitle">Add Package</h2>
+        <button type="button" class="modal__close" data-close-modal="packageModal">&times;</button>
+      </div>
+      <form id="packageForm" novalidate>
+        <input type="hidden" id="editPkgId" />
+        <div class="form-row">
+          <div class="field"><label for="pkName">Package Name *</label><input id="pkName" type="text" placeholder="e.g., Premium" required /></div>
+          <div class="field"><label for="pkOrder">Sort Order</label><input id="pkOrder" type="number" min="1" value="1" /></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label for="pkPrice">Offer Price (&#8377;) *</label><input id="pkPrice" type="number" min="0" step="500" required /></div>
+          <div class="field"><label for="pkMrp">MRP / Strike Price (&#8377; optional)</label><input id="pkMrp" type="number" min="0" step="500" placeholder="Leave blank if no offer" /></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label for="pkFuncs">Functions Covered</label><input id="pkFuncs" type="text" value="Haldi · Mehndi · Wedding" /></div>
+          <div class="field"><label for="pkBadge">Badge Text (optional)</label><input id="pkBadge" type="text" placeholder="e.g., Most Popular" /></div>
+        </div>
+        <div class="field"><label for="pkServices">Services Included (one per line) *</label><textarea id="pkServices" rows="5" placeholder="Photography&#10;Videography&#10;Drone Shoot"></textarea></div>
+        <div class="field"><label for="pkGifts">Complimentary Gifts (one per line)</label><textarea id="pkGifts" rows="2" placeholder="20x30 Couple Photo Frame&#10;Pillow + Mug"></textarea></div>
+        <div class="checkbox-row">
+          <label class="checkbox-label"><input type="checkbox" id="pkFeatured" /> Highlight Gold Card</label>
+          <label class="checkbox-label"><input type="checkbox" id="pkWide" /> Wide Flagship Layout</label>
+          <label class="checkbox-label"><input type="checkbox" id="pkActive" checked /> Show on Website</label>
+        </div>
+        <p class="form-error" id="packageFormError" role="alert" hidden></p>
+        <div class="modal__actions">
+          <button type="button" class="btn btn--danger btn--sm" id="deletePkgBtn" hidden>Remove Package</button>
+          <div class="modal__actions-right">
+            <button type="button" class="btn btn--ghost btn--sm" data-close-modal="packageModal">Cancel</button>
+            <button type="submit" class="btn btn--gold btn--sm">Save Package</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Studio Plan Management Modal -->
+  <div class="modal" id="studioModal" role="dialog" aria-modal="true" hidden>
+    <div class="modal__backdrop" data-close-modal="studioModal"></div>
     <div class="modal__card modal__card--sm">
       <div class="modal__head">
-        <h2 class="modal__title" id="profileModalTitle">Admin Profile</h2>
-        <button type="button" class="modal__close" data-close-modal="profileModal" aria-label="Close modal">&times;</button>
+        <h2 class="modal__title" id="studioModalTitle">Manage Studio Plan</h2>
+        <button type="button" class="modal__close" data-close-modal="studioModal">&times;</button>
       </div>
-      <form id="profileForm" novalidate>
+      <form id="studioPlanForm" novalidate>
+        <input type="hidden" id="editStudioId" />
         <div class="field">
-          <label for="pEmail">Email</label>
-          <input id="pEmail" type="email" disabled />
+          <label for="stPlan">Subscription Plan</label>
+          <select id="stPlan">
+            <option value="basic">Basic — &#8377;50/mo (10 bookings/month, booking only)</option>
+            <option value="pro">Pro — &#8377;100/mo (Unlimited + Packages + CSV + Links)</option>
+          </select>
         </div>
         <div class="field">
-          <label for="pName">Full Name *</label>
-          <input id="pName" type="text" required />
+          <label for="stStatus">Subscription Status</label>
+          <select id="stStatus">
+            <option value="trial">Trial (7-day)</option>
+            <option value="active">Active (Paid)</option>
+            <option value="expired">Expired</option>
+            <option value="suspended">Suspended</option>
+          </select>
         </div>
         <div class="field">
-          <label for="pPhone">Mobile / WhatsApp Number</label>
-          <input id="pPhone" type="tel" inputmode="numeric" placeholder="10-digit mobile number" />
+          <label for="stValidUntil">Valid Until Date</label>
+          <input id="stValidUntil" type="date" />
         </div>
-        <p class="form-error" id="profileError" role="alert" hidden></p>
+        <button type="button" class="btn btn--ghost btn--sm btn--block" id="add30DaysBtn" style="margin-bottom: 0.75rem;">
+          + Extend Valid Until by 30 Days
+        </button>
+        <p class="form-error" id="studioFormError" role="alert" hidden></p>
         <div class="modal__actions modal__actions--end">
-          <button type="button" class="btn btn--ghost btn--sm" data-close-modal="profileModal">Close</button>
-          <button type="submit" class="btn btn--gold btn--sm">Update Profile</button>
+          <button type="button" class="btn btn--ghost btn--sm" data-close-modal="studioModal">Cancel</button>
+          <button type="submit" class="btn btn--gold btn--sm">Save Plan</button>
         </div>
       </form>
     </div>
@@ -296,6 +314,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
   <script src="./config.js"></script>
-  <script src="./portal.js" defer></script>
+  <script src="./admin.js" defer></script>
 </body>
 </html>

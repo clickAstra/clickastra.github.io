@@ -1,4 +1,6 @@
 # Keep internal backend setup docs private on local machine
+*.sql
 supabase-schema.sql
+supabase-saas-migration.sql
 SUPABASE-SETUP.md
 .DS_Store
