@@ -385,7 +385,7 @@
     });
 
     const text = [
-      `Namaste Click Astra Studio & Films! ✦`,
+      `Namaste ClickAstra Studio & Films! ✦`,
       `I would like to check availability & confirm my booking:`,
       ``,
       `• Name: ${name}`,
