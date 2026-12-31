@@ -7,6 +7,8 @@
 
 (() => {
   const CFG = window.CLICKASTRA_CONFIG || {};
+  const PORTAL_MODE = document.body.dataset.portalMode === "admin" ? "admin" : "client";
+  const IS_ADMIN_PAGE = PORTAL_MODE === "admin";
   const STUDIO_WA = CFG.STUDIO_WHATSAPP || "917651841247";
   const HAS_CLOUD = Boolean(
     CFG.SUPABASE_URL &&
@@ -467,13 +469,13 @@
   if (api.isDemo) {
     modePill.textContent = "Preview Mode";
     modePill.classList.add("mode-pill--demo");
-    demoBanner.hidden = false;
-    demoLoginBox.hidden = false;
+    if (demoBanner) demoBanner.hidden = false;
+    if (demoLoginBox) demoLoginBox.hidden = false;
   } else {
-    modePill.textContent = "Cloud Synced";
+    modePill.textContent = IS_ADMIN_PAGE ? "Admin Cloud" : "Cloud Synced";
     modePill.classList.add("mode-pill--cloud");
-    demoBanner.hidden = true;
-    demoLoginBox.hidden = true;
+    if (demoBanner) demoBanner.hidden = true;
+    if (demoLoginBox) demoLoginBox.hidden = true;
   }
 
   /* ---------- Modal Helpers ---------- */
@@ -503,6 +505,7 @@
 
   /* ---------- Auth Tabs ---------- */
   function switchAuthTab(tabName) {
+    if (!signUpForm || !authTabs.length) return;
     authTabs.forEach((btn) => {
       const active = btn.dataset.authTab === tabName;
       btn.classList.toggle("is-active", active);
@@ -511,13 +514,13 @@
     signInForm.hidden = tabName !== "signin";
     signUpForm.hidden = tabName !== "signup";
     loginError.hidden = true;
-    regError.hidden = true;
-    regSuccess.hidden = true;
+    if (regError) regError.hidden = true;
+    if (regSuccess) regSuccess.hidden = true;
   }
   authTabs.forEach((btn) => btn.addEventListener("click", () => switchAuthTab(btn.dataset.authTab)));
 
   const params = new URLSearchParams(window.location.search);
-  if (params.get("mode") === "signup") switchAuthTab("signup");
+  if (!IS_ADMIN_PAGE && params.get("mode") === "signup") switchAuthTab("signup");
 
   /* ---------- View Switching ---------- */
   function showAuth() {
@@ -528,9 +531,27 @@
   }
 
   async function showDashboard(session) {
+    const role = session.profile?.role || "client";
+
+    /* Strict separation between Client Login (portal.html) & Admin Login (admin.html) */
+    if (IS_ADMIN_PAGE && role !== "admin") {
+      await api.signOut();
+      currentUser = null;
+      currentProfile = null;
+      showAuth();
+      loginError.textContent = "Access denied — this page is for ClickAstra Studio Admin only. Please use Client Portal (portal.html).";
+      loginError.hidden = false;
+      return;
+    }
+
+    if (!IS_ADMIN_PAGE && role === "admin") {
+      window.location.replace("./admin.html");
+      return;
+    }
+
     currentUser = session.user;
     currentProfile = session.profile;
-    const isAdmin = currentProfile.role === "admin";
+    const isAdmin = role === "admin";
 
     loadingView.hidden = true;
     authView.hidden = true;
@@ -989,7 +1010,7 @@
     }
   });
 
-  signUpForm.addEventListener("submit", async (e) => {
+  signUpForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
     regError.hidden = true;
     regSuccess.hidden = true;

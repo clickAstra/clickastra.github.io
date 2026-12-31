@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ClickAstra Portal — Client Bookings &amp; Studio Admin</title>
+  <title>Client Login — ClickAstra Wedding Bookings</title>
   <meta
     name="description"
     content="Sign in to ClickAstra to view your wedding bookings, dates, payment status, gallery links, or manage studio schedules."
@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="./styles.css" />
   <link rel="stylesheet" href="./portal.css" />
 </head>
-<body class="portal-body">
+<body class="portal-body" data-portal-mode="client">
   <!-- Header -->
   <header class="site-header is-scrolled portal-header">
     <div class="container site-header__inner">
@@ -36,7 +36,7 @@
         </span>
         <span class="brand__text">
           <span class="brand__name">CLICKASTRA</span>
-          <span class="brand__sub">Client &amp; Studio Portal</span>
+          <span class="brand__sub">Client Booking Portal</span>
         </span>
       </a>
 
@@ -137,9 +137,9 @@
           <!-- Visible strictly in Local Preview Mode (removed automatically once Supabase is linked) -->
           <div class="demo-login-box" id="demoLoginBox" hidden>
             <p class="demo-login-box__label">Quick Test (Local Preview Mode Only)</p>
-            <button type="button" class="btn btn--ghost btn--block" id="demoAdminBtn">
-              Preview Hariom Admin Dashboard
-            </button>
+            <a href="./admin.html" class="btn btn--ghost btn--block">
+              Open Admin Login
+            </a>
           </div>
         </div>
       </section>
