@@ -356,6 +356,7 @@
             ${b.status !== "completed" && b.status !== "cancelled" ? `<button type="button" class="btn btn--ghost btn--sm" data-qstatus="completed" data-bid="${esc(b.id)}">Complete</button>` : ""}
             ${b.status !== "cancelled" ? `<button type="button" class="btn btn--warn" data-qstatus="cancelled" data-bid="${esc(b.id)}">Cancel</button>` : ""}
             <button type="button" class="btn btn--gold btn--sm" data-edit-bid="${esc(b.id)}">Update</button>
+            <button type="button" class="btn btn--ghost btn--sm" data-receipt-bid="${esc(b.id)}">Receipt</button>
             ${wa ? `<a href="https://wa.me/${esc(wa)}?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--sm">WhatsApp</a>` : ""}
           </div>
         </article>`;
@@ -371,6 +372,14 @@
     });
     container.querySelectorAll("[data-edit-bid]").forEach((btn) => {
       btn.addEventListener("click", () => openBookingModal(allBookings.find((x) => x.id === btn.dataset.editBid)));
+    });
+    container.querySelectorAll("[data-receipt-bid]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const found = allBookings.find((x) => x.id === btn.dataset.receiptBid);
+        if (found && window.ClickAstraReceipt) {
+          window.ClickAstraReceipt.open(found, { isAdmin: true });
+        }
+      });
     });
   }
 

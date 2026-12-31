@@ -770,6 +770,7 @@
 
             <div class="booking-item__actions">
               ${isAdmin ? `<button type="button" class="btn btn--gold btn--sm" data-manage-id="${esc(b.id)}">Manage</button>` : ""}
+              <button type="button" class="btn btn--ghost btn--sm" data-receipt-id="${esc(b.id)}">Receipt</button>
               ${galleryHref ? `<a href="${esc(galleryHref)}" target="_blank" rel="noopener noreferrer" class="btn btn--gold btn--sm">Open Gallery</a>` : ""}
               ${waTarget ? `<a href="https://wa.me/${esc(waTarget)}?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--sm">${isAdmin ? "WhatsApp Client" : "WhatsApp Studio"}</a>` : ""}
             </div>
@@ -781,6 +782,19 @@
       btn.addEventListener("click", () => {
         const found = bookings.find((b) => b.id === btn.dataset.manageId);
         if (found) openEditBooking(found);
+      });
+    });
+
+    bookingsContainer.querySelectorAll("[data-receipt-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const found = bookings.find((b) => b.id === btn.dataset.receiptId);
+        if (found && window.ClickAstraReceipt) {
+          window.ClickAstraReceipt.open(found, {
+            isAdmin,
+            studioName: activeStudioName,
+            studioWa: activeStudioWa
+          });
+        }
       });
     });
   }
