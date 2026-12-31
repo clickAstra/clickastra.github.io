@@ -30,6 +30,7 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./gold-hero.css" />
   <link rel="stylesheet" href="./lens-carousel.css" />
   <noscript>
     <style>
@@ -58,6 +59,7 @@
 
       <nav class="nav-desktop" aria-label="Primary Navigation">
         <a href="#portfolio" class="nav-link">Portfolio</a>
+        <a href="./glass-gallery.html" class="nav-link">3D Glass</a>
         <a href="#stories" class="nav-link">Chapters</a>
         <a href="#packages" class="nav-link">Packages</a>
         <a href="#about" class="nav-link">About</a>
@@ -89,6 +91,7 @@
     <div class="mobile-drawer" id="mobileDrawer" hidden>
       <nav class="mobile-drawer__nav" aria-label="Mobile Navigation">
         <a href="#portfolio" class="mobile-drawer__link">Portfolio</a>
+        <a href="./glass-gallery.html" class="mobile-drawer__link">3D Glass Gallery</a>
         <a href="#experience" class="mobile-drawer__link">Services</a>
         <a href="#stories" class="mobile-drawer__link">Wedding Chapters</a>
         <a href="#packages" class="mobile-drawer__link">Packages</a>
@@ -108,77 +111,192 @@
     </div>
   </header>
 
-  <main id="top">
-    <!-- Hero Section -->
-    <section class="hero" aria-label="ClickAstra Hero">
-      <div class="hero__media" aria-hidden="true">
-        <img
-          src="./assets/hero-wedding.jpg"
-          alt="Romantic Indian couple in front of a grand heritage monument arch at golden hour"
-          class="hero__img"
-          fetchpriority="high"
-        />
-        <div class="hero__scrim"></div>
-        <canvas id="emberCanvas" class="hero__canvas"></canvas>
-      </div>
+  <main>
+    <!-- Gold-Strand & Camera-Iris WebGL2 Scroll-Story Hero -->
+    <section id="top" class="gh-track" aria-label="ClickAstra Studio & Films Hero">
+      <div class="gh-stage" id="ghStage">
+        <canvas class="gh-canvas" id="ghCanvas" aria-hidden="true"></canvas>
+        <div class="gh-fallback" aria-hidden="true">
+          <img
+            src="./assets/hero-wedding.jpg"
+            alt="Romantic Indian couple in front of a grand heritage monument arch at golden hour"
+            fetchpriority="high"
+          />
+        </div>
 
-      <div class="container hero__content">
-        <a href="#about" class="hero__founder-badge" aria-label="Founded by Hariom Shakhya">
-          <span class="hero__founder-ring">
-            <img src="./assets/founder-avatar.jpg" alt="Hariom Shakhya, Founder of ClickAstra" width="48" height="48" />
-          </span>
-          <span class="hero__founder-meta">
-            <span class="hero__founder-name">Hariom Shakhya</span>
-            <span class="hero__founder-role">Founder &middot; Rath, Hamirpur &middot; Pan-India</span>
-          </span>
-        </a>
-
-        <p class="eyebrow hero__eyebrow">
-          <span class="eyebrow__dot" aria-hidden="true"></span>
-          Destination Wedding Photography &amp; Cinema
-        </p>
-
-        <h1 class="hero__title">
-          Every Frame.
-          <span class="hero__title-accent">Immortalized.</span>
-        </h1>
-
-        <p class="hero__lead">
-          <strong>ClickAstra Studio &amp; Films</strong> is a cinematic wedding photography &amp; film collective led by
-          <strong>Hariom Shakhya</strong> — forging raw emotions, royal traditions, and golden-hour
-          stories into timeless cinema.
-        </p>
-
-        <div class="hero__actions">
-          <a href="#contact" class="btn btn--gold btn--lg" data-open-book>
-            <span>Check Date Availability</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
+        <!-- Chapter 1: Opening Hero -->
+        <div class="gh-blk" id="ghHero">
+          <a href="#about" class="gh-founder" aria-label="Founded by Hariom Shakhya">
+            <span class="gh-founder__ring">
+              <img src="./assets/founder-avatar.jpg" alt="Hariom Shakhya, Founder of ClickAstra" width="42" height="42" />
+            </span>
+            <span class="gh-founder__meta">
+              <span class="gh-founder__name">Hariom Shakhya</span>
+              <span class="gh-founder__role">Founder &middot; Rath, Hamirpur &middot; Pan-India</span>
+            </span>
           </a>
-          <a href="#portfolio" class="btn btn--ghost btn--lg">Explore Portfolio</a>
+          <div class="gh-eyebrow gh-hide" data-scr="WEDDING PHOTOGRAPHY &amp; CINEMA"><i></i><span>WEDDING PHOTOGRAPHY &amp; CINEMA</span></div>
+          <h1 class="gh-h" data-lines="Every Frame.|Immortalized."><span class="ln">Every Frame.</span><span class="ln">Immortalized.</span></h1>
+          <p class="gh-p gh-hide">
+            <strong>ClickAstra Studio &amp; Films</strong> &mdash; crafting raw emotions, royal rituals,
+            and 4K wedding cinema across Rath, Hamirpur &amp; Pan-India.
+          </p>
+          <div class="gh-btns">
+            <a class="gh-btn pri gh-hide" href="#contact" data-open-book>BOOK DATE <b>+</b></a>
+            <a class="gh-btn sec gh-hide" href="#portfolio">EXPLORE PORTFOLIO</a>
+          </div>
         </div>
 
-        <div class="hero__pillars" aria-label="Studio Highlights">
-          <div class="hero-pillar">
-            <span class="hero-pillar__label">4K Cinema</span>
-            <span class="hero-pillar__sub">Films &amp; Highlight Reels</span>
+        <!-- Chapter 2: Light Beam & Node -->
+        <div class="gh-blk is-hidden" id="ghSecB">
+          <div class="gh-eyebrow" data-scr="CLICKASTRA STUDIO &amp; FILMS"><i></i><span>CLICKASTRA STUDIO &amp; FILMS</span></div>
+          <h2 class="gh-h" data-lines="One Studio.|Every Sacred Chapter."><span class="ln">One Studio.</span><span class="ln">Every Sacred Chapter.</span></h2>
+          <p class="gh-p">
+            Haldi sunlight, bridal couture portraits, midnight pheras &amp; 4K highlight films &mdash;
+            captured and graded end-to-end by one dedicated crew.
+          </p>
+        </div>
+
+        <!-- Chapter 3: Camera Iris Reveal -->
+        <div class="gh-blk is-hidden" id="ghSecC">
+          <div class="gh-eyebrow" data-scr="PACKAGES &amp; CLIENT PORTAL"><i></i><span>PACKAGES &amp; CLIENT PORTAL</span></div>
+          <h2 class="gh-h" data-lines="Your Wedding Story|Begins Here"><span class="ln">Your Wedding Story</span><span class="ln">Begins Here</span></h2>
+        </div>
+
+        <!-- Rising 3D Real ClickAstra Studio Showcase Panel (Zero Fake Stats) -->
+        <div id="ghDashWrap">
+          <div id="ghDash">
+            <aside class="gh-side">
+              <div class="gh-side__logo">
+                <img src="./assets/logo.jpg" alt="ClickAstra logo" width="28" height="28" />
+                <span>CLICKASTRA</span>
+              </div>
+              <a class="gh-mi on" href="#packages">
+                <svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+                Packages
+              </a>
+              <a class="gh-mi" href="#portfolio">
+                <svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1.5"/><circle cx="6" cy="7" r="1.2"/><path d="M14 11l-3.5-3.5L5 13"/></svg>
+                Portfolio
+              </a>
+              <a class="gh-mi" href="./glass-gallery.html">
+                <svg viewBox="0 0 16 16"><ellipse cx="8" cy="3.5" rx="5" ry="1.8"/><path d="M3 3.5v9c0 1 2.2 1.8 5 1.8s5-.8 5-1.8v-9"/></svg>
+                3D Glass
+              </a>
+              <a class="gh-mi" href="./portal.html">
+                <svg viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.5"/><path d="M3 13.5c0-2.5 2.2-4 5-4s5 1.5 5 4"/></svg>
+                Client Portal
+              </a>
+              <a class="gh-mi" href="#contact" data-open-book>
+                <svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M5 1.5v3M11 1.5v3M2 6.5h12"/></svg>
+                Book Date
+              </a>
+            </aside>
+
+            <div class="gh-main">
+              <div class="gh-kpis">
+                <div class="gh-kpi">
+                  <small>Starting From</small>
+                  <strong>&#8377;35,000</strong>
+                </div>
+                <div class="gh-kpi">
+                  <small>Grand Cinema</small>
+                  <strong>&#8377;1,20,000</strong>
+                </div>
+                <div class="gh-kpi">
+                  <small>Package Tiers</small>
+                  <strong>5 <em>Options</em></strong>
+                </div>
+                <div class="gh-kpi">
+                  <small>Home Studio</small>
+                  <strong>Rath, UP</strong>
+                </div>
+                <div class="gh-tools">
+                  <span class="gh-chip"><span class="gh-chip__dot"></span>Pan-India</span>
+                  <a class="gh-chip" href="./portal.html">Client Login</a>
+                </div>
+              </div>
+
+              <div class="gh-banner">
+                <span class="gh-banner__ic" aria-hidden="true">&#10022;</span>
+                <span class="gh-banner__t">
+                  Reserve Your Wedding Date
+                  <small>Haldi &middot; Mehndi &middot; Wedding &middot; 4K Cinema &amp; Aerial Drone</small>
+                </span>
+                <span class="gh-banner__phone">+91 7651841247</span>
+                <button type="button" class="gh-banner__btn" data-open-book>Book Date &rarr;</button>
+              </div>
+
+              <div class="gh-row">
+                <div class="gh-card">
+                  <h5>Official Package Pricing <a href="#packages">View All &nearr;</a></h5>
+                  <h6>Haldi &middot; Mehndi &middot; Wedding (INR)</h6>
+                  <div class="gh-chart" aria-label="Package pricing chart from 35,000 to 1,20,000 rupees">
+                    <div class="gh-chart__ax"><span>&#8377;1.2L</span><span>&#8377;80k</span><span>&#8377;40k</span><span>&#8377;0</span></div>
+                    <div class="gh-bars">
+                      <i style="height:29%"><span>&#8377;35k</span></i>
+                      <i style="height:50%"><span>&#8377;60k</span></i>
+                      <i style="height:62.5%"><span>&#8377;75k</span></i>
+                      <i style="height:79%"><span>&#8377;95k</span></i>
+                      <i style="height:100%"><span>&#8377;1.2L</span></i>
+                    </div>
+                    <div class="gh-chart__xl">
+                      <span>Basic</span><span>Std</span><span>Prem</span><span>Elite</span><span>Super</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="gh-card">
+                  <h5>Studio Experiences</h5>
+                  <div class="gh-news">
+                    <a href="./glass-gallery.html">
+                      <b></b>
+                      <p>3D Glass Gallery<small>Spin 10 wedding frames curved inside a glowing champagne glass.</small></p>
+                      <span>&nearr;</span>
+                    </a>
+                    <a href="./portal.html">
+                      <b></b>
+                      <p>Client Portal &amp; Receipts<small>Track bookings, advance status &amp; download tear-off receipts.</small></p>
+                      <span>&nearr;</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <div class="gh-card">
+                <h5>Signature Wedding Chapters <a href="#stories">Explore &nearr;</a></h5>
+                <div class="gh-chapters">
+                  <a href="#portfolio">
+                    <span class="th"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3"/></svg></span>
+                    <p>Haldi &amp; Mehndi<small>Daylight &middot; Candid</small></p>
+                    <em>&rarr;</em>
+                  </a>
+                  <a href="#portfolio">
+                    <span class="th"><svg viewBox="0 0 24 24"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/></svg></span>
+                    <p>Bridal Couture<small>Editorial Stills</small></p>
+                    <em>&rarr;</em>
+                  </a>
+                  <a href="#portfolio">
+                    <span class="th"><svg viewBox="0 0 24 24"><path d="M12 3c2.5 3.2 4.5 5.8 4.5 9a4.5 4.5 0 11-9 0c0-3.2 2-5.8 4.5-9z"/></svg></span>
+                    <p>Sacred Pheras<small>Multi-Cam &middot; 4K</small></p>
+                    <em>&rarr;</em>
+                  </a>
+                  <a href="#portfolio">
+                    <span class="th"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg></span>
+                    <p>Pre-Wedding<small>Heritage &amp; Drone</small></p>
+                    <em>&rarr;</em>
+                  </a>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="hero-pillar">
-            <span class="hero-pillar__label">Fine-Art Stills</span>
-            <span class="hero-pillar__sub">Editorial &amp; Candid</span>
-          </div>
-          <div class="hero-pillar">
-            <span class="hero-pillar__label">Pan-India</span>
-            <span class="hero-pillar__sub">Rath &middot; Orchha &middot; Beyond</span>
-          </div>
+        </div>
+
+        <div class="gh-scroll-hint" id="ghScrollHint" aria-hidden="true">
+          <span>Scroll</span>
+          <span class="gh-scroll-hint__line"></span>
         </div>
       </div>
-
-      <a href="#portfolio" class="hero__scroll" aria-label="Scroll to portfolio">
-        <span class="hero__scroll-text">Scroll</span>
-        <span class="hero__scroll-line"></span>
-      </a>
     </section>
 
     <!-- Gold Marquee Band -->
@@ -1254,6 +1372,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
   <script src="./config.js"></script>
+  <script src="./gold-hero.js" defer></script>
   <script src="./lens-carousel.js" defer></script>
   <script src="./app.js" defer></script>
 </body>
