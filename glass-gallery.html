@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>3D Wedding Glass Gallery — ClickAstra Studio &amp; Films</title>
+  <meta
+    name="description"
+    content="Explore ClickAstra's signature wedding photography inside an interactive 3D champagne gold glass cylinder. Scroll to drain the golden liquid and spin 360°."
+  />
+  <meta name="theme-color" content="#09090B" />
+  <link rel="icon" type="image/png" href="./assets/favicon.png" />
+  <link rel="apple-touch-icon" href="./assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./glass-gallery.css" />
+</head>
+<body class="gg-body">
+  <!-- Full-Viewport 3D Glass Canvas -->
+  <canvas id="ggCanvas" class="gg-canvas" aria-label="Interactive 3D wedding glass photo gallery"></canvas>
+
+  <!-- Loading Overlay -->
+  <div class="gg-loading" id="ggLoading">
+    <div class="gg-spinner" aria-hidden="true"></div>
+    <p class="gg-loading__title">Pouring ClickAstra Glass&hellip;</p>
+    <p class="gg-loading__sub">Preparing 10 wedding frames</p>
+  </div>
+
+  <!-- Top Navigation HUD -->
+  <header class="gg-top">
+    <a href="./index.html" class="gg-pill gg-back" aria-label="Back to ClickAstra main website">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M15 5l-7 7 7 7" />
+      </svg>
+      <span>CLICKASTRA</span>
+    </a>
+
+    <div class="gg-top__right">
+      <span class="gg-pill gg-tag">
+        <span class="gg-dot" aria-hidden="true"></span>
+        <span>3D Glass &middot; 10 Frames</span>
+      </span>
+      <button type="button" class="gg-pill gg-icon-btn" id="ggGridToggle" aria-label="Toggle flat photo grid" title="Grid View">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="4" width="6.5" height="6.5" rx="1.2" />
+          <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2" />
+          <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2" />
+          <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Floating Gesture Hint (fades automatically on first interaction) -->
+  <div class="gg-hint" id="ggHint" aria-hidden="true">
+    Scroll to pour down &middot; Drag sideways to spin 360&deg; &middot; Tap photo
+  </div>
+
+  <!-- Left Vertical Champagne Level Gauge -->
+  <aside class="gg-gauge" id="ggGauge" aria-label="Champagne level and chapter scrubber">
+    <div class="gg-gauge__track" id="ggTrack" role="slider" tabindex="0" aria-label="Scroll glass level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="gg-gauge__fill" id="ggFill"></div>
+      <div class="gg-gauge__knob" id="ggKnob"></div>
+    </div>
+    <span class="gg-gauge__pct" id="ggPct">100%</span>
+  </aside>
+
+  <!-- Bottom Active Frame Card -->
+  <footer class="gg-bottom" id="ggBottom">
+    <div class="gg-card">
+      <div class="gg-card__meta">
+        <span class="gg-card__kicker" id="ggCardKicker">01 / 10 &middot; Haldi Ceremony</span>
+        <h1 class="gg-card__title" id="ggCardTitle">Marigold Joy</h1>
+        <p class="gg-card__cap" id="ggCardCap">Turmeric laughter wrapped in bright yellow and morning sunshine.</p>
+      </div>
+      <div class="gg-card__actions">
+        <button type="button" class="gg-btn gg-btn--ghost" id="ggViewBtn">View Photo</button>
+        <button type="button" class="gg-btn gg-btn--gold" id="ggRefillBtn" hidden>Refill Glass</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Flat Grid View / No-WebGL Fallback -->
+  <section class="gg-fallback" id="ggFallback" hidden aria-label="Wedding photo grid">
+    <div class="gg-fallback__head">
+      <p class="gg-fallback__eyebrow">ClickAstra Signature Archive</p>
+      <h2 class="gg-fallback__title">3D Glass <em>Collection</em></h2>
+      <p class="gg-fallback__note" id="ggFallbackNote">Tap any wedding frame to open the full-screen viewer.</p>
+      <button type="button" class="gg-btn gg-btn--gold" id="ggBackTo3dBtn" hidden>Back to 3D Glass</button>
+    </div>
+    <div class="gg-grid" id="ggGrid"></div>
+  </section>
+
+  <!-- Full-Screen Photo Lightbox -->
+  <div class="gg-lb" id="ggLb" role="dialog" aria-modal="true" aria-label="Wedding frame viewer" hidden>
+    <div class="gg-lb__backdrop" data-gg-close="true"></div>
+    <button type="button" class="gg-lb__close" data-gg-close="true" aria-label="Close photo">&times;</button>
+    <button type="button" class="gg-lb__nav gg-lb__nav--prev" id="ggLbPrev" aria-label="Previous photo">&#8249;</button>
+    <figure class="gg-lb__figure">
+      <img id="ggLbImg" src="" alt="" />
+      <figcaption class="gg-lb__cap">
+        <div>
+          <span class="gg-lb__tag" id="ggLbTag"></span>
+          <h2 class="gg-lb__title" id="ggLbTitle"></h2>
+          <p class="gg-lb__text" id="ggLbText"></p>
+        </div>
+        <div class="gg-lb__meta">
+          <span id="ggLbCount">01 / 10</span>
+          <a href="./index.html#contact" class="gg-btn gg-btn--gold">Book This Style</a>
+        </div>
+      </figcaption>
+    </figure>
+    <button type="button" class="gg-lb__nav gg-lb__nav--next" id="ggLbNext" aria-label="Next photo">&#8250;</button>
+  </div>
+
+  <script type="module" src="./glass-gallery.js"></script>
+</body>
+</html>
