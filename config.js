@@ -8,8 +8,8 @@
    ========================================================================== */
 
 window.CLICKASTRA_CONFIG = {
-  SUPABASE_URL: "",
-  SUPABASE_ANON_KEY: "",
+  SUPABASE_URL: "https://vyxkhmbmepdpvnapgidu.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_Y1Yls7tfNTmnN38C4aGevA_kPMbRIrU",
   STUDIO_WHATSAPP: "917651841247",
   STUDIO_NAME: "ClickAstra",
   STUDIO_INSTAGRAM: "@clickastra.in",
