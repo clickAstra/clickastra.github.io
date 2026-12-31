@@ -32,6 +32,7 @@
   <link rel="stylesheet" href="./styles.css" />
   <link rel="stylesheet" href="./gold-hero.css" />
   <link rel="stylesheet" href="./lens-carousel.css" />
+  <link rel="stylesheet" href="./package-spotlight.css" />
   <link rel="stylesheet" href="./atrium-hall.css" />
   <noscript>
     <style>
@@ -653,6 +654,156 @@
           <a href="#pkg-elite" class="rate-chip">Elite <span>&#8377;95,000</span></a>
           <a href="#pkg-super-elite" class="rate-chip">Super Elite <span>&#8377;1,20,000</span></a>
         </nav>
+
+        <!-- Lanterna-Style Interactive Flagship Package Spotlight -->
+        <div class="ps-wrap reveal" id="pkgSpotlight" aria-label="Interactive Flagship Package Lighting Preview">
+          <!-- View 1: 3-Pedestal Shelf -->
+          <div class="ps-view is-on" id="psShelfView">
+            <div class="ps-rule"><i></i><span>Flagship Collections &middot; Tap to Illuminate</span><i></i></div>
+
+            <div class="ps-shelf">
+              <div class="ps-item" style="--item-tone:#F2B260">
+                <button type="button" class="ps-lantern" aria-pressed="false" aria-label="Illuminate Premium package">
+                  <span class="ps-halo" aria-hidden="true"></span>
+                  <span class="ps-frame">
+                    <img src="./assets/bridal-mirror.jpg" alt="Premium wedding package bridal mirror portrait" loading="lazy" style="object-position: 45% 42%;" />
+                    <span class="ps-glaze" aria-hidden="true"></span>
+                    <span class="ps-bulb" aria-hidden="true"></span>
+                    <span class="ps-tip">Tap to illuminate</span>
+                  </span>
+                </button>
+                <div class="ps-meta">
+                  <span class="ps-cat">Most Popular</span>
+                  <button type="button" class="ps-nm" data-ps-open>Premium</button>
+                  <div class="ps-pr"><s>&#8377;85k</s>&#8377;75,000</div>
+                  <button type="button" class="ps-inspect" data-ps-open>Inspect &rarr;</button>
+                </div>
+              </div>
+
+              <div class="ps-item ps-item--center is-lit" style="--item-tone:#FFCF7A">
+                <button type="button" class="ps-lantern" aria-pressed="true" aria-label="Illuminate Elite package">
+                  <span class="ps-halo" aria-hidden="true"></span>
+                  <span class="ps-frame">
+                    <img src="./assets/kanyadaan-ritual.jpg" alt="Elite flagship package sacred Kanyadaan ritual" loading="lazy" style="object-position: 48% 50%;" />
+                    <span class="ps-glaze" aria-hidden="true"></span>
+                    <span class="ps-bulb" aria-hidden="true"></span>
+                    <span class="ps-tip">Tap to dim &middot; or inspect below</span>
+                  </span>
+                </button>
+                <div class="ps-meta">
+                  <span class="ps-cat">Flagship</span>
+                  <button type="button" class="ps-nm" data-ps-open>Elite</button>
+                  <div class="ps-pr"><s>&#8377;1.05L</s>&#8377;95,000</div>
+                  <button type="button" class="ps-inspect" data-ps-open>Inspect &rarr;</button>
+                </div>
+              </div>
+
+              <div class="ps-item" style="--item-tone:#DDE6FF">
+                <button type="button" class="ps-lantern" aria-pressed="false" aria-label="Illuminate Super Elite package">
+                  <span class="ps-halo" aria-hidden="true"></span>
+                  <span class="ps-frame">
+                    <img src="./assets/hero-wedding.jpg" alt="Super Elite cinema package heritage pre-wedding frame" loading="lazy" style="object-position: 64% 40%;" />
+                    <span class="ps-glaze" aria-hidden="true"></span>
+                    <span class="ps-bulb" aria-hidden="true"></span>
+                    <span class="ps-tip">Tap to illuminate</span>
+                  </span>
+                </button>
+                <div class="ps-meta">
+                  <span class="ps-cat">Grand Cinema</span>
+                  <button type="button" class="ps-nm" data-ps-open>Super Elite</button>
+                  <div class="ps-pr"><s>&#8377;1.40L</s>&#8377;1,20,000</div>
+                  <button type="button" class="ps-inspect" data-ps-open>Inspect &rarr;</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="ps-hero">
+              <h3>Glow That Immortalizes Every Ritual</h3>
+              <p>Tap any flagship collection above to illuminate it, or step into the light-tone dimmer &amp; deliverables breakdown.</p>
+              <div class="ps-cta-row">
+                <button type="button" class="btn btn--ghost btn--sm" id="psHeroInspect">Inspect Flagship &amp; Light Grade &rarr;</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- View 2: Dimmer & Light-Tone Preview -->
+          <div class="ps-view" id="psLabView">
+            <div class="ps-lab-top">
+              <button type="button" class="ps-back" id="psBack">&larr; Back to 3 Collections</button>
+              <div class="ps-switcher" role="tablist" aria-label="Choose flagship package">
+                <button type="button" class="ps-tab" data-idx="0">Premium &middot; &#8377;75k</button>
+                <button type="button" class="ps-tab is-on" data-idx="1">Elite &middot; &#8377;95k</button>
+                <button type="button" class="ps-tab" data-idx="2">Super Elite &middot; &#8377;1.2L</button>
+              </div>
+            </div>
+
+            <div class="ps-lab-grid">
+              <div class="ps-ctl">
+                <span class="ps-ctl-label">Light Tone</span>
+                <div class="ps-swatches">
+                  <button type="button" class="ps-sw sel" data-t="0" style="--c:#F2B260" aria-label="Champagne Gold"><i></i></button>
+                  <button type="button" class="ps-sw" data-t="1" style="--c:#FFCF7A" aria-label="Candle Amber"><i></i></button>
+                  <button type="button" class="ps-sw" data-t="2" style="--c:#DDE6FF" aria-label="Moon White"><i></i></button>
+                </div>
+                <span class="ps-tone-name" id="psToneName">Champagne Gold</span>
+
+                <span class="ps-ctl-label">Brightness</span>
+                <div class="ps-slider" id="psSlider" role="slider" aria-label="Lighting brightness" aria-valuemin="0" aria-valuemax="100" aria-valuenow="72" tabindex="0">
+                  <div class="tr"></div>
+                  <div class="fill" id="psFill"></div>
+                  <div class="knob" id="psKnob"></div>
+                </div>
+                <span class="ps-pct" id="psPct">72%</span>
+              </div>
+
+              <div class="ps-stage-box">
+                <div class="ps-lab-halo" id="psLabHalo" aria-hidden="true"></div>
+                <div class="ps-lab-frame">
+                  <img id="psLabImg" src="./assets/kanyadaan-ritual.jpg" alt="Elite flagship package preview" />
+                  <div class="ps-lab-glaze" id="psLabGlaze" aria-hidden="true"></div>
+                  <span class="ps-lab-badge" id="psLabBadge">Champagne Gold &middot; 72%</span>
+                </div>
+              </div>
+
+              <div class="ps-info">
+                <span class="ps-info-cat" id="psInfoCat">Flagship &middot; Haldi &middot; Mehndi &middot; Wedding</span>
+                <h3 id="psInfoName">Elite</h3>
+                <div class="ps-info-price">
+                  <strong id="psInfoPrice">&#8377;95,000/-</strong>
+                  <s id="psInfoMrp">&#8377;1,05,000/-</s>
+                  <span class="ps-info-save" id="psInfoSave">Save &#8377;10,000</span>
+                </div>
+                <div class="ps-hr"></div>
+                <p class="ps-info-desc" id="psInfoDesc"></p>
+
+                <button type="button" class="btn btn--gold btn--lg ps-book-btn" id="psBookBtn">
+                  Book Elite &mdash; &#8377;95,000/-
+                </button>
+
+                <div style="margin-top: 1.25rem;">
+                  <div class="ps-acc">
+                    <button type="button" class="ps-acc-btn" aria-expanded="true" aria-controls="psAccServices">
+                      <span>Key Services</span>
+                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" /></svg>
+                    </button>
+                    <div class="ps-acc-body" id="psAccServices">
+                      <ul id="psServicesList"></ul>
+                    </div>
+                  </div>
+                  <div class="ps-acc">
+                    <button type="button" class="ps-acc-btn" aria-expanded="false" aria-controls="psAccGifts">
+                      <span>Complimentary Gifts</span>
+                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" /></svg>
+                    </button>
+                    <div class="ps-acc-body" id="psAccGifts" hidden>
+                      <ul id="psGiftsList"></ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
 
         <div class="package-grid package-grid--five" id="packagesGrid">
           <!-- 1. Basic Wedding Package -->
@@ -1567,6 +1718,7 @@
   <script src="./config.js"></script>
   <script src="./gold-hero.js" defer></script>
   <script src="./lens-carousel.js" defer></script>
+  <script src="./package-spotlight.js" defer></script>
   <script src="./atrium-hall.js" defer></script>
   <script src="./app.js" defer></script>
 </body>
