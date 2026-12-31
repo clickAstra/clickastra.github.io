@@ -30,6 +30,7 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./lens-carousel.css" />
   <noscript>
     <style>
       .reveal { opacity: 1 !important; transform: none !important; }
@@ -197,6 +198,56 @@
         <span>Same-Day Instagram Reels</span><span class="marquee__star">&#10022;</span>
       </div>
     </div>
+
+    <!-- 3D Curved Lens Showcase Carousel -->
+    <section class="clc-section" id="showcase" aria-label="Featured Wedding Showcase">
+      <div
+        class="clc-root"
+        id="curvedLensCarousel"
+        tabindex="0"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="ClickAstra 3D Wedding Showcase"
+      >
+        <div class="clc-glow" aria-hidden="true"></div>
+        <canvas class="clc-canvas" id="clcCanvas" aria-hidden="true"></canvas>
+        <img class="clc-fallback" id="clcFallback" src="./assets/kanyadaan-ritual.jpg" alt="Kanyadaan wedding ritual" hidden />
+        <div class="clc-vignette" aria-hidden="true"></div>
+        <div class="clc-grain" aria-hidden="true"></div>
+
+        <div class="clc-top">
+          <b><span class="clc-top__dot" aria-hidden="true"></span>ClickAstra &middot; Curved Lens</b>
+          <span>Drag to wander</span>
+        </div>
+
+        <div class="clc-copy" id="clcCopy" aria-live="polite">
+          <span class="clc-kicker" id="clcKicker">Sacred Ritual</span>
+          <h2 class="clc-title">
+            <span class="clc-line" id="clcTitleLine">Kanyadaan</span>
+          </h2>
+          <span class="clc-cap" id="clcCap">Hennaed palms, red bangles, and a father&rsquo;s quiet blessing.</span>
+        </div>
+
+        <div class="clc-ctl">
+          <span class="clc-count" id="clcCount">01 <i>/ 10</i></span>
+          <span class="clc-bar" aria-hidden="true">
+            <span id="clcBarFill" style="transform: scaleX(0.1);"></span>
+          </span>
+          <div class="clc-btns">
+            <button type="button" class="clc-btn" id="clcPrev" aria-label="Previous slide">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 5l-7 7 7 7" />
+              </svg>
+            </button>
+            <button type="button" class="clc-btn" id="clcNext" aria-label="Next slide">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- Portfolio Gallery Section -->
     <section class="section" id="portfolio">
@@ -1198,6 +1249,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
   <script src="./config.js"></script>
+  <script src="./lens-carousel.js" defer></script>
   <script src="./app.js" defer></script>
 </body>
 </html>
