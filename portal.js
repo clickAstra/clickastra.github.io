@@ -128,28 +128,26 @@
       client: sb,
       async loadStudioContext(requestedSlug) {
         const slug = requestedSlug && /^[a-z0-9-]+$/.test(requestedSlug) ? requestedSlug : "clickastra";
+        if (slug === "clickastra") {
+          const { data: pkgs } = await sb
+            .from("packages")
+            .select("name, price, badge, is_featured, sort_order")
+            .eq("is_active", true)
+            .order("sort_order", { ascending: true });
+          return { studio: null, packages: pkgs || [], slugNotFound: false };
+        }
         const { data: st, error: stErr } = await sb
           .from("public_studios")
           .select("id, slug, studio_name, city, phone, plan")
           .eq("slug", slug)
           .maybeSingle();
         if (stErr || !st) {
-          if (slug !== "clickastra") {
-            const { data: fallback } = await sb
-              .from("public_studios")
-              .select("id, slug, studio_name, city, phone, plan")
-              .eq("slug", "clickastra")
-              .maybeSingle();
-            if (!fallback) return { studio: null, packages: [], slugNotFound: true };
-            const { data: fPkgs } = await sb
-              .from("packages")
-              .select("name, price, badge, is_featured, sort_order")
-              .eq("studio_id", fallback.id)
-              .eq("is_active", true)
-              .order("sort_order", { ascending: true });
-            return { studio: fallback, packages: fPkgs || [], slugNotFound: true };
-          }
-          return { studio: null, packages: [], slugNotFound: false };
+          const { data: fPkgs } = await sb
+            .from("packages")
+            .select("name, price, badge, is_featured, sort_order")
+            .eq("is_active", true)
+            .order("sort_order", { ascending: true });
+          return { studio: null, packages: fPkgs || [], slugNotFound: true };
         }
         const { data: pkgs } = await sb
           .from("packages")

@@ -539,17 +539,9 @@
 
     try {
       const sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
-      const { data: st } = await sb
-        .from("public_studios")
-        .select("id")
-        .eq("slug", "clickastra")
-        .maybeSingle();
-      if (!st?.id) return;
-
       const { data: pkgs, error } = await sb
         .from("packages")
         .select("*")
-        .eq("studio_id", st.id)
         .eq("is_active", true)
         .order("sort_order", { ascending: true });
       if (error || !pkgs?.length) return;

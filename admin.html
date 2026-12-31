@@ -54,7 +54,7 @@
             <p class="eyebrow admin-eyebrow">Restricted Super Admin Access</p>
             <h1 class="admin-auth-title">Admin <em>Sign In</em></h1>
             <p class="admin-auth-sub">
-              Manage ClickAstra bookings, live website packages, and all subscribed partner studios.
+              Manage ClickAstra wedding bookings and live website packages.
             </p>
           </div>
           <form id="signInForm" novalidate>
@@ -70,8 +70,7 @@
             <button type="submit" class="btn btn--gold btn--lg btn--block">Unlock Admin Console</button>
           </form>
           <p class="admin-auth-foot">
-            Wedding client? <a href="./portal.html">Client Login</a> &middot;
-            Studio owner? <a href="./studio.html">Studio Portal</a>
+            Wedding client? <a href="./portal.html">Client Login</a>
           </p>
         </div>
       </section>
@@ -82,7 +81,7 @@
           <div>
             <p class="eyebrow">Super Admin &middot; ClickAstra Studio &amp; Films</p>
             <h1 class="dash-title">Namaste, <em id="dashUserName">Hariom</em></h1>
-            <p class="dash-sub">Confirm/cancel bookings, edit live website packages &amp; approve studio subscriptions (₹50 / ₹100).</p>
+            <p class="dash-sub">Confirm, cancel or update client bookings &amp; manage your live website packages.</p>
           </div>
           <div class="dash-actions">
             <button type="button" class="btn btn--ghost btn--sm" id="exportCsvBtn">Export CSV</button>
@@ -93,7 +92,7 @@
         <nav class="dash-tabs" role="tablist" aria-label="Admin Sections">
           <button type="button" class="dash-tab is-active" role="tab" aria-selected="true" data-tab="bookings">Bookings</button>
           <button type="button" class="dash-tab" role="tab" aria-selected="false" data-tab="packages">My Packages</button>
-          <button type="button" class="dash-tab" role="tab" aria-selected="false" data-tab="studios">Studios &amp; Plans</button>
+          <button type="button" class="dash-tab" role="tab" aria-selected="false" data-tab="studios" hidden>Studios &amp; Plans</button>
         </nav>
 
         <!-- TAB 1: Bookings -->
@@ -132,7 +131,7 @@
 
         <!-- TAB 2: My Packages -->
         <div class="tab-pane" id="panePackages" hidden>
-          <div class="demo-banner">
+          <div class="demo-banner" id="pkgSyncBanner">
             <strong>Live Website Sync:</strong> Yahan jo bhi package Add, Update ya Remove karoge, wo turant <strong>clickastra.github.io/#packages</strong> par update ho jayega!
           </div>
           <div class="pkg-mgr-grid" id="packagesContainer"></div>

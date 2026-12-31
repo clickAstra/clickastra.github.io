@@ -67,10 +67,139 @@
     }
   });
 
+  /* Official current website packages (shown immediately until public.packages SQL is run) */
+  const FALLBACK_PACKAGES = [
+    {
+      id: "static-1",
+      name: "Basic",
+      price: 35000,
+      mrp: null,
+      functions_text: "Haldi · Mehndi · Wedding",
+      services: [
+        "Photography",
+        "Videography",
+        "Minibook + Table Calendar",
+        "Video Film within 64GB Pendrive",
+        "30 Sheet Album & Design + Printing",
+        "Drone Coverage"
+      ],
+      gifts: ["Pillow + Mug"],
+      badge: "",
+      is_featured: false,
+      is_wide: false,
+      sort_order: 1,
+      is_active: true,
+      _isFallback: true
+    },
+    {
+      id: "static-2",
+      name: "Standard",
+      price: 60000,
+      mrp: null,
+      functions_text: "Haldi · Mehndi · Wedding",
+      services: [
+        "Photography",
+        "Videography",
+        "Candid Shoot",
+        "Minibook + Table Calendar",
+        "Video Film within 64GB Pendrive",
+        "Drone Shoot",
+        "30 Sheet Album & Design + Printing"
+      ],
+      gifts: ["20×30 Couple Photo Frame", "Pillow + Mug"],
+      badge: "",
+      is_featured: false,
+      is_wide: false,
+      sort_order: 2,
+      is_active: true,
+      _isFallback: true
+    },
+    {
+      id: "static-3",
+      name: "Premium",
+      price: 75000,
+      mrp: 85000,
+      functions_text: "Haldi · Mehndi · Wedding",
+      services: [
+        "Photography + Videography",
+        "Candid Shoot",
+        "Cinematic Shoot",
+        "Minibook + Table Calendar",
+        "Video Film within 64GB Pendrive",
+        "Drone Shoot",
+        "2 Instagram Reels",
+        "45 Sheet Album & Design + Printing",
+        "Luxury Album with Leather Box",
+        "4K Video Film (Teaser + Highlight)",
+        "50 Edited Pics for Social Media"
+      ],
+      gifts: ["20×30 Couple Photo Frame", "Pillow + Mug"],
+      badge: "Most Popular",
+      is_featured: true,
+      is_wide: false,
+      sort_order: 3,
+      is_active: true,
+      _isFallback: true
+    },
+    {
+      id: "static-4",
+      name: "Elite",
+      price: 95000,
+      mrp: 105000,
+      functions_text: "Haldi · Mehndi · Wedding",
+      services: [
+        "Photography + Videography",
+        "Candid Shoot",
+        "Cinematic Shoot",
+        "Drone Shoot",
+        "Minibook + Table Calendar",
+        "Video Film within 64GB Pendrive",
+        "3 Instagram Reels",
+        "60 Sheet Album & Design + Printing",
+        "4K Video Film (Teaser + Highlight)",
+        "LED Wall (Screen) + Crane"
+      ],
+      gifts: ["20×30 Couple Photo Frame", "Pillow + Mug", "Invitation Card + Video"],
+      badge: "",
+      is_featured: false,
+      is_wide: true,
+      sort_order: 4,
+      is_active: true,
+      _isFallback: true
+    },
+    {
+      id: "static-5",
+      name: "Super Elite",
+      price: 120000,
+      mrp: 140000,
+      functions_text: "Haldi · Mehndi · Wedding",
+      services: [
+        "Photography + Videography",
+        "Candid Shoot",
+        "Cinematic Shoot",
+        "Drone Shoot",
+        "Minibook + Table Calendar",
+        "Video Film within 64GB Pendrive",
+        "5 Instagram Reels",
+        "60 Sheet Album & Design + Printing",
+        "4K Video Film (Teaser + Highlight)",
+        "LED Wall (Screen) + Crane"
+      ],
+      gifts: ["20×30 Couple Photo Frame", "Pillow + Mug", "Invitation Card + Video"],
+      badge: "Grand Cinema",
+      is_featured: true,
+      is_wide: true,
+      sort_order: 5,
+      is_active: true,
+      _isFallback: true
+    }
+  ];
+
   /* State */
   let primaryStudioId = null;
   let allBookings = [];
   let myPackages = [];
+  let packagesTableReady = false;
   let allStudios = [];
   let allPayments = [];
   let activeTab = "bookings";
@@ -112,40 +241,37 @@
     else openBookingModal(null);
   });
 
-  /* Load All Admin Data */
+  /* Load Admin Data (Bookings + Live Packages; Partner Studios paused for later) */
   async function loadAll() {
-    const [stRes, bRes, payRes] = await Promise.all([
-      sb.from("studios").select("*").order("created_at", { ascending: false }),
+    const [bRes, pkgRes] = await Promise.all([
       sb.from("bookings").select("*").order("event_date", { ascending: true }),
-      sb.from("subscription_payments").select("*").order("created_at", { ascending: false })
+      sb.from("packages").select("*").order("sort_order", { ascending: true })
     ]);
-    if (stRes.error) {
-      toast("SaaS tables missing — run supabase-saas-migration.sql in Supabase SQL Editor.");
-    } else if (payRes.error) {
-      toast("Payments table error: " + payRes.error.message);
-    } else if (bRes.error) {
+    if (bRes.error) {
       toast("Bookings load error: " + bRes.error.message);
     }
-    allStudios = stRes.data || [];
-    const primary = allStudios.find((s) => s.slug === "clickastra");
-    primaryStudioId = primary?.id || null;
     allBookings = bRes.data || [];
-    allPayments = payRes.data || [];
+    allStudios = [];
+    allPayments = [];
+    primaryStudioId = null;
 
-    if (primaryStudioId) {
-      const { data: pkgs } = await sb
-        .from("packages")
-        .select("*")
-        .eq("studio_id", primaryStudioId)
-        .order("sort_order", { ascending: true });
-      myPackages = pkgs || [];
+    if (pkgRes.error) {
+      packagesTableReady = false;
+      myPackages = FALLBACK_PACKAGES.map((p) => ({ ...p }));
     } else {
-      myPackages = [];
+      packagesTableReady = true;
+      myPackages = pkgRes.data || [];
+    }
+
+    const banner = document.getElementById("pkgSyncBanner");
+    if (banner) {
+      banner.innerHTML = packagesTableReady
+        ? `<strong>Live Website Sync Active:</strong> Yahan jo bhi package Add, Update ya Remove karoge, wo turant <strong>clickastra.github.io/#packages</strong> par update ho jayega!`
+        : `<strong>Showing Current 5 Website Packages:</strong> Live Add / Edit / Remove chalu karne ke liye ek baar Supabase SQL Editor me chhota <code>supabase-packages-setup.sql</code> Run karo.`;
     }
 
     renderBookings();
     renderPackages();
-    renderStudios();
   }
 
   /* ---------- TAB 1: Bookings (ClickAstra primary studio bookings) ---------- */
@@ -357,17 +483,19 @@
   function renderPackages() {
     const box = document.getElementById("packagesContainer");
     if (!myPackages.length) {
-      box.innerHTML = `<div class="empty-state"><h3 class="empty-state__title">No packages yet</h3><p class="empty-state__text">Run <code>supabase-saas-migration.sql</code> or click "+ Add Package".</p></div>`;
+      box.innerHTML = `<div class="empty-state"><h3 class="empty-state__title">No packages yet</h3><p class="empty-state__text">Click "+ Add Package" to add your first wedding package.</p></div>`;
       return;
     }
     box.innerHTML = myPackages.map((p) => {
       const svcs = Array.isArray(p.services) ? p.services : [];
       const gfts = Array.isArray(p.gifts) ? p.gifts : [];
+      const statusTag = p._isFallback ? "CURRENT SITE" : (p.is_active ? "LIVE" : "HIDDEN");
+      const btnLabel = p._isFallback ? "View Package" : "Edit / Remove";
       return `
         <article class="pkg-mgr-card${p.is_active ? "" : " is-inactive"}">
           <div class="pkg-mgr-card__head">
             <div>
-              <span class="booking-item__date">#${esc(p.sort_order)} ${p.is_active ? "&middot; LIVE" : "&middot; HIDDEN"}</span>
+              <span class="booking-item__date">#${esc(p.sort_order)} &middot; ${statusTag}</span>
               <h3 class="pkg-mgr-card__name">${esc(p.name)}</h3>
             </div>
             <span class="pkg-mgr-card__price">${esc(formatINR(p.price))}</span>
@@ -376,7 +504,7 @@
           <span class="pkg-mgr-card__meta">${esc(p.functions_text)}</span>
           <span class="pkg-mgr-card__meta">${svcs.length} services &middot; ${gfts.length} gifts</span>
           <div class="quick-actions" style="margin-top:auto;">
-            <button type="button" class="btn btn--gold btn--sm" data-edit-pkg="${esc(p.id)}">Edit / Remove</button>
+            <button type="button" class="btn btn--gold btn--sm" data-edit-pkg="${esc(p.id)}">${btnLabel}</button>
           </div>
         </article>`;
     }).join("");
@@ -388,8 +516,10 @@
   function openPackageModal(p) {
     document.getElementById("packageFormError").hidden = true;
     document.getElementById("packageForm").reset();
-    document.getElementById("editPkgId").value = p?.id || "";
-    document.getElementById("packageModalTitle").textContent = p ? `Edit — ${p.name}` : "Add New Package";
+    document.getElementById("editPkgId").value = p && !p._isFallback ? p.id : "";
+    document.getElementById("packageModalTitle").textContent = p
+      ? (p._isFallback ? `Current Package — ${p.name}` : `Edit — ${p.name}`)
+      : "Add New Package";
     document.getElementById("pkName").value = p?.name || "";
     document.getElementById("pkOrder").value = String(p?.sort_order ?? myPackages.length + 1);
     document.getElementById("pkPrice").value = p ? String(p.price) : "";
@@ -401,20 +531,23 @@
     document.getElementById("pkFeatured").checked = Boolean(p?.is_featured);
     document.getElementById("pkWide").checked = Boolean(p?.is_wide);
     document.getElementById("pkActive").checked = p ? Boolean(p.is_active) : true;
-    document.getElementById("deletePkgBtn").hidden = !p;
+    document.getElementById("deletePkgBtn").hidden = !p || Boolean(p._isFallback);
     openModal("packageModal");
   }
 
   document.getElementById("packageForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const errEl = document.getElementById("packageFormError"); errEl.hidden = true;
-    if (!primaryStudioId) { errEl.textContent = "Run supabase-saas-migration.sql first."; errEl.hidden = false; return; }
+    if (!packagesTableReady) {
+      errEl.textContent = "Live save chalu karne ke liye ek baar Supabase SQL Editor me supabase-packages-setup.sql Run karo.";
+      errEl.hidden = false;
+      return;
+    }
     const id = document.getElementById("editPkgId").value;
     const services = document.getElementById("pkServices").value.split("\n").map((s) => s.trim()).filter(Boolean);
     const gifts = document.getElementById("pkGifts").value.split("\n").map((s) => s.trim()).filter(Boolean);
     const mrpVal = document.getElementById("pkMrp").value.trim();
     const payload = {
-      studio_id: primaryStudioId,
       name: document.getElementById("pkName").value.trim(),
       sort_order: Math.max(1, Number(document.getElementById("pkOrder").value) || 1),
       price: Math.max(0, Number(document.getElementById("pkPrice").value) || 0),
@@ -586,7 +719,7 @@
     if (profile?.role !== "admin") {
       await sb.auth.signOut();
       loadingView.hidden = true; dashboardView.hidden = true; signOutBtn.hidden = true; authView.hidden = false;
-      loginError.textContent = "Access denied — Super Admin only. Studios use studio.html, clients use portal.html.";
+      loginError.textContent = "Access denied — Super Admin only. Please use Client Portal (portal.html).";
       loginError.hidden = false;
       return;
     }
