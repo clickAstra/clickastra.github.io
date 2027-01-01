@@ -370,13 +370,13 @@ code {
 .nav-desktop {
   display: none;
   align-items: center;
-  gap: 0.82rem;
+  gap: 0.68rem;
 }
 
 .nav-link {
-  font-size: 0.68rem;
+  font-size: 0.65rem;
   font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--text-muted);
@@ -386,12 +386,12 @@ code {
 
 @media (min-width: 1260px) {
   .nav-desktop {
-    gap: 1.45rem;
+    gap: 1.25rem;
   }
 
   .nav-link {
-    font-size: 0.75rem;
-    letter-spacing: 0.11em;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
   }
 }
 

@@ -437,7 +437,8 @@
       ".ah-dock button", ".ah-acts button", "#ahFront",
       ".gg-pill", ".gg-btn", ".tab-btn", ".s3d-tab-btn", ".s3d-deck-nav",
       ".s3d-deck-pill", ".dk-toggle", ".menu-toggle",
-      ".pkg-modal__tab", ".pkg-modal__nav", ".pkg-modal__compare"
+      ".pkg-modal__tab", ".pkg-modal__nav", ".pkg-modal__compare",
+      ".i18n-btn", ".i18n-choice", ".i18n-drawer-btn"
     ].join(",");
 
     const TACTILE_SEL = SELF_HOST_SEL + ", .nav-link, .mobile-drawer__link, .link-arrow, .contact-card, .gh-news a, .gh-chapters a, .brand, .header-avatar";

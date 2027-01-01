@@ -96,17 +96,15 @@
   const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
   function scrambler(el, lineDelays) {
     if (!el) return { reset() {}, play() {}, done() {}, tick() {} };
-    const lines = el.dataset.lines ? el.dataset.lines.split("|") : [el.dataset.scr || ""];
-    const spans = el.dataset.lines
-      ? Array.from(el.querySelectorAll(".ln"))
-      : [el.querySelector("span")];
+    const getLines = () => (el.dataset.lines ? el.dataset.lines.split("|") : [el.dataset.scr || ""]);
+    const getSpans = () => (el.dataset.lines ? Array.from(el.querySelectorAll(".ln")) : [el.querySelector("span")]);
     let start = null;
     const obj = {
       _p: 0,
       _t0: 1e12,
       reset() {
         start = null;
-        spans.forEach((s) => {
+        getSpans().forEach((s) => {
           if (s) s.textContent = "";
         });
         el.style.opacity = "0";
@@ -118,14 +116,16 @@
       done() {
         start = -1e9;
         el.style.opacity = "1";
-        spans.forEach((s, i) => {
+        const lines = getLines();
+        getSpans().forEach((s, i) => {
           if (s) s.textContent = lines[i] || "";
         });
       },
       tick(now) {
         if (start === null || start < 0) return;
         const t = (now - start) / 1000;
-        spans.forEach((sp, i) => {
+        const lines = getLines();
+        getSpans().forEach((sp, i) => {
           if (!sp) return;
           const txt = lines[i] || "";
           const lt = t - (lineDelays[i] || 0);
