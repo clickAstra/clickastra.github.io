@@ -1140,7 +1140,7 @@
     showToast("Signed out.");
   });
 
-  /* ---------- Studio Branding & Live Packages ---------- */
+  /* ---------- Studio Branding & Live Packages (Preserves Main ClickAstra Website Logo) ---------- */
   function applyStudioBranding(studio, pkgs) {
     if (studio) {
       targetStudio = studio;
@@ -1149,22 +1149,30 @@
         const wa = normalizeWaPhone(studio.phone);
         if (wa) activeStudioWa = wa;
         document.title = `${studio.studio_name} — Client Booking Portal`;
-        const bName = document.querySelector(".brand__name");
-        const bSub = document.querySelector(".brand__sub");
-        const bImg = document.querySelector(".brand__mark img");
-        const brandLink = document.querySelector(".brand");
-        if (bName) bName.textContent = studio.studio_name.toUpperCase();
-        if (bSub) bSub.textContent = `${studio.city || "Photography Studio"} · Client Portal`;
-        const logo = safeLogoSrc(studio.logo_url);
-        if (bImg && logo) {
-          bImg.src = logo;
-          bImg.alt = `${studio.studio_name} logo`;
-        }
-        if (brandLink) brandLink.setAttribute("href", `./portal.html?studio=${encodeURIComponent(studio.slug)}`);
+
         const authTitle = document.querySelector(".auth-title");
         const authDesc = document.querySelector(".auth-desc");
         const perks = document.querySelector(".auth-perks");
         const regBtn = document.getElementById("regSubmitBtn");
+        const intro = document.querySelector(".auth-intro");
+
+        const logo = safeLogoSrc(studio.logo_url);
+        const initials = esc((studio.studio_name || "ST").trim().slice(0, 2).toUpperCase());
+        if (intro && !document.getElementById("partnerStudioBanner")) {
+          const badge = document.createElement("div");
+          badge.id = "partnerStudioBanner";
+          badge.className = "studio-co-brand";
+          badge.innerHTML = `
+            <span class="studio-logo-preview" style="width:44px;height:44px;flex-shrink:0;">
+              ${logo ? `<img src="${esc(logo)}" alt="${esc(studio.studio_name)} logo" />` : `<span class="studio-logo-preview__mono">${initials}</span>`}
+            </span>
+            <div>
+              <strong style="display:block;font-size:0.96rem;color:#f6f1e7;">${esc(studio.studio_name)}</strong>
+              <span style="font-size:0.74rem;color:#d6b16a;">${esc(studio.city || "Partner Photography Studio")}</span>
+            </div>`;
+          intro.insertBefore(badge, authTitle || intro.firstChild);
+        }
+
         if (authTitle) authTitle.innerHTML = `Book With <em>${esc(studio.studio_name)}</em>`;
         if (authDesc) authDesc.textContent = `Create your client account to book events with ${studio.studio_name}${studio.city ? ` (${studio.city})` : ""}, track advance payments, and receive your delivered photo/video gallery links.`;
         if (perks && studio.phone) {

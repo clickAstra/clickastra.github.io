@@ -1256,3 +1256,15 @@
     display: none;
   }
 }
+
+.studio-co-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+  padding: 0.55rem 0.95rem 0.55rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(24, 21, 18, 0.88);
+  border: 1px solid rgba(214, 177, 106, 0.34);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+}

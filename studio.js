@@ -333,11 +333,17 @@
     else openBookingModal(null);
   });
 
-  /* ---------- Partner Studios Directory Showcase ---------- */
+  /* ---------- Partner Studios Directory Showcase (Shown only before sign-in) ---------- */
   async function loadPartnerDirectory() {
     const dirSec = document.getElementById("partnerDirectory");
     const grid = document.getElementById("partnerDirectoryGrid");
     if (!dirSec || !grid) return;
+
+    const dashOpen = !document.getElementById("dashboardView").hidden || !document.getElementById("setupView").hidden;
+    if (dashOpen) {
+      dirSec.hidden = true;
+      return;
+    }
 
     let studiosList = [];
     if (!useLocalMode && sb) {
@@ -513,11 +519,11 @@
     box.querySelectorAll("[data-sq]").forEach((btn) => btn.addEventListener("click", async () => {
       if (useLocalMode) {
         const db = readLocal();
-        const row = db.bookings.find((x) => x.id === btn.dataset.id);
+        const row = db.bookings.find((x) => x.id === btn.dataset.id && x.studio_id === myStudio.id);
         if (row) row.status = btn.dataset.sq;
         writeLocal(db);
       } else {
-        const { error } = await sb.from("bookings").update({ status: btn.dataset.sq }).eq("id", btn.dataset.id);
+        const { error } = await sb.from("bookings").update({ status: btn.dataset.sq }).eq("id", btn.dataset.id).eq("studio_id", myStudio.id);
         if (error) return toast(error.message);
       }
       toast(`Marked ${btn.dataset.sq}!`);
@@ -610,7 +616,9 @@
       myStudio = { ...myStudio, ...patch };
       writeLocal(db);
     } else {
-      const { error } = await sb.from("studios").update(patch).eq("id", myStudio.id);
+      let q = sb.from("studios").update(patch).eq("id", myStudio.id);
+      if (currentUser?.id) q = q.eq("owner_id", currentUser.id);
+      const { error } = await q;
       if (error) {
         errEl.textContent = error.message;
         errEl.hidden = false;
@@ -676,14 +684,16 @@
     if (useLocalMode) {
       const db = readLocal();
       if (id) {
-        const idx = db.bookings.findIndex((x) => x.id === id);
+        const idx = db.bookings.findIndex((x) => x.id === id && x.studio_id === myStudio.id);
         if (idx >= 0) db.bookings[idx] = { ...db.bookings[idx], ...payload };
       } else {
         db.bookings.push({ id: `lb_${Date.now()}`, created_at: new Date().toISOString(), ...payload });
       }
       writeLocal(db);
     } else {
-      const { error } = id ? await sb.from("bookings").update(payload).eq("id", id) : await sb.from("bookings").insert(payload);
+      const { error } = id
+        ? await sb.from("bookings").update(payload).eq("id", id).eq("studio_id", myStudio.id)
+        : await sb.from("bookings").insert(payload);
       if (error) { errEl.textContent = error.message; errEl.hidden = false; return; }
     }
     closeModal("stBookingModal");
@@ -698,10 +708,10 @@
     if (!delBArmed) { delBArmed = true; btn.classList.add("is-confirming"); btn.textContent = "Confirm Delete"; return; }
     if (useLocalMode) {
       const db = readLocal();
-      db.bookings = db.bookings.filter((x) => x.id !== id);
+      db.bookings = db.bookings.filter((x) => !(x.id === id && x.studio_id === myStudio.id));
       writeLocal(db);
     } else {
-      const { error } = await sb.from("bookings").delete().eq("id", id);
+      const { error } = await sb.from("bookings").delete().eq("id", id).eq("studio_id", myStudio.id);
       if (error) return toast(error.message);
     }
     closeModal("stBookingModal");
@@ -745,14 +755,16 @@
     if (useLocalMode) {
       const db = readLocal();
       if (id) {
-        const idx = db.packages.findIndex((x) => x.id === id);
+        const idx = db.packages.findIndex((x) => x.id === id && x.studio_id === myStudio.id);
         if (idx >= 0) db.packages[idx] = { ...db.packages[idx], ...payload };
       } else {
         db.packages.push({ id: `lp_${Date.now()}`, ...payload });
       }
       writeLocal(db);
     } else {
-      const { error } = id ? await sb.from("packages").update(payload).eq("id", id) : await sb.from("packages").insert(payload);
+      const { error } = id
+        ? await sb.from("packages").update(payload).eq("id", id).eq("studio_id", myStudio.id)
+        : await sb.from("packages").insert(payload);
       if (error) { errEl.textContent = error.message; errEl.hidden = false; return; }
     }
     closeModal("stPkgModal");
@@ -767,10 +779,10 @@
     if (!delPArmed) { delPArmed = true; btn.classList.add("is-confirming"); btn.textContent = "Confirm Remove"; return; }
     if (useLocalMode) {
       const db = readLocal();
-      db.packages = db.packages.filter((x) => x.id !== id);
+      db.packages = db.packages.filter((x) => !(x.id === id && x.studio_id === myStudio.id));
       writeLocal(db);
     } else {
-      const { error } = await sb.from("packages").delete().eq("id", id);
+      const { error } = await sb.from("packages").delete().eq("id", id).eq("studio_id", myStudio.id);
       if (error) return toast(error.message);
     }
     closeModal("stPkgModal");
@@ -851,9 +863,14 @@
       }
     }
 
-    /* Local Workspace session */
+    /* Local Workspace session (strictly match authenticated user email, never fallback to prior studio id) */
     const db = readLocal();
-    const stLocal = db.studios.find((s) => s.email === user.email || s.id === db.activeUserId);
+    const userEmail = (user?.email || "").toLowerCase();
+    const stLocal = userEmail ? db.studios.find((s) => (s.email || "").toLowerCase() === userEmail) : null;
+    if (stLocal) {
+      db.activeUserId = stLocal.id;
+      writeLocal(db);
+    }
     document.getElementById("loadingView").hidden = true;
     document.getElementById("authView").hidden = true;
     document.getElementById("signOutBtn").hidden = false;
@@ -920,7 +937,7 @@
       owner_name: owner,
       phone,
       city,
-      email: currentUser?.email || "",
+      email: (currentUser?.email || "").toLowerCase(),
       logo_url: logo,
       plan: "pro",
       sub_status: "trial",
@@ -940,7 +957,7 @@
     e.preventDefault();
     const errEl = document.getElementById("loginErr");
     errEl.hidden = true;
-    const email = document.getElementById("sLoginEmail").value.trim();
+    const email = document.getElementById("sLoginEmail").value.trim().toLowerCase();
     const password = document.getElementById("sLoginPass").value;
     const hashed = await hashPass(password, email);
 
@@ -951,7 +968,7 @@
         return;
       }
       const dbLocal = readLocal();
-      const localMatch = dbLocal.studios.find((s) => s.email === email && s.passHash === hashed);
+      const localMatch = dbLocal.studios.find((s) => (s.email || "").toLowerCase() === email && s.passHash === hashed);
       if (!localMatch) {
         errEl.textContent = error?.message || "Invalid email or password.";
         errEl.hidden = false;
@@ -970,7 +987,7 @@
     }
 
     const db = readLocal();
-    const found = db.studios.find((s) => s.email === email && s.passHash === hashed);
+    const found = db.studios.find((s) => (s.email || "").toLowerCase() === email && s.passHash === hashed);
     if (!found) {
       errEl.textContent = "Invalid studio email or password.";
       errEl.hidden = false;
@@ -996,7 +1013,7 @@
     const full_name = document.getElementById("sOwnerName").value.trim();
     const phone = document.getElementById("sPhone").value.replace(/[^\d+]/g, "").trim();
     const city = document.getElementById("sCity").value.trim();
-    const email = document.getElementById("sEmail").value.trim();
+    const email = document.getElementById("sEmail").value.trim().toLowerCase();
     const password = document.getElementById("sPass").value;
     const logo_url = signupLogo.get();
 
@@ -1046,8 +1063,13 @@
       }
     }
 
-    /* Local studio creation */
+    /* Local studio creation (enforces unique email & isolated bookings) */
     const db = readLocal();
+    if (db.studios.some((s) => (s.email || "").toLowerCase() === email)) {
+      errEl.textContent = "A studio account with this email already exists. Please use Studio Sign In.";
+      errEl.hidden = false;
+      return;
+    }
     const passHash = await hashPass(password, email);
     const created = {
       id: `lst_${Date.now()}`,
