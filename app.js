@@ -638,6 +638,8 @@
           openBookModal({ pkg: cta.dataset.package });
         });
       });
+
+      window.ClickAstraDecks?.refreshPackages?.();
     } catch {
       /* Gracefully retain static fallback packages if offline */
     }

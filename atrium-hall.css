@@ -7,7 +7,7 @@
 .ah-section {
   position: relative;
   scroll-margin-top: 72px;
-  padding: clamp(3.5rem, 6vw, 5.25rem) 0 clamp(2.5rem, 4vw, 3.5rem);
+  padding: clamp(2.8rem, 4.8vw, 4.2rem) 0 clamp(2rem, 3.4vw, 3rem);
   background:
     radial-gradient(ellipse 70% 50% at 50% 0%, rgba(214, 177, 106, 0.08), transparent 72%),
     rgba(9, 9, 11, 0.58);
@@ -15,7 +15,7 @@
 }
 
 .ah-intro {
-  margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+  margin-bottom: clamp(1.1rem, 2.2vw, 1.7rem);
 }
 
 .ah-stage {
@@ -31,7 +31,7 @@
 
   position: relative;
   width: min(100% - 1.5rem, 1360px);
-  height: clamp(610px, 84svh, 800px);
+  height: clamp(490px, 72svh, 660px);
   margin-inline: auto;
   border-radius: 22px;
   overflow: hidden;

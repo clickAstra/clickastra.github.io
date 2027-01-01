@@ -108,6 +108,7 @@
     for (let i = 0; i < tracked.length; i++) {
       const { el, rule, side } = tracked[i];
       if (!el.isConnected || el.classList.contains("is-tilting")) continue;
+      if (el.dataset.s3dDeckManaged === "1" && !el.closest(".dk-stage.is-all")) continue;
 
       const rect = el.getBoundingClientRect();
       if (rect.bottom < -160 || rect.top > vh + 160) continue;
@@ -166,7 +167,7 @@
   let hallEl = null;
 
   function setupBgCanvas() {
-    if (RM) return;
+    if (RM || document.getElementById("ggCanvas")) return;
     bgCv = document.createElement("canvas");
     bgCv.id = "s3dBgCanvas";
     bgCv.setAttribute("aria-hidden", "true");
@@ -427,7 +428,102 @@
     });
   }
 
+  /* ---------- Universal Tactile 3D Button / Option Motion & Gold Glow ---------- */
+  function setupTactileControls() {
+    const SELF_HOST_SEL = [
+      ".btn", ".filter-btn", ".rate-chip", ".faq-q", ".social-pill", ".copy-btn",
+      ".gh-btn", ".gh-mi", ".gh-banner__btn", ".gh-chip", ".gh-founder",
+      ".clc-btn", ".ps-tab", ".ps-sw", ".ps-back", ".ps-nm", ".ps-inspect",
+      ".ah-dock button", ".ah-acts button", "#ahFront",
+      ".gg-pill", ".gg-btn", ".tab-btn", ".s3d-tab-btn", ".s3d-deck-nav",
+      ".s3d-deck-pill", ".dk-toggle", ".menu-toggle"
+    ].join(",");
+
+    const TACTILE_SEL = SELF_HOST_SEL + ", .nav-link, .mobile-drawer__link, .link-arrow, .contact-card, .gh-news a, .gh-chapters a, .brand, .header-avatar";
+
+    function spawnRipple(host, clientX, clientY) {
+      if (RM || !host) return;
+      const r = host.getBoundingClientRect();
+      if (r.width < 12 || r.height < 12) return;
+      const sp = document.createElement("span");
+      sp.className = "s3d-ripple";
+      const x = clientX ? clientX - r.left : r.width * 0.5;
+      const y = clientY ? clientY - r.top : r.height * 0.5;
+      sp.style.left = `${x.toFixed(1)}px`;
+      sp.style.top = `${y.toFixed(1)}px`;
+      host.appendChild(sp);
+      const cleanup = () => { if (sp.parentNode) sp.remove(); };
+      sp.addEventListener("animationend", cleanup, { once: true });
+      window.setTimeout(cleanup, 620);
+    }
+
+    function tagControls(root = document) {
+      root.querySelectorAll(TACTILE_SEL).forEach((el) => {
+        if (el.dataset.s3dTac === "1") return;
+        el.dataset.s3dTac = "1";
+        el.classList.add("s3d-tactile");
+        if (el.matches(SELF_HOST_SEL)) {
+          el.classList.add("s3d-ripple-host");
+        }
+      });
+    }
+
+    let pressedEl = null;
+    let springTimer = 0;
+
+    function releasePress() {
+      if (!pressedEl) return;
+      const el = pressedEl;
+      pressedEl = null;
+      el.classList.remove("is-pressing-3d");
+      if (!RM) {
+        el.classList.add("is-spring-3d");
+        window.clearTimeout(springTimer);
+        springTimer = window.setTimeout(() => {
+          el.classList.remove("is-spring-3d");
+        }, 300);
+      }
+    }
+
+    document.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      const target = e.target.closest(TACTILE_SEL);
+      const card = e.target.closest(".s3d-card");
+
+      if (card) {
+        const glare = card.querySelector(":scope > .s3d-glare");
+        if (glare) spawnRipple(glare, e.clientX, e.clientY);
+      }
+
+      if (!target) return;
+      if (!target.dataset.s3dTac) tagControls(target.parentElement || document);
+
+      const r = target.getBoundingClientRect();
+      if (r.width > 8 && r.height > 8) {
+        const nx = (e.clientX - r.left) / r.width - 0.5;
+        const ny = (e.clientY - r.top) / r.height - 0.5;
+        target.style.setProperty("--tap-rx", `${(-ny * 14).toFixed(2)}deg`);
+        target.style.setProperty("--tap-ry", `${(nx * 14).toFixed(2)}deg`);
+      }
+
+      target.classList.remove("is-spring-3d");
+      target.classList.add("is-pressing-3d");
+      pressedEl = target;
+
+      if (target.classList.contains("s3d-ripple-host")) {
+        spawnRipple(target, e.clientX, e.clientY);
+      }
+    }, { passive: true });
+
+    document.addEventListener("pointerup", releasePress, { passive: true });
+    document.addEventListener("pointercancel", releasePress, { passive: true });
+
+    tagControls(document);
+    return { tagControls };
+  }
+
   scan(document);
+  const tactileApi = setupTactileControls();
   setupBgCanvas();
 
   if (!RM) {
@@ -459,6 +555,7 @@
       window.clearTimeout(mutTimer);
       mutTimer = window.setTimeout(() => {
         scan(document);
+        tactileApi.tagControls(document);
         updateScrollDepth();
       }, 80);
     });

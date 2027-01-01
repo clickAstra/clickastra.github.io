@@ -87,7 +87,7 @@
       trackEl.style.height = "auto";
       return;
     }
-    K = Math.max(120, window.innerHeight * 0.19);
+    K = Math.max(66, window.innerHeight * 0.096);
     trackEl.style.height = `${Math.round(END * K + window.innerHeight)}px`;
     trackTop = trackEl.getBoundingClientRect().top + window.scrollY;
   }
