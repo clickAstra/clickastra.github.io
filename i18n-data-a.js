@@ -461,7 +461,7 @@ window.CLICKASTRA_I18N_DATA.bns = Object.assign({}, window.CLICKASTRA_I18N_DATA.
   "Create Account": "नया खाता खोलो",
   "Sign Out": "बाहर निकलो",
   "Main Website": "असली पेज"
-};
+});
 
 window.CLICKASTRA_I18N_DATA.bho = Object.assign({}, window.CLICKASTRA_I18N_DATA.hi, {
   "Studio & Films": "स्टूडियो अउर फिलिम्स",
