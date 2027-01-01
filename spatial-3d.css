@@ -1,12 +1,33 @@
 /* ==========================================================================
-   ClickAstra Studio & Films — Site-Wide Luxury 3D Spatial Depth Layer
-   Unifies index.html, portal.html, and admin.html with architectural
-   obsidian glass, chamfered champagne-gold bevels, layered Z-elevation,
-   cursor-tracked specular glare, and smooth scroll-linked 3D perspective.
-   Zero extra WebGL contexts — GPU-composited CSS 3D transforms only.
+   ClickAstra Studio & Films — Full-Page Continuous 3D Scroll & Depth Layer
+   Unifies index.html, portal.html, and admin.html:
+   1. Fixed ambient WebGL 3D champagne-gold starfield & ribbon horizon
+   2. Continuous scroll-scrubbed 3D perspective stage (rotateX/Y + translateZ)
+      across every middle & bottom section on both Mobile and Desktop
+   3. Multi-plane internal photo 3D parallax & scroll specular light sweep
+   4. Chamfered metallic gold rims, tactile 3D pills & perspective footer
    ========================================================================== */
 
-/* ---------- 3D Ambient Perspective Grid & Depth Orbs ---------- */
+/* Global fixed 3D WebGL depth canvas behind scrolling sections */
+#s3dBgCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+main,
+.portal-main,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- 3D Ambient Perspective Floor Grid ---------- */
 .section--tinted {
   position: relative;
   overflow-x: clip;
@@ -15,18 +36,18 @@
 .section--tinted::before {
   content: "";
   position: absolute;
-  left: -10%;
-  right: -10%;
+  left: -12%;
+  right: -12%;
   top: 0;
-  height: 360px;
+  height: 420px;
   background-image:
-    linear-gradient(rgba(214, 177, 106, 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(214, 177, 106, 0.055) 1px, transparent 1px);
-  background-size: 64px 64px;
-  transform: perspective(680px) rotateX(62deg);
+    linear-gradient(rgba(214, 177, 106, 0.075) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(214, 177, 106, 0.075) 1px, transparent 1px);
+  background-size: 62px 62px;
+  transform: perspective(640px) rotateX(64deg);
   transform-origin: 50% 0%;
-  -webkit-mask-image: radial-gradient(ellipse 68% 85% at 50% 0%, #000 10%, transparent 78%);
-  mask-image: radial-gradient(ellipse 68% 85% at 50% 0%, #000 10%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 72% 88% at 50% 0%, #000 12%, transparent 80%);
+  mask-image: radial-gradient(ellipse 72% 88% at 50% 0%, #000 12%, transparent 80%);
   pointer-events: none;
   z-index: 0;
 }
@@ -36,38 +57,52 @@
   z-index: 1;
 }
 
-/* Soft floating champagne ambient light behind marquee transition */
+/* Perspective wrapper on grids & sections so translateZ pops noticeably */
+.gallery-grid,
+.services-grid,
+.package-grid,
+.stories-stack,
+.about-grid,
+.process-grid,
+.faq-list,
+.contact-grid,
+.kpi-grid,
+.booking-list {
+  perspective: 1300px;
+  perspective-origin: 50% 50%;
+}
+
+/* Marquee 3D rim */
 .marquee {
   position: relative;
   box-shadow:
-    inset 0 1px 0 rgba(247, 230, 196, 0.16),
-    inset 0 -1px 0 rgba(214, 177, 106, 0.14),
-    0 18px 42px rgba(0, 0, 0, 0.45);
+    inset 0 1px 0 rgba(247, 230, 196, 0.18),
+    inset 0 -1px 0 rgba(214, 177, 106, 0.16),
+    0 20px 48px rgba(0, 0, 0, 0.52);
 }
 
-/* Subtle 3D elevation on scrolled sticky header */
+/* Elevated 3D scrolled sticky header */
 .site-header.is-scrolled {
   box-shadow:
-    0 14px 36px rgba(0, 0, 0, 0.52),
-    inset 0 -1px 0 rgba(247, 230, 196, 0.1);
+    0 16px 38px rgba(0, 0, 0, 0.56),
+    inset 0 -1px 0 rgba(247, 230, 196, 0.12);
 }
 
 /* ---------- 3D Beveled Buttons & Rate Chips ---------- */
 .btn--gold {
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 250, 235, 0.68),
+    inset 0 1.5px 0 rgba(255, 250, 235, 0.72),
     inset 0 -2px 0 rgba(120, 84, 24, 0.48),
     0 12px 28px rgba(214, 177, 106, 0.28),
     0 4px 0 rgba(122, 86, 26, 0.72);
-  transform: translateY(0);
 }
 
 .btn--gold:hover {
   transform: translateY(-2.5px);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 250, 235, 0.8),
+    inset 0 1.5px 0 rgba(255, 250, 235, 0.84),
     inset 0 -2px 0 rgba(120, 84, 24, 0.42),
-    0 18px 36px rgba(214, 177, 106, 0.4),
+    0 18px 36px rgba(214, 177, 106, 0.42),
     0 6px 0 rgba(122, 86, 26, 0.72);
 }
 
@@ -81,9 +116,9 @@
 
 .btn--ghost {
   box-shadow:
-    inset 0 1px 0 rgba(255, 244, 214, 0.16),
+    inset 0 1px 0 rgba(255, 244, 214, 0.18),
     inset 0 -1px 0 rgba(0, 0, 0, 0.35),
-    0 8px 22px rgba(0, 0, 0, 0.32);
+    0 8px 22px rgba(0, 0, 0, 0.34);
 }
 
 .btn--ghost:active {
@@ -92,27 +127,26 @@
 
 .rate-chip {
   box-shadow:
-    inset 0 1px 0 rgba(255, 244, 214, 0.16),
-    0 6px 18px rgba(0, 0, 0, 0.32);
+    inset 0 1px 0 rgba(255, 244, 214, 0.18),
+    0 6px 18px rgba(0, 0, 0, 0.34);
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease;
 }
 
 .rate-chip:hover {
-  transform: translateY(-3px) scale(1.02);
+  transform: translateY(-3px) scale(1.03);
   box-shadow:
-    inset 0 1px 0 rgba(255, 244, 214, 0.3),
-    0 12px 26px rgba(0, 0, 0, 0.42),
-    0 0 18px rgba(214, 177, 106, 0.18);
+    inset 0 1px 0 rgba(255, 244, 214, 0.32),
+    0 14px 28px rgba(0, 0, 0, 0.46),
+    0 0 20px rgba(214, 177, 106, 0.22);
 }
 
-/* ---------- Core Interactive 3D Surface & Specular Glare ---------- */
+/* ---------- Core Interactive & Scroll-Scrubbed 3D Cards ---------- */
 .s3d-card {
   position: relative;
-  will-change: transform;
-  transform-origin: center center;
+  will-change: transform, opacity;
+  transform-origin: 50% 50%;
 }
 
-/* Cards that do not clip badges get full preserve-3d depth planes */
 .s3d-depth {
   transform-style: preserve-3d;
 }
@@ -132,277 +166,285 @@
   position: absolute;
   inset: -20%;
   background: radial-gradient(
-    280px circle at var(--glare-x, 50%) var(--glare-y, 35%),
-    rgba(247, 230, 196, 0.22),
-    rgba(214, 177, 106, 0.08) 38%,
-    transparent 68%
+    320px circle at var(--glare-x, 50%) var(--glare-y, 35%),
+    rgba(247, 230, 196, 0.24),
+    rgba(214, 177, 106, 0.09) 40%,
+    transparent 70%
   );
   opacity: var(--glare-a, 0);
-  transition: opacity 0.35s ease;
+  transition: opacity 0.25s ease;
   mix-blend-mode: screen;
 }
 
 .s3d-card.is-tilting {
-  transition: transform 0.09s linear, box-shadow 0.2s ease, border-color 0.2s ease !important;
+  transition: transform 0.08s linear, box-shadow 0.2s ease, border-color 0.2s ease !important;
 }
 
 .s3d-card.is-settled {
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.32s ease,
+    border-color 0.32s ease;
 }
 
-/* ---------- Scroll-Driven 3D Perspective Reveal ---------- */
+/* Dramatic scroll-scrubbed 3D perspective composition */
 .reveal:not(.is-visible) {
   opacity: 0;
-  transform: perspective(1150px) translate3d(0, 30px, -18px) rotateX(6.5deg) scale(0.985);
+  transform: perspective(1150px) translate3d(0, 48px, -110px) rotateX(18deg) scale(0.91);
 }
 
-.reveal.is-visible {
+.reveal.is-visible,
+.s3d-card:not(.reveal) {
   opacity: 1;
   transform:
     perspective(1150px)
-    translate3d(0, var(--scroll-y, 0px), var(--tilt-z, 0px))
-    rotateX(calc(var(--tilt-x, 0deg) + var(--scroll-rx, 0deg)))
-    rotateY(var(--tilt-y, 0deg));
+    translate3d(0, var(--scroll-y, 0px), calc(var(--scroll-z, 0px) + var(--tilt-z, 0px)))
+    rotateX(calc(var(--scroll-rx, 0deg) + var(--tilt-x, 0deg)))
+    rotateY(calc(var(--scroll-ry, 0deg) + var(--tilt-y, 0deg)))
+    scale(var(--scroll-s, 1));
 }
 
-/* Non-reveal 3D cards (e.g. dynamic Supabase / Portal / Admin cards) */
-.s3d-card:not(.reveal) {
-  transform:
-    perspective(1150px)
-    translate3d(0, var(--scroll-y, 0px), var(--tilt-z, 0px))
-    rotateX(calc(var(--tilt-x, 0deg) + var(--scroll-rx, 0deg)))
-    rotateY(var(--tilt-y, 0deg));
+/* Internal Photo 3D Window Parallax */
+.gallery-card img,
+.chapter__media img,
+.about-media__frame img {
+  transform: translate3d(0, var(--img-shift, 0px), 0) scale(1.1);
+  transition: filter 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.gallery-card:hover img,
+.chapter:hover .chapter__media img {
+  transform: translate3d(0, var(--img-shift, 0px), 0) scale(1.15);
 }
 
 /* ---------- Portfolio Gallery 3D Framing ---------- */
 .gallery-card {
-  border: 1px solid rgba(214, 177, 106, 0.18);
+  border: 1px solid rgba(214, 177, 106, 0.22);
   box-shadow:
-    0 20px 44px rgba(0, 0, 0, 0.54),
-    inset 0 1px 0 rgba(255, 244, 214, 0.14);
+    0 24px 52px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(255, 244, 214, 0.16);
 }
 
 .gallery-card:hover,
 .gallery-card.is-tilting {
-  border-color: rgba(236, 210, 155, 0.5);
+  border-color: rgba(236, 210, 155, 0.54);
   box-shadow:
-    0 32px 68px rgba(0, 0, 0, 0.68),
-    0 0 28px rgba(214, 177, 106, 0.18),
-    inset 0 1px 0 rgba(255, 244, 214, 0.28);
+    0 36px 76px rgba(0, 0, 0, 0.72),
+    0 0 32px rgba(214, 177, 106, 0.2),
+    inset 0 1px 0 rgba(255, 244, 214, 0.3);
 }
 
 .gallery-card__overlay {
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
 }
 
 .gallery-card:hover .gallery-card__overlay {
-  transform: translate3d(0, -4px, 0);
+  transform: translate3d(0, -5px, 0);
 }
 
-/* ---------- Service Cards — Multi-Plane Floating Z-Depth ---------- */
+/* ---------- Service Cards — Floating Z Planes ---------- */
 .service-card {
-  background: linear-gradient(160deg, rgba(26, 24, 22, 0.92) 0%, rgba(15, 14, 13, 0.96) 100%);
-  border: 1px solid rgba(214, 177, 106, 0.18);
+  background: linear-gradient(160deg, rgba(28, 25, 22, 0.9) 0%, rgba(14, 13, 13, 0.95) 100%);
+  border: 1px solid rgba(214, 177, 106, 0.2);
   box-shadow:
-    inset 0 1px 0 rgba(255, 244, 214, 0.16),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-    0 22px 48px rgba(0, 0, 0, 0.48);
+    inset 0 1px 0 rgba(255, 244, 214, 0.18),
+    inset 0 -1.5px 0 rgba(0, 0, 0, 0.48),
+    0 26px 56px rgba(0, 0, 0, 0.54);
 }
 
 .service-card:hover,
 .service-card.is-tilting {
-  border-color: rgba(236, 210, 155, 0.45);
+  border-color: rgba(236, 210, 155, 0.48);
   box-shadow:
-    inset 0 1px 0 rgba(255, 244, 214, 0.3),
-    0 34px 72px rgba(0, 0, 0, 0.62),
-    0 0 32px rgba(214, 177, 106, 0.14);
+    inset 0 1.5px 0 rgba(255, 244, 214, 0.34),
+    0 38px 80px rgba(0, 0, 0, 0.68),
+    0 0 36px rgba(214, 177, 106, 0.18);
 }
 
 .service-card__icon {
-  transform: translateZ(26px);
+  transform: translateZ(32px);
   box-shadow:
-    inset 0 1px 0 rgba(255, 244, 214, 0.3),
-    0 12px 24px rgba(0, 0, 0, 0.42);
+    inset 0 1px 0 rgba(255, 244, 214, 0.32),
+    0 14px 28px rgba(0, 0, 0, 0.46);
 }
 
 .service-card__num {
-  transform: translateZ(18px);
-}
-
-.service-card__title {
   transform: translateZ(20px);
 }
 
+.service-card__title {
+  transform: translateZ(24px);
+}
+
 .service-card__text {
-  transform: translateZ(10px);
+  transform: translateZ(12px);
 }
 
 /* ---------- Wedding Chapters 3D Media Frames ---------- */
 .chapter__media {
-  border: 1px solid rgba(214, 177, 106, 0.24);
+  border: 1px solid rgba(214, 177, 106, 0.28);
   box-shadow:
-    0 28px 64px rgba(0, 0, 0, 0.6),
-    0 0 0 1px rgba(255, 244, 214, 0.05) inset;
+    0 30px 70px rgba(0, 0, 0, 0.64),
+    inset 0 1px 0 rgba(255, 244, 214, 0.16);
 }
 
 .chapter__media:hover,
 .chapter__media.is-tilting {
-  border-color: rgba(236, 210, 155, 0.5);
+  border-color: rgba(236, 210, 155, 0.54);
   box-shadow:
-    0 36px 80px rgba(0, 0, 0, 0.72),
-    0 0 30px rgba(214, 177, 106, 0.16);
+    0 40px 88px rgba(0, 0, 0, 0.76),
+    0 0 34px rgba(214, 177, 106, 0.18);
 }
 
 /* ---------- Official 5 Packages — Chamfered Metallic 3D Slabs ---------- */
 .package-card {
-  background: linear-gradient(165deg, rgba(25, 23, 22, 0.94) 0%, rgba(13, 12, 14, 0.98) 100%);
-  border: 1px solid rgba(214, 177, 106, 0.22);
+  background: linear-gradient(165deg, rgba(25, 23, 22, 0.92) 0%, rgba(13, 12, 14, 0.96) 100%);
+  border: 1px solid rgba(214, 177, 106, 0.24);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 244, 214, 0.18),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.5),
-    0 26px 56px rgba(0, 0, 0, 0.54);
+    inset 0 1.5px 0 rgba(255, 244, 214, 0.2),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.52),
+    0 28px 60px rgba(0, 0, 0, 0.58);
 }
 
 .package-card--featured,
 .package-card--super {
-  background: linear-gradient(160deg, rgba(38, 31, 20, 0.96) 0%, rgba(17, 14, 12, 0.98) 58%, rgba(12, 11, 13, 0.99) 100%);
-  border-color: rgba(236, 210, 155, 0.48);
+  background: linear-gradient(160deg, rgba(38, 31, 20, 0.95) 0%, rgba(17, 14, 12, 0.97) 58%, rgba(12, 11, 13, 0.98) 100%);
+  border-color: rgba(236, 210, 155, 0.52);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 244, 214, 0.34),
-    inset 0 -2px 0 rgba(122, 86, 26, 0.36),
-    0 30px 68px rgba(0, 0, 0, 0.62),
-    0 0 36px rgba(214, 177, 106, 0.14);
+    inset 0 1.5px 0 rgba(255, 244, 214, 0.36),
+    inset 0 -2px 0 rgba(122, 86, 26, 0.38),
+    0 34px 74px rgba(0, 0, 0, 0.66),
+    0 0 40px rgba(214, 177, 106, 0.16);
 }
 
 .package-card:hover,
 .package-card.is-tilting {
-  border-color: rgba(236, 210, 155, 0.6);
+  border-color: rgba(236, 210, 155, 0.64);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 244, 214, 0.38),
-    0 38px 80px rgba(0, 0, 0, 0.72),
-    0 0 42px rgba(214, 177, 106, 0.2);
+    inset 0 1.5px 0 rgba(255, 244, 214, 0.4),
+    0 42px 86px rgba(0, 0, 0, 0.76),
+    0 0 46px rgba(214, 177, 106, 0.22);
 }
 
 .package-card__badge {
-  transform: translateX(-50%) translateZ(34px);
+  transform: translateX(-50%) translateZ(36px);
   box-shadow:
-    inset 0 1px 0 rgba(255, 250, 235, 0.7),
-    0 10px 24px rgba(0, 0, 0, 0.48);
+    inset 0 1px 0 rgba(255, 250, 235, 0.72),
+    0 12px 26px rgba(0, 0, 0, 0.52);
 }
 
 .package-card__head {
-  transform: translateZ(18px);
+  transform: translateZ(20px);
 }
 
 .package-card__price {
-  text-shadow: 0 8px 24px rgba(214, 177, 106, 0.24);
+  text-shadow: 0 10px 26px rgba(214, 177, 106, 0.28);
 }
 
 .package-card__gifts {
-  transform: translateZ(12px);
-  box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.1);
+  transform: translateZ(14px);
+  box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.12);
 }
 
 .package-card .package-cta {
-  transform: translateZ(20px);
+  transform: translateZ(24px);
 }
 
-/* ---------- About Founder Frame & Floating Badge ---------- */
+/* ---------- About Founder Frame & Workflow Steps ---------- */
 .about-media {
-  perspective: 1100px;
+  perspective: 1150px;
 }
 
 .about-media__frame {
-  border: 1px solid rgba(236, 210, 155, 0.38);
+  border: 1px solid rgba(236, 210, 155, 0.42);
   box-shadow:
-    0 32px 72px rgba(0, 0, 0, 0.68),
-    0 0 34px rgba(214, 177, 106, 0.14),
-    inset 0 1px 0 rgba(255, 244, 214, 0.24);
+    0 34px 76px rgba(0, 0, 0, 0.7),
+    0 0 38px rgba(214, 177, 106, 0.16),
+    inset 0 1px 0 rgba(255, 244, 214, 0.26);
 }
 
 .about-badge {
-  transform: translateZ(36px);
+  transform: translateZ(40px);
   box-shadow:
-    inset 0 1px 0 rgba(255, 244, 214, 0.28),
-    0 20px 44px rgba(0, 0, 0, 0.62);
+    inset 0 1px 0 rgba(255, 244, 214, 0.3),
+    0 22px 48px rgba(0, 0, 0, 0.66);
 }
 
 .process-step {
-  background: linear-gradient(160deg, rgba(24, 22, 20, 0.9), rgba(14, 13, 14, 0.96));
-  border: 1px solid rgba(214, 177, 106, 0.18);
+  background: linear-gradient(160deg, rgba(25, 23, 21, 0.9), rgba(14, 13, 14, 0.95));
+  border: 1px solid rgba(214, 177, 106, 0.2);
   box-shadow:
-    inset 0 1px 0 rgba(255, 244, 214, 0.14),
-    0 14px 32px rgba(0, 0, 0, 0.42);
+    inset 0 1px 0 rgba(255, 244, 214, 0.16),
+    0 16px 36px rgba(0, 0, 0, 0.46);
 }
 
 .process-step__num {
-  transform: translateZ(20px);
+  transform: translateZ(22px);
   display: inline-block;
 }
 
 .process-step__title {
-  transform: translateZ(14px);
+  transform: translateZ(16px);
   display: block;
 }
 
 /* ---------- FAQ 3D Slate Accordions ---------- */
 .faq-item {
-  background: linear-gradient(165deg, rgba(23, 21, 20, 0.92), rgba(14, 13, 15, 0.97));
-  border: 1px solid rgba(214, 177, 106, 0.18);
+  background: linear-gradient(165deg, rgba(24, 22, 21, 0.9), rgba(14, 13, 15, 0.95));
+  border: 1px solid rgba(214, 177, 106, 0.2);
   box-shadow:
-    inset 0 1px 0 rgba(255, 244, 214, 0.12),
-    0 12px 28px rgba(0, 0, 0, 0.36);
-  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.32s ease;
+    inset 0 1px 0 rgba(255, 244, 214, 0.14),
+    0 14px 32px rgba(0, 0, 0, 0.42);
 }
 
 .faq-item:hover {
-  transform: perspective(1000px) translate3d(0, -2px, 8px);
-  border-color: rgba(236, 210, 155, 0.36);
+  border-color: rgba(236, 210, 155, 0.38);
   box-shadow:
-    inset 0 1px 0 rgba(255, 244, 214, 0.2),
-    0 20px 42px rgba(0, 0, 0, 0.5);
+    inset 0 1px 0 rgba(255, 244, 214, 0.22),
+    0 22px 46px rgba(0, 0, 0, 0.54);
 }
 
 .faq-item:has(.faq-q[aria-expanded="true"]) {
-  transform: perspective(1000px) translate3d(0, -3px, 12px);
-  border-color: rgba(236, 210, 155, 0.48);
+  border-color: rgba(236, 210, 155, 0.52);
   box-shadow:
-    inset 0 1px 0 rgba(255, 244, 214, 0.26),
-    0 24px 52px rgba(0, 0, 0, 0.58),
-    0 0 24px rgba(214, 177, 106, 0.12);
+    inset 0 1px 0 rgba(255, 244, 214, 0.28),
+    0 26px 56px rgba(0, 0, 0, 0.62),
+    0 0 28px rgba(214, 177, 106, 0.16);
 }
 
 /* ---------- Contact Channels & Booking Panel ---------- */
 .contact-card {
-  background: linear-gradient(155deg, rgba(24, 22, 21, 0.92), rgba(14, 13, 15, 0.97));
-  border: 1px solid rgba(214, 177, 106, 0.2);
+  background: linear-gradient(155deg, rgba(25, 23, 21, 0.9), rgba(14, 13, 15, 0.95));
+  border: 1px solid rgba(214, 177, 106, 0.22);
   box-shadow:
-    inset 0 1px 0 rgba(255, 244, 214, 0.15),
-    0 18px 38px rgba(0, 0, 0, 0.45);
+    inset 0 1px 0 rgba(255, 244, 214, 0.16),
+    0 20px 44px rgba(0, 0, 0, 0.48);
 }
 
 .booking-panel {
-  background: linear-gradient(160deg, rgba(26, 23, 20, 0.95) 0%, rgba(14, 13, 15, 0.98) 100%);
-  border: 1px solid rgba(236, 210, 155, 0.3);
+  background: linear-gradient(160deg, rgba(26, 23, 20, 0.93) 0%, rgba(14, 13, 15, 0.96) 100%);
+  border: 1px solid rgba(236, 210, 155, 0.32);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 244, 214, 0.22),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.48),
-    0 34px 76px rgba(0, 0, 0, 0.62),
-    0 0 36px rgba(214, 177, 106, 0.08);
+    inset 0 1.5px 0 rgba(255, 244, 214, 0.24),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.5),
+    0 36px 80px rgba(0, 0, 0, 0.64),
+    0 0 38px rgba(214, 177, 106, 0.1);
 }
 
 /* ---------- 3D Perspective Footer Floor & Watermark ---------- */
 .site-footer {
   perspective: 900px;
   overflow: hidden;
-  border-top: 1px solid rgba(214, 177, 106, 0.22);
-  box-shadow: inset 0 24px 64px rgba(214, 177, 106, 0.04);
+  background: rgba(7, 7, 9, 0.86);
+  border-top: 1px solid rgba(214, 177, 106, 0.24);
+  box-shadow: inset 0 28px 68px rgba(214, 177, 106, 0.05);
 }
 
 .footer-watermark {
   transform: translateX(-50%) perspective(700px) rotateX(48deg);
   transform-origin: 50% 100%;
-  background: linear-gradient(180deg, rgba(236, 210, 155, 0.14) 0%, rgba(214, 177, 106, 0.02) 100%);
+  background: linear-gradient(180deg, rgba(236, 210, 155, 0.16) 0%, rgba(214, 177, 106, 0.02) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent !important;
@@ -411,9 +453,9 @@
 
 .brand__mark--lg {
   box-shadow:
-    0 0 42px rgba(214, 177, 106, 0.36),
-    0 18px 40px rgba(0, 0, 0, 0.65),
-    inset 0 1px 0 rgba(255, 244, 214, 0.35);
+    0 0 42px rgba(214, 177, 106, 0.38),
+    0 20px 44px rgba(0, 0, 0, 0.68),
+    inset 0 1px 0 rgba(255, 244, 214, 0.36);
 }
 
 /* ---------- Client Portal & Admin Console 3D Depth ---------- */
@@ -423,40 +465,37 @@
 .pkg-mgr-card,
 .booking-item,
 .studio-row-card {
-  background-image: linear-gradient(160deg, rgba(255, 244, 214, 0.045) 0%, transparent 48%, rgba(0, 0, 0, 0.24) 100%);
+  background-image: linear-gradient(160deg, rgba(255, 244, 214, 0.05) 0%, transparent 48%, rgba(0, 0, 0, 0.25) 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 244, 214, 0.18),
     inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-    0 20px 46px rgba(0, 0, 0, 0.5);
+    0 22px 48px rgba(0, 0, 0, 0.52);
 }
 
 .kpi-card--gold {
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 244, 214, 0.3),
-    0 22px 50px rgba(0, 0, 0, 0.56),
-    0 0 28px rgba(214, 177, 106, 0.14);
+    inset 0 1.5px 0 rgba(255, 244, 214, 0.32),
+    0 24px 54px rgba(0, 0, 0, 0.58),
+    0 0 30px rgba(214, 177, 106, 0.16);
 }
 
 .kpi-card__value {
   transform: translateZ(18px);
 }
 
-/* Keep mobile touch tilt modest & ultra-crisp */
-@media (hover: none) and (pointer: coarse) {
-  .s3d-glare::before {
-    display: none;
-  }
-}
-
-/* Reduced motion: keep gorgeous 3D bevels & shadows, disable movement */
+/* Keep scroll-scrubbed 3D clean on reduced motion */
 @media (prefers-reduced-motion: reduce) {
+  #s3dBgCanvas,
+  .s3d-glare {
+    display: none !important;
+  }
+
   .reveal:not(.is-visible),
   .reveal.is-visible,
-  .s3d-card:not(.reveal) {
+  .s3d-card:not(.reveal),
+  .gallery-card img,
+  .chapter__media img,
+  .about-media__frame img {
     transform: none !important;
-  }
-
-  .s3d-glare {
-    display: none;
   }
 }

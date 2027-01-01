@@ -228,9 +228,9 @@ code {
 .section--tinted {
   background:
     radial-gradient(ellipse 65% 45% at 50% 0%, rgba(214, 177, 106, 0.07), transparent 70%),
-    var(--bg-soft);
-  border-top: 1px solid rgba(255, 255, 255, 0.04);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    rgba(15, 15, 19, 0.58);
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .section-head {

@@ -9,7 +9,7 @@
   padding: clamp(3.5rem, 6vw, 5.25rem) 0 clamp(2.5rem, 4vw, 3.5rem);
   background:
     radial-gradient(ellipse 70% 50% at 50% 0%, rgba(214, 177, 106, 0.08), transparent 72%),
-    #09090b;
+    rgba(9, 9, 11, 0.58);
   border-top: 1px solid rgba(214, 177, 106, 0.14);
 }
 

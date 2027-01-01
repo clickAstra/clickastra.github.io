@@ -147,8 +147,18 @@
     });
   }
 
-  /* ---------- Reveal on Scroll ---------- */
+  /* ---------- Reveal on Scroll (Synced for 3D Scroll Scrubbing) ---------- */
   const revealEls = document.querySelectorAll(".reveal");
+  function syncRevealsInView() {
+    const thresholdY = (window.innerHeight || 800) * 0.96;
+    revealEls.forEach((el) => {
+      if (el.classList.contains("is-visible")) return;
+      if (el.getBoundingClientRect().top <= thresholdY) {
+        el.classList.add("is-visible");
+      }
+    });
+  }
+
   if ("IntersectionObserver" in window && !prefersReduced) {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -159,14 +169,11 @@
           }
         });
       },
-      { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
+      { threshold: 0.04, rootMargin: "40px 0px -12px 0px" }
     );
     revealEls.forEach((el) => observer.observe(el));
-
-    /* Safety fallback for in-app browsers (Instagram/WhatsApp WebView) */
-    window.setTimeout(() => {
-      revealEls.forEach((el) => el.classList.add("is-visible"));
-    }, 1800);
+    window.addEventListener("scroll", syncRevealsInView, { passive: true });
+    syncRevealsInView();
   } else {
     revealEls.forEach((el) => el.classList.add("is-visible"));
   }
