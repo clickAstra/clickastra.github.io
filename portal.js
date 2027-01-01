@@ -45,6 +45,13 @@
     }
   }
 
+  function safeLogoSrc(raw) {
+    const s = String(raw ?? "").trim();
+    if (!s) return "";
+    if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s)) return s;
+    return safeUrl(s);
+  }
+
   function formatINR(num) {
     const n = Number(num) || 0;
     return "₹" + new Intl.NumberFormat("en-IN").format(n);
@@ -138,7 +145,7 @@
         }
         const { data: st, error: stErr } = await sb
           .from("public_studios")
-          .select("id, slug, studio_name, city, phone, plan")
+          .select("id, slug, studio_name, city, phone, plan, logo_url")
           .eq("slug", slug)
           .maybeSingle();
         if (stErr || !st) {
@@ -1144,9 +1151,15 @@
         document.title = `${studio.studio_name} — Client Booking Portal`;
         const bName = document.querySelector(".brand__name");
         const bSub = document.querySelector(".brand__sub");
+        const bImg = document.querySelector(".brand__mark img");
         const brandLink = document.querySelector(".brand");
         if (bName) bName.textContent = studio.studio_name.toUpperCase();
         if (bSub) bSub.textContent = `${studio.city || "Photography Studio"} · Client Portal`;
+        const logo = safeLogoSrc(studio.logo_url);
+        if (bImg && logo) {
+          bImg.src = logo;
+          bImg.alt = `${studio.studio_name} logo`;
+        }
         if (brandLink) brandLink.setAttribute("href", `./portal.html?studio=${encodeURIComponent(studio.slug)}`);
         const authTitle = document.querySelector(".auth-title");
         const authDesc = document.querySelector(".auth-desc");

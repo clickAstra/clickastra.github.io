@@ -16,11 +16,16 @@
     const d = new Date(s.length === 10 ? `${s}T00:00:00` : s);
     return Number.isNaN(d.getTime()) ? s : d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
   };
-  const safeUrl = (raw) => {
+  function safeUrl(raw) {
     try {
       const u = new URL(String(raw || "").trim());
       return u.protocol === "https:" || u.protocol === "http:" ? u.href : "";
     } catch { return ""; }
+  }
+  const safeLogoSrc = (raw) => {
+    const s = String(raw || "").trim();
+    if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s)) return s;
+    return safeUrl(s);
   };
   const waPhone = (raw) => {
     const d = String(raw || "").replace(/\D/g, "");
@@ -241,26 +246,29 @@
     else openBookingModal(null);
   });
 
-  /* Load Admin Data (Bookings + Live Packages; Partner Studios paused for later) */
+  /* Load Admin Data (Bookings + Live Packages + Partner Studios SaaS) */
   async function loadAll() {
-    const [bRes, pkgRes] = await Promise.all([
+    const [bRes, pkgRes, stRes, payRes] = await Promise.all([
       sb.from("bookings").select("*").order("event_date", { ascending: true }),
-      sb.from("packages").select("*").order("sort_order", { ascending: true })
+      sb.from("packages").select("*").order("sort_order", { ascending: true }),
+      sb.from("studios").select("*").order("created_at", { ascending: false }),
+      sb.from("subscription_payments").select("*").order("created_at", { ascending: false })
     ]);
     if (bRes.error) {
       toast("Bookings load error: " + bRes.error.message);
     }
     allBookings = bRes.data || [];
-    allStudios = [];
-    allPayments = [];
-    primaryStudioId = null;
+    allStudios = !stRes.error && Array.isArray(stRes.data) ? stRes.data : [];
+    allPayments = !payRes.error && Array.isArray(payRes.data) ? payRes.data : [];
+    primaryStudioId = allStudios.find((s) => s.slug === "clickastra")?.id || null;
 
     if (pkgRes.error) {
       packagesTableReady = false;
       myPackages = FALLBACK_PACKAGES.map((p) => ({ ...p }));
     } else {
       packagesTableReady = true;
-      myPackages = pkgRes.data || [];
+      const rows = pkgRes.data || [];
+      myPackages = primaryStudioId ? rows.filter((p) => !p.studio_id || p.studio_id === primaryStudioId) : rows;
     }
 
     const banner = document.getElementById("pkgSyncBanner");
@@ -272,6 +280,7 @@
 
     renderBookings();
     renderPackages();
+    renderStudios();
   }
 
   /* ---------- TAB 1: Bookings (ClickAstra primary studio bookings) ---------- */
@@ -569,6 +578,7 @@
       is_wide: document.getElementById("pkWide").checked,
       is_active: document.getElementById("pkActive").checked
     };
+    if (!id && primaryStudioId) payload.studio_id = primaryStudioId;
     if (!payload.name) { errEl.textContent = "Package name is required."; errEl.hidden = false; return; }
     const { error } = id ? await sb.from("packages").update(payload).eq("id", id) : await sb.from("packages").insert(payload);
     if (error) { errEl.textContent = error.message; errEl.hidden = false; return; }
@@ -657,14 +667,21 @@
       const mCount = allBookings.filter((b) => b.studio_id === s.id && new Date(b.created_at) >= monthStart).length;
       const tCount = allBookings.filter((b) => b.studio_id === s.id).length;
       const wa = waPhone(s.phone);
+      const logo = safeLogoSrc(s.logo_url);
+      const initials = esc((s.studio_name || "ST").trim().slice(0, 2).toUpperCase());
       const pillClass = s.sub_status === "active" ? "confirmed" : s.sub_status === "trial" ? "pending" : "cancelled";
       return `
         <div class="studio-row-card">
           <div class="booking-item__top">
-            <div>
-              <span class="booking-item__date">${esc(s.plan.toUpperCase())} (${s.plan === "pro" ? "₹100/mo" : "₹50/mo"})</span>
-              <h3 class="booking-item__title">${esc(s.studio_name)}</h3>
-              <p class="booking-item__sub">${esc(s.owner_name)} &middot; ${esc(s.city || "—")} &middot; ${esc(s.phone || s.email)}</p>
+            <div style="display:flex;align-items:center;gap:0.75rem;">
+              <span class="studio-logo-preview" style="width:44px;height:44px;flex-shrink:0;">
+                ${logo ? `<img src="${esc(logo)}" alt="${esc(s.studio_name)} logo" />` : `<span class="studio-logo-preview__mono">${initials}</span>`}
+              </span>
+              <div>
+                <span class="booking-item__date">${esc(s.plan.toUpperCase())} (${s.plan === "pro" ? "₹100/mo" : "₹50/mo"})</span>
+                <h3 class="booking-item__title">${esc(s.studio_name)}</h3>
+                <p class="booking-item__sub">${esc(s.owner_name)} &middot; ${esc(s.city || "—")} &middot; ${esc(s.phone || s.email)}</p>
+              </div>
             </div>
             <span class="status-pill status-pill--${pillClass}">${esc(s.sub_status)}</span>
           </div>

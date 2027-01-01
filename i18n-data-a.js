@@ -147,6 +147,22 @@ window.CLICKASTRA_I18N_HTML = {
 
 window.CLICKASTRA_I18N_DATA.hi = {
   "Studio & Films": "स्टूडियो एंड फिल्म्स",
+  "Home": "होम",
+  "Studio": "स्टूडियो",
+  "For Studios": "स्टूडियो पार्टनर",
+  "Add Studio": "स्टूडियो जोड़ें",
+  "Partner Studios (Add Studio & Logo)": "पार्टनर स्टूडियो (स्टूडियो और लोगो जोड़ें)",
+  "Studio Partner (Add Studio)": "स्टूडियो पार्टनर (अपना स्टूडियो जोड़ें)",
+  "Edit Studio & Logo": "स्टूडियो और लोगो बदलें",
+  "Studio Logo (Optional)": "स्टूडियो लोगो (वैकल्पिक)",
+  "Upload Logo": "लोगो अपलोड करें",
+  "Partner Studios": "पार्टनर स्टूडियोज़",
+  "Open My Studio": "मेरा स्टूडियो खोलें",
+  "Studio Sign In": "स्टूडियो लॉगिन",
+  "Start 7-Day Trial": "7 दिन का फ्री ट्रायल शुरू करें",
+  "Create Free Trial Account": "फ्री ट्रायल खाता बनाएं",
+  "Manage Plan": "प्लान बदलें",
+  "Plan & Billing": "प्लान और बिलिंग",
   "Portfolio": "पोर्टफोलियो",
   "3D Glass": "3D ग्लास",
   "3D Glass Gallery": "3D ग्लास गैलरी",
@@ -360,6 +376,14 @@ window.CLICKASTRA_I18N_DATA.hi = {
 
 window.CLICKASTRA_I18N_DATA.bns = Object.assign({}, window.CLICKASTRA_I18N_DATA.hi, {
   "Studio & Films": "स्टूडियो एंड फिल्म्स",
+  "Home": "मुख्य पेज (होम)",
+  "Studio": "अपनो स्टूडियो",
+  "Add Studio": "स्टूडियो जोड़ो",
+  "Partner Studios (Add Studio & Logo)": "दूसरे स्टूडियो (अपनो स्टूडियो व लोगो लगाओ)",
+  "Edit Studio & Logo": "स्टूडियो व लोगो सुधारो",
+  "Upload Logo": "फोटो / लोगो लगाओ",
+  "Studio Sign In": "स्टूडियो खोलो",
+  "Start 7-Day Trial": "7 दिन फ्री चलाओ",
   "Portfolio": "गैलरी",
   "3D Glass": "3D ग्लास",
   "3D Glass Gallery": "3D ग्लास गैलरी",
@@ -465,6 +489,11 @@ window.CLICKASTRA_I18N_DATA.bns = Object.assign({}, window.CLICKASTRA_I18N_DATA.
 
 window.CLICKASTRA_I18N_DATA.bho = Object.assign({}, window.CLICKASTRA_I18N_DATA.hi, {
   "Studio & Films": "स्टूडियो अउर फिलिम्स",
+  "Home": "होम",
+  "Studio": "स्टूडियो",
+  "Partner Studios (Add Studio & Logo)": "अउर स्टूडियो (लोगो अउर बुकिंग जोड़ें)",
+  "Upload Logo": "लोगो लगाईं",
+  "Edit Studio & Logo": "स्टूडियो व लोगो बदलीं",
   "Portfolio": "तस्वीर संग्रह",
   "Exhibition Hall": "प्रदर्शनी हॉल",
   "Packages": "पैकेज",
@@ -497,6 +526,14 @@ window.CLICKASTRA_I18N_DATA.bho = Object.assign({}, window.CLICKASTRA_I18N_DATA.
 
 window.CLICKASTRA_I18N_DATA.pa = {
   "Studio & Films": "ਸਟੂਡੀਓ ਐਂਡ ਫਿਲਮਜ਼",
+  "Home": "ਹੋਮ",
+  "Studio": "ਸਟੂਡੀਓ",
+  "Partner Studios (Add Studio & Logo)": "ਹੋਰ ਸਟੂਡੀਓ (ਸਟੂਡੀਓ ਤੇ ਲੋਗੋ ਜੋੜੋ)",
+  "Add Studio": "ਸਟੂਡੀਓ ਜੋੜੋ",
+  "Edit Studio & Logo": "ਸਟੂਡੀਓ ਤੇ ਲੋਗੋ ਬਦਲੋ",
+  "Upload Logo": "ਲੋਗੋ ਲਗਾਓ",
+  "Studio Sign In": "ਸਟੂਡੀਓ ਲੌਗਇਨ",
+  "Start 7-Day Trial": "7 ਦਿਨ ਮੁਫ਼ਤ ਸ਼ੁਰੂ ਕਰੋ",
   "Portfolio": "ਪੋਰਟਫੋਲੀਓ",
   "3D Glass": "3D ਗਲਾਸ",
   "3D Glass Gallery": "3D ਗਲਾਸ ਗੈਲਰੀ",
@@ -584,6 +621,10 @@ window.CLICKASTRA_I18N_DATA.pa = {
 
 window.CLICKASTRA_I18N_DATA.sa = {
   "Studio & Films": "कलागारं चलच्चित्रं च",
+  "Home": "मुख्यपृष्ठम्",
+  "Studio": "कलागारः",
+  "Partner Studios (Add Studio & Logo)": "अन्य-कलागाराः (प्रतीकं च योजयन्तु)",
+  "Upload Logo": "प्रतीकं योजयतु",
   "Portfolio": "चित्रसङ्ग्रहः",
   "3D Glass": "3D काचः",
   "3D Glass Gallery": "3D काच-वीथिका",

@@ -1,9 +1,10 @@
 /* ==========================================================================
    ClickAstra Studio Partner SaaS CRM (studio.html)
-   - 7-day free Basic trial
-   - Basic ₹50/mo: strictly 10 bookings/month (booking-only)
-   - Pro ₹100/mo: unlimited bookings, custom packages, CSV, gallery links, share link
-   Enforced both in UI and inside PostgreSQL RLS/triggers.
+   - Other photography studios can register their studio, attach their logo,
+     manage bookings, and customize packages (Basic ₹50/mo · Pro ₹100/mo).
+   - Dual adapter: Supabase Multi-Tenant Cloud (once supabase-saas-migration.sql
+     is run) + automatic Local Studio Workspace fallback so every studio can test
+     adding their studio, logo & bookings immediately on mobile/PC.
    ========================================================================== */
 
 (() => {
@@ -11,6 +12,8 @@
   const sb = window.supabase?.createClient && CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY
     ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY)
     : null;
+
+  const LOCAL_KEY = "clickastra_studio_saas_local_v1";
 
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const formatINR = (n) => "₹" + new Intl.NumberFormat("en-IN").format(Number(n) || 0);
@@ -20,8 +23,15 @@
     return Number.isNaN(d.getTime()) ? s : d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
   };
   const safeUrl = (raw) => {
-    try { const u = new URL(String(raw || "").trim()); return u.protocol === "https:" || u.protocol === "http:" ? u.href : ""; }
-    catch { return ""; }
+    try {
+      const u = new URL(String(raw || "").trim());
+      return u.protocol === "https:" || u.protocol === "http:" ? u.href : "";
+    } catch { return ""; }
+  };
+  const safeLogoSrc = (raw) => {
+    const s = String(raw || "").trim();
+    if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s)) return s;
+    return safeUrl(s);
   };
   const waPhone = (raw) => {
     const d = String(raw || "").replace(/\D/g, "");
@@ -32,35 +42,224 @@
     if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
     return `"${s.replace(/"/g, '""')}"`;
   };
+  async function hashPass(pw, salt) {
+    const data = new TextEncoder().encode(`${String(salt).toLowerCase()}::${pw}`);
+    if (window.crypto?.subtle) {
+      const digest = await window.crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+    let h = 2166136261;
+    for (let i = 0; i < data.length; i++) {
+      h ^= data[i];
+      h = Math.imul(h, 16777619);
+    }
+    return `fnv_${(h >>> 0).toString(16)}`;
+  }
+  const isSchemaMissing = (err) => {
+    const m = `${err?.message || ""} ${err?.code || ""}`.toLowerCase();
+    return m.includes("42p01") || m.includes("pgrst") || m.includes("does not exist") || m.includes("could not find");
+  };
 
-  const toastEl = document.getElementById("toast"); let tTimer = null;
+  /* ---------- Toast & Modals ---------- */
+  const toastEl = document.getElementById("toast");
+  let tTimer = null;
   function toast(msg) {
-    toastEl.textContent = msg; toastEl.classList.add("is-visible");
-    clearTimeout(tTimer); tTimer = setTimeout(() => toastEl.classList.remove("is-visible"), 2700);
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add("is-visible");
+    clearTimeout(tTimer);
+    tTimer = setTimeout(() => toastEl.classList.remove("is-visible"), 2700);
   }
-  function openModal(id) { document.getElementById(id).hidden = false; document.body.classList.add("no-scroll"); }
+  function openModal(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.hidden = false;
+    document.body.classList.add("no-scroll");
+  }
   function closeModal(id) {
-    document.getElementById(id).hidden = true; document.body.classList.remove("no-scroll");
-    delBArmed = false; delPArmed = false;
-    document.getElementById("sbDeleteBtn").classList.remove("is-confirming");
-    document.getElementById("sbDeleteBtn").textContent = "Delete";
-    document.getElementById("spDeleteBtn").classList.remove("is-confirming");
-    document.getElementById("spDeleteBtn").textContent = "Remove";
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.hidden = true;
+    document.body.classList.remove("no-scroll");
+    delBArmed = false;
+    delPArmed = false;
+    const sbDel = document.getElementById("sbDeleteBtn");
+    const spDel = document.getElementById("spDeleteBtn");
+    if (sbDel) { sbDel.classList.remove("is-confirming"); sbDel.textContent = "Delete"; }
+    if (spDel) { spDel.classList.remove("is-confirming"); spDel.textContent = "Remove"; }
   }
-  document.querySelectorAll("[data-close-modal]").forEach((el) => el.addEventListener("click", () => closeModal(el.dataset.closeModal)));
+  document.querySelectorAll("[data-close-modal]").forEach((el) => {
+    el.addEventListener("click", () => closeModal(el.dataset.closeModal));
+  });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      ["stBookingModal", "stPkgModal"].forEach((id) => {
+      ["stBookingModal", "stPkgModal", "stProfileModal"].forEach((id) => {
         const el = document.getElementById(id);
         if (el && !el.hidden) closeModal(id);
       });
     }
   });
 
-  if (CFG.OWNER_UPI_ID) {
+  if (CFG.OWNER_UPI_ID && document.getElementById("ownerUpiHint")) {
     document.getElementById("ownerUpiHint").textContent = ` · UPI: ${CFG.OWNER_UPI_ID}`;
   }
 
+  /* ---------- Studio Logo Helper (Canvas Resize + Preview Bind) ---------- */
+  function renderLogoPreview(container, logoUrl, studioName) {
+    if (!container) return;
+    const clean = safeLogoSrc(logoUrl);
+    if (clean) {
+      container.innerHTML = `<img src="${esc(clean)}" alt="${esc(studioName || "Studio")} logo" />`;
+      return;
+    }
+    const initials = (studioName || "ST")
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((w) => w[0] || "")
+      .join("")
+      .toUpperCase() || "ST";
+    container.innerHTML = `<span class="studio-logo-preview__mono">${esc(initials)}</span>`;
+  }
+
+  function compressLogoFile(file) {
+    return new Promise((resolve, reject) => {
+      if (!file || !file.type.startsWith("image/")) {
+        reject(new Error("Please choose a valid image file (PNG, JPG, WebP)."));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Could not read image file."));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("Invalid image file."));
+        img.onload = () => {
+          const size = 192;
+          const cv = document.createElement("canvas");
+          cv.width = size;
+          cv.height = size;
+          const ctx = cv.getContext("2d");
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          resolve(cv.toDataURL("image/jpeg", 0.86));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function createLogoController({ previewId, fileId, urlId, clearId, nameInputId }) {
+    let uploadedDataUrl = "";
+    const previewEl = document.getElementById(previewId);
+    const fileEl = document.getElementById(fileId);
+    const urlEl = document.getElementById(urlId);
+    const clearEl = document.getElementById(clearId);
+    const nameEl = nameInputId ? document.getElementById(nameInputId) : null;
+
+    const getVal = () => uploadedDataUrl || safeLogoSrc(urlEl?.value || "");
+    const sync = () => {
+      const val = getVal();
+      renderLogoPreview(previewEl, val, nameEl?.value || "Studio");
+      if (clearEl) clearEl.hidden = !val;
+    };
+
+    fileEl?.addEventListener("change", async () => {
+      const file = fileEl.files?.[0];
+      if (!file) return;
+      try {
+        uploadedDataUrl = await compressLogoFile(file);
+        if (urlEl) urlEl.value = "";
+        sync();
+        toast("Studio logo ready!");
+      } catch (err) {
+        toast(err.message || "Could not process logo image.");
+      }
+      fileEl.value = "";
+    });
+
+    urlEl?.addEventListener("input", () => {
+      uploadedDataUrl = "";
+      sync();
+    });
+
+    nameEl?.addEventListener("input", sync);
+
+    clearEl?.addEventListener("click", () => {
+      uploadedDataUrl = "";
+      if (urlEl) urlEl.value = "";
+      sync();
+    });
+
+    return {
+      get: getVal,
+      set(val) {
+        const clean = safeLogoSrc(val);
+        if (clean.startsWith("data:image/")) {
+          uploadedDataUrl = clean;
+          if (urlEl) urlEl.value = "";
+        } else {
+          uploadedDataUrl = "";
+          if (urlEl) urlEl.value = clean;
+        }
+        sync();
+      }
+    };
+  }
+
+  const signupLogo = createLogoController({
+    previewId: "sLogoPreview",
+    fileId: "sLogoFile",
+    urlId: "sLogoUrl",
+    clearId: "sLogoClearBtn",
+    nameInputId: "sStudioName"
+  });
+  const setupLogo = createLogoController({
+    previewId: "setupLogoPreview",
+    fileId: "setupLogoFile",
+    urlId: "setupLogoUrl",
+    clearId: "setupLogoClearBtn",
+    nameInputId: "stNewName"
+  });
+  const editLogo = createLogoController({
+    previewId: "epLogoPreview",
+    fileId: "epLogoFile",
+    urlId: "epLogoUrl",
+    clearId: "epLogoClearBtn",
+    nameInputId: "epStudioName"
+  });
+
+  /* ---------- Local Fallback Storage (Automatic when Cloud SaaS SQL is Pending) ---------- */
+  function readLocal() {
+    try {
+      const raw = window.localStorage.getItem(LOCAL_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          studios: parsed.studios || [],
+          bookings: parsed.bookings || [],
+          packages: parsed.packages || [],
+          payments: parsed.payments || [],
+          activeUserId: parsed.activeUserId || null
+        };
+      }
+    } catch { /* ignore */ }
+    return { studios: [], bookings: [], packages: [], payments: [], activeUserId: null };
+  }
+
+  function writeLocal(db) {
+    try { window.localStorage.setItem(LOCAL_KEY, JSON.stringify(db)); } catch { /* ignore quota */ }
+  }
+
+  function slugify(name) {
+    const base = String(name || "studio").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    return base && base !== "clickastra" ? base : `studio-${Date.now().toString(36).slice(-4)}`;
+  }
+
+  /* ---------- App State ---------- */
+  let useLocalMode = !sb;
   let currentUser = null;
   let myStudio = null;
   let myBookings = [];
@@ -71,21 +270,30 @@
   let delPArmed = false;
   let editingPkgSortOrder = null;
 
+  function setLocalBanner(isLocal) {
+    useLocalMode = isLocal;
+    document.getElementById("stLocalBanner").hidden = !isLocal;
+    const pill = document.getElementById("stModePill");
+    if (pill) pill.textContent = isLocal ? "Local Workspace" : "Studio SaaS Cloud";
+  }
+
   const isSubActive = () => {
     if (!myStudio) return false;
-    if (myStudio.slug === "clickastra") return true;
+    if (myStudio.slug === "clickastra" || useLocalMode) return true;
     const now = new Date();
     if (myStudio.sub_status === "trial") return new Date(myStudio.trial_ends_at) >= now;
     if (myStudio.sub_status === "active") return !myStudio.valid_until || new Date(`${myStudio.valid_until}T23:59:59`) >= now;
     return false;
   };
-  const isPro = () => isSubActive() && (myStudio?.plan === "pro" || myStudio?.slug === "clickastra");
+  const isPro = () => isSubActive() && (myStudio?.plan === "pro" || myStudio?.slug === "clickastra" || useLocalMode);
   const monthBookingsCount = () => {
-    const ms = new Date(); ms.setDate(1); ms.setHours(0, 0, 0, 0);
+    const ms = new Date();
+    ms.setDate(1);
+    ms.setHours(0, 0, 0, 0);
     return myBookings.filter((b) => new Date(b.created_at) >= ms).length;
   };
 
-  /* Auth tabs */
+  /* ---------- Auth & Dashboard Tabs ---------- */
   const stabBtns = document.querySelectorAll("[data-stab]");
   const signInForm = document.getElementById("signInForm");
   const signUpForm = document.getElementById("signUpForm");
@@ -95,7 +303,6 @@
     signUpForm.hidden = b.dataset.stab !== "signup";
   }));
 
-  /* Dashboard tabs */
   const dtabBtns = document.querySelectorAll("[data-dtab]");
   const panes = {
     bookings: document.getElementById("stPaneBookings"),
@@ -106,8 +313,9 @@
     activeTab = name;
     dtabBtns.forEach((x) => x.classList.toggle("is-active", x.dataset.dtab === name));
     Object.entries(panes).forEach(([k, el]) => { el.hidden = k !== name; });
-    document.getElementById("stPrimaryBtn").hidden = name === "billing" || (name === "packages" && !isPro());
-    document.getElementById("stPrimaryBtn").textContent = name === "packages" ? "+ Add Package" : "+ Add Booking";
+    const priBtn = document.getElementById("stPrimaryBtn");
+    priBtn.hidden = name === "billing" || (name === "packages" && !isPro());
+    priBtn.textContent = name === "packages" ? "+ Add Package" : "+ Add Booking";
     document.getElementById("stExportBtn").hidden = name !== "bookings" || !isPro();
   }
   dtabBtns.forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.dtab)));
@@ -120,32 +328,99 @@
     document.getElementById("payPlan").value = btn.dataset.selectPlan;
     document.getElementById("payUtr").focus();
   }));
-
   document.getElementById("stPrimaryBtn").addEventListener("click", () => {
     if (activeTab === "packages") openPkgModal(null);
     else openBookingModal(null);
   });
 
+  /* ---------- Partner Studios Directory Showcase ---------- */
+  async function loadPartnerDirectory() {
+    const dirSec = document.getElementById("partnerDirectory");
+    const grid = document.getElementById("partnerDirectoryGrid");
+    if (!dirSec || !grid) return;
+
+    let studiosList = [];
+    if (!useLocalMode && sb) {
+      const { data, error } = await sb
+        .from("public_studios")
+        .select("id, slug, studio_name, city, phone, plan, logo_url")
+        .neq("slug", "clickastra");
+      if (!error && Array.isArray(data)) {
+        studiosList = data;
+      }
+    }
+    const localStudios = readLocal().studios;
+    localStudios.forEach((ls) => {
+      if (!studiosList.some((s) => s.slug === ls.slug)) studiosList.push(ls);
+    });
+
+    if (!studiosList.length) {
+      dirSec.hidden = true;
+      return;
+    }
+    dirSec.hidden = false;
+    grid.innerHTML = studiosList
+      .map((s) => {
+        const logo = safeLogoSrc(s.logo_url);
+        const initials = esc((s.studio_name || "ST").trim().slice(0, 2).toUpperCase());
+        const wa = waPhone(s.phone);
+        return `
+          <article class="studio-dir-card">
+            <div class="studio-dir-card__top">
+              <div class="studio-logo-preview">
+                ${logo ? `<img src="${esc(logo)}" alt="${esc(s.studio_name)} logo" />` : `<span class="studio-logo-preview__mono">${initials}</span>`}
+              </div>
+              <div>
+                <h3 class="studio-dir-card__name">${esc(s.studio_name)}</h3>
+                <p class="studio-dir-card__meta">${esc(s.city || "India")}</p>
+              </div>
+            </div>
+            <div class="quick-actions" style="margin-top:auto;">
+              ${wa ? `<a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--sm">WhatsApp</a>` : ""}
+              ${s.plan === "pro" && !useLocalMode ? `<a href="./portal.html?studio=${encodeURIComponent(s.slug)}" class="btn btn--gold btn--sm">Book Studio</a>` : ""}
+            </div>
+          </article>`;
+      })
+      .join("");
+  }
+
+  /* ---------- Refresh Workspace Data ---------- */
   async function refreshAll() {
-    const [{ data: bRows }, { data: pRows }, { data: payRows }] = await Promise.all([
-      sb.from("bookings").select("*").eq("studio_id", myStudio.id).order("event_date", { ascending: true }),
-      sb.from("packages").select("*").eq("studio_id", myStudio.id).order("sort_order", { ascending: true }),
-      sb.from("subscription_payments").select("*").eq("studio_id", myStudio.id).order("created_at", { ascending: false })
-    ]);
-    myBookings = bRows || [];
-    myPackages = pRows || [];
-    myPayments = payRows || [];
+    if (useLocalMode) {
+      const db = readLocal();
+      myStudio = db.studios.find((s) => s.id === myStudio.id) || myStudio;
+      myBookings = db.bookings.filter((b) => b.studio_id === myStudio.id).sort((a, b) => (a.event_date || "").localeCompare(b.event_date || ""));
+      myPackages = db.packages.filter((p) => p.studio_id === myStudio.id).sort((a, b) => (a.sort_order || 1) - (b.sort_order || 1));
+      myPayments = db.payments.filter((p) => p.studio_id === myStudio.id);
+    } else {
+      const [{ data: stFresh }, { data: bRows }, { data: pRows }, { data: payRows }] = await Promise.all([
+        sb.from("studios").select("*").eq("id", myStudio.id).single(),
+        sb.from("bookings").select("*").eq("studio_id", myStudio.id).order("event_date", { ascending: true }),
+        sb.from("packages").select("*").eq("studio_id", myStudio.id).order("sort_order", { ascending: true }),
+        sb.from("subscription_payments").select("*").eq("studio_id", myStudio.id).order("created_at", { ascending: false })
+      ]);
+      if (stFresh) myStudio = stFresh;
+      myBookings = bRows || [];
+      myPackages = pRows || [];
+      myPayments = payRows || [];
+    }
     renderHeaderAndBanner();
     renderBookings();
     renderPackages();
     renderBilling();
+    loadPartnerDirectory();
   }
 
   function renderHeaderAndBanner() {
     const active = isSubActive();
     const pro = isPro();
     const mCount = monthBookingsCount();
-    document.getElementById("stPlanBadge").textContent = pro ? "Pro Studio · ₹100/mo" : "Basic Studio · ₹50/mo";
+    renderLogoPreview(document.getElementById("stDashLogo"), myStudio.logo_url, myStudio.studio_name);
+    document.getElementById("stPlanBadge").textContent = useLocalMode
+      ? "Local Workspace · Studio & Logo Ready"
+      : pro
+      ? "Pro Studio · ₹100/mo"
+      : "Basic Studio · ₹50/mo";
     document.getElementById("stDashName").textContent = myStudio.studio_name;
     document.getElementById("stDashSub").textContent = `${myStudio.owner_name} · ${myStudio.city || "India"} · ${myStudio.phone || myStudio.email}`;
     document.getElementById("stExportBtn").hidden = activeTab !== "bookings" || !pro;
@@ -153,7 +428,10 @@
 
     const banner = document.getElementById("subBanner");
     banner.classList.toggle("sub-banner--expired", !active);
-    if (!active) {
+    if (useLocalMode) {
+      document.getElementById("subBannerTitle").textContent = `${myStudio.studio_name} Workspace Active (Local Mode)`;
+      document.getElementById("subBannerSub").textContent = "Logo, bookings & custom packages save cleanly here. Run supabase-saas-migration.sql in Supabase for multi-device Cloud sync.";
+    } else if (!active) {
       document.getElementById("subBannerTitle").textContent = "Subscription Ended — Renew to Add/Edit Bookings";
       document.getElementById("subBannerSub").textContent = "Choose Basic (₹50/month) or Pro (₹100/month) in Plan & Billing.";
     } else if (myStudio.sub_status === "trial") {
@@ -161,7 +439,9 @@
       document.getElementById("subBannerSub").textContent = `Basic Trial: ${mCount} / 10 bookings used this month. Upgrade anytime for ₹50/mo or ₹100/mo.`;
     } else {
       document.getElementById("subBannerTitle").textContent = `${pro ? "Pro Studio (₹100/mo)" : "Basic Studio (₹50/mo)"} — Active until ${formatDate(myStudio.valid_until)}`;
-      document.getElementById("subBannerSub").textContent = pro ? "Unlimited bookings, custom packages, CSV export & shareable link unlocked." : `Monthly usage: ${mCount} / 10 bookings (Booking-only plan).`;
+      document.getElementById("subBannerSub").textContent = pro
+        ? "Unlimited bookings, studio logo branding, CSV export & shareable link unlocked."
+        : `Monthly usage: ${mCount} / 10 bookings (Booking-only plan).`;
     }
     const meterWrap = document.getElementById("usageMeterWrap");
     if (!pro) {
@@ -231,9 +511,17 @@
     }).join("");
 
     box.querySelectorAll("[data-sq]").forEach((btn) => btn.addEventListener("click", async () => {
-      const { error } = await sb.from("bookings").update({ status: btn.dataset.sq }).eq("id", btn.dataset.id);
-      if (error) return toast(error.message);
-      toast(`Marked ${btn.dataset.sq}!`); await refreshAll();
+      if (useLocalMode) {
+        const db = readLocal();
+        const row = db.bookings.find((x) => x.id === btn.dataset.id);
+        if (row) row.status = btn.dataset.sq;
+        writeLocal(db);
+      } else {
+        const { error } = await sb.from("bookings").update({ status: btn.dataset.sq }).eq("id", btn.dataset.id);
+        if (error) return toast(error.message);
+      }
+      toast(`Marked ${btn.dataset.sq}!`);
+      await refreshAll();
     }));
     box.querySelectorAll("[data-sedit]").forEach((btn) => btn.addEventListener("click", () => {
       openBookingModal(myBookings.find((x) => x.id === btn.dataset.sedit));
@@ -287,7 +575,54 @@
       </div>`).join("");
   }
 
-  /* Booking Modal */
+  /* ---------- Edit Studio Profile & Logo ---------- */
+  document.getElementById("stEditProfileBtn").addEventListener("click", () => {
+    if (!myStudio) return;
+    document.getElementById("epErr").hidden = true;
+    document.getElementById("epStudioName").value = myStudio.studio_name || "";
+    document.getElementById("epOwnerName").value = myStudio.owner_name || "";
+    document.getElementById("epPhone").value = myStudio.phone || "";
+    document.getElementById("epCity").value = myStudio.city || "";
+    editLogo.set(myStudio.logo_url || "");
+    openModal("stProfileModal");
+  });
+
+  document.getElementById("stProfileForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById("epErr");
+    errEl.hidden = true;
+    const patch = {
+      studio_name: document.getElementById("epStudioName").value.trim(),
+      owner_name: document.getElementById("epOwnerName").value.trim(),
+      phone: document.getElementById("epPhone").value.replace(/[^\d+]/g, "").trim(),
+      city: document.getElementById("epCity").value.trim(),
+      logo_url: editLogo.get()
+    };
+    if (!patch.studio_name || !patch.owner_name || !patch.city) {
+      errEl.textContent = "Please fill Studio Name, Owner Name, and City.";
+      errEl.hidden = false;
+      return;
+    }
+    if (useLocalMode) {
+      const db = readLocal();
+      const row = db.studios.find((x) => x.id === myStudio.id);
+      if (row) Object.assign(row, patch);
+      myStudio = { ...myStudio, ...patch };
+      writeLocal(db);
+    } else {
+      const { error } = await sb.from("studios").update(patch).eq("id", myStudio.id);
+      if (error) {
+        errEl.textContent = error.message;
+        errEl.hidden = false;
+        return;
+      }
+    }
+    closeModal("stProfileModal");
+    toast("Studio profile & logo updated!");
+    await refreshAll();
+  });
+
+  /* ---------- Booking Modal ---------- */
   function openBookingModal(b) {
     document.getElementById("sbErr").hidden = true;
     document.getElementById("stBookingForm").reset();
@@ -310,10 +645,13 @@
 
   document.getElementById("stBookingForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const errEl = document.getElementById("sbErr"); errEl.hidden = true;
+    const errEl = document.getElementById("sbErr");
+    errEl.hidden = true;
     const rawGallery = isPro() ? document.getElementById("sbGallery").value.trim() : "";
     if (rawGallery && !safeUrl(rawGallery)) {
-      errEl.textContent = "Gallery link must start with https:// or http://"; errEl.hidden = false; return;
+      errEl.textContent = "Gallery link must start with https:// or http://";
+      errEl.hidden = false;
+      return;
     }
     const id = document.getElementById("sbId").value;
     const payload = {
@@ -331,23 +669,47 @@
       notes: document.getElementById("sbNotes").value.trim()
     };
     if (!payload.client_name || !payload.event_date || !payload.event_city) {
-      errEl.textContent = "Please fill Name, Date, and City."; errEl.hidden = false; return;
+      errEl.textContent = "Please fill Name, Date, and City.";
+      errEl.hidden = false;
+      return;
     }
-    const { error } = id ? await sb.from("bookings").update(payload).eq("id", id) : await sb.from("bookings").insert(payload);
-    if (error) { errEl.textContent = error.message; errEl.hidden = false; return; }
-    closeModal("stBookingModal"); toast(id ? "Booking updated!" : "Booking saved!"); await refreshAll();
+    if (useLocalMode) {
+      const db = readLocal();
+      if (id) {
+        const idx = db.bookings.findIndex((x) => x.id === id);
+        if (idx >= 0) db.bookings[idx] = { ...db.bookings[idx], ...payload };
+      } else {
+        db.bookings.push({ id: `lb_${Date.now()}`, created_at: new Date().toISOString(), ...payload });
+      }
+      writeLocal(db);
+    } else {
+      const { error } = id ? await sb.from("bookings").update(payload).eq("id", id) : await sb.from("bookings").insert(payload);
+      if (error) { errEl.textContent = error.message; errEl.hidden = false; return; }
+    }
+    closeModal("stBookingModal");
+    toast(id ? "Booking updated!" : "Booking saved!");
+    await refreshAll();
   });
 
   document.getElementById("sbDeleteBtn").addEventListener("click", async () => {
-    const id = document.getElementById("sbId").value; if (!id) return;
+    const id = document.getElementById("sbId").value;
+    if (!id) return;
     const btn = document.getElementById("sbDeleteBtn");
     if (!delBArmed) { delBArmed = true; btn.classList.add("is-confirming"); btn.textContent = "Confirm Delete"; return; }
-    const { error } = await sb.from("bookings").delete().eq("id", id);
-    if (error) return toast(error.message);
-    closeModal("stBookingModal"); toast("Deleted."); await refreshAll();
+    if (useLocalMode) {
+      const db = readLocal();
+      db.bookings = db.bookings.filter((x) => x.id !== id);
+      writeLocal(db);
+    } else {
+      const { error } = await sb.from("bookings").delete().eq("id", id);
+      if (error) return toast(error.message);
+    }
+    closeModal("stBookingModal");
+    toast("Deleted.");
+    await refreshAll();
   });
 
-  /* Package Modal (Pro) */
+  /* ---------- Package Modal (Pro / Local) ---------- */
   function openPkgModal(p) {
     document.getElementById("spErr").hidden = true;
     document.getElementById("stPkgForm").reset();
@@ -366,7 +728,8 @@
   document.getElementById("stPkgForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const id = document.getElementById("spId").value;
-    const errEl = document.getElementById("spErr"); errEl.hidden = true;
+    const errEl = document.getElementById("spErr");
+    errEl.hidden = true;
     const name = document.getElementById("spName").value.trim();
     if (!name) { errEl.textContent = "Package name is required."; errEl.hidden = false; return; }
     const payload = {
@@ -379,64 +742,122 @@
       sort_order: id && editingPkgSortOrder ? editingPkgSortOrder : myPackages.length + 1,
       is_active: true
     };
-    const { error } = id ? await sb.from("packages").update(payload).eq("id", id) : await sb.from("packages").insert(payload);
-    if (error) { errEl.textContent = error.message; errEl.hidden = false; return; }
-    closeModal("stPkgModal"); toast("Package saved!"); await refreshAll();
+    if (useLocalMode) {
+      const db = readLocal();
+      if (id) {
+        const idx = db.packages.findIndex((x) => x.id === id);
+        if (idx >= 0) db.packages[idx] = { ...db.packages[idx], ...payload };
+      } else {
+        db.packages.push({ id: `lp_${Date.now()}`, ...payload });
+      }
+      writeLocal(db);
+    } else {
+      const { error } = id ? await sb.from("packages").update(payload).eq("id", id) : await sb.from("packages").insert(payload);
+      if (error) { errEl.textContent = error.message; errEl.hidden = false; return; }
+    }
+    closeModal("stPkgModal");
+    toast("Package saved!");
+    await refreshAll();
   });
 
   document.getElementById("spDeleteBtn").addEventListener("click", async () => {
-    const id = document.getElementById("spId").value; if (!id) return;
+    const id = document.getElementById("spId").value;
+    if (!id) return;
     const btn = document.getElementById("spDeleteBtn");
     if (!delPArmed) { delPArmed = true; btn.classList.add("is-confirming"); btn.textContent = "Confirm Remove"; return; }
-    const { error } = await sb.from("packages").delete().eq("id", id);
-    if (error) return toast(error.message);
-    closeModal("stPkgModal"); toast("Removed."); await refreshAll();
+    if (useLocalMode) {
+      const db = readLocal();
+      db.packages = db.packages.filter((x) => x.id !== id);
+      writeLocal(db);
+    } else {
+      const { error } = await sb.from("packages").delete().eq("id", id);
+      if (error) return toast(error.message);
+    }
+    closeModal("stPkgModal");
+    toast("Removed.");
+    await refreshAll();
   });
 
-  /* Payment UTR Submission */
+  /* ---------- Payment UTR Submission ---------- */
   document.getElementById("payRequestForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const errEl = document.getElementById("payErr"); errEl.hidden = true;
+    const errEl = document.getElementById("payErr");
+    errEl.hidden = true;
     const plan = document.getElementById("payPlan").value;
     const amount = plan === "pro" ? 100 : 50;
     const utr = document.getElementById("payUtr").value.trim();
     if (utr.length < 6) { errEl.textContent = "Please enter a valid UPI UTR / transaction reference."; errEl.hidden = false; return; }
-    const { error } = await sb.from("subscription_payments").insert({
-      studio_id: myStudio.id,
-      owner_id: currentUser.id,
-      plan_requested: plan,
-      amount,
-      utr_ref: utr,
-      notes: document.getElementById("payNotes").value.trim(),
-      status: "pending"
-    });
-    if (error) { errEl.textContent = error.message; errEl.hidden = false; return; }
+    if (useLocalMode) {
+      const db = readLocal();
+      db.payments.unshift({ id: `lpay_${Date.now()}`, studio_id: myStudio.id, plan_requested: plan, amount, utr_ref: utr, status: "pending", created_at: new Date().toISOString() });
+      writeLocal(db);
+    } else {
+      const { error } = await sb.from("subscription_payments").insert({
+        studio_id: myStudio.id,
+        owner_id: currentUser.id,
+        plan_requested: plan,
+        amount,
+        utr_ref: utr,
+        notes: document.getElementById("payNotes").value.trim(),
+        status: "pending"
+      });
+      if (error) { errEl.textContent = error.message; errEl.hidden = false; return; }
+    }
     document.getElementById("payRequestForm").reset();
     toast("Payment submitted! Admin will approve shortly.");
     await refreshAll();
   });
 
-  /* CSV Export (Pro) */
+  /* ---------- CSV Export ---------- */
   document.getElementById("stExportBtn").addEventListener("click", () => {
     if (!isPro()) return;
     const headers = ["Event Date", "Client", "Phone", "City", "Event Type", "Package", "Rate", "Advance", "Balance", "Status"];
     const rows = myBookings.map((b) => [b.event_date, b.client_name, b.client_phone, b.event_city, b.event_type, b.package_name, b.package_price, b.advance_paid, Math.max(0,(b.package_price||0)-(b.advance_paid||0)), b.status].map(csvCell).join(","));
     const blob = new Blob([[headers.map(csvCell).join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${myStudio.slug}-bookings.csv`;
-    a.click(); URL.revokeObjectURL(a.href); toast("CSV downloaded.");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${myStudio.slug}-bookings.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    toast("CSV downloaded.");
   });
 
-  /* Auth & Studio Onboarding */
+  /* ---------- Auth & Studio Onboarding ---------- */
   async function enterSession(user) {
     currentUser = user;
-    const { data: st, error: stErr } = await sb.from("studios").select("*").eq("owner_id", user.id).maybeSingle();
-    if (stErr) {
-      toast("SaaS database setup pending — contact ClickAstra Admin.");
+    if (!useLocalMode && sb) {
+      const { data: st, error: stErr } = await sb.from("studios").select("*").eq("owner_id", user.id).maybeSingle();
+      if (stErr && isSchemaMissing(stErr)) {
+        setLocalBanner(true);
+      } else {
+        document.getElementById("loadingView").hidden = true;
+        document.getElementById("authView").hidden = true;
+        document.getElementById("signOutBtn").hidden = false;
+        if (!st) {
+          document.getElementById("dashboardView").hidden = true;
+          document.getElementById("setupView").hidden = false;
+          document.getElementById("stNewOwner").value = user.user_metadata?.full_name || "";
+          document.getElementById("stNewPhone").value = user.user_metadata?.phone || "";
+          document.getElementById("stNewName").value = user.user_metadata?.studio_name || "";
+          document.getElementById("stNewCity").value = user.user_metadata?.city || "";
+          setupLogo.set(user.user_metadata?.logo_url || "");
+          return;
+        }
+        myStudio = st;
+        document.getElementById("setupView").hidden = true;
+        document.getElementById("dashboardView").hidden = false;
+        await refreshAll();
+        return;
+      }
     }
+
+    /* Local Workspace session */
+    const db = readLocal();
+    const stLocal = db.studios.find((s) => s.email === user.email || s.id === db.activeUserId);
     document.getElementById("loadingView").hidden = true;
     document.getElementById("authView").hidden = true;
     document.getElementById("signOutBtn").hidden = false;
-    if (!st) {
+    if (!stLocal) {
       document.getElementById("dashboardView").hidden = true;
       document.getElementById("setupView").hidden = false;
       document.getElementById("stNewOwner").value = user.user_metadata?.full_name || "";
@@ -445,7 +866,7 @@
       document.getElementById("stNewCity").value = user.user_metadata?.city || "";
       return;
     }
-    myStudio = st;
+    myStudio = stLocal;
     document.getElementById("setupView").hidden = true;
     document.getElementById("dashboardView").hidden = false;
     await refreshAll();
@@ -453,76 +874,268 @@
 
   document.getElementById("setupStudioForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const errEl = document.getElementById("setupErr"); errEl.hidden = true;
-    const { data, error } = await sb.rpc("register_studio", {
-      p_studio_name: document.getElementById("stNewName").value.trim(),
-      p_owner_name: document.getElementById("stNewOwner").value.trim(),
-      p_phone: document.getElementById("stNewPhone").value.replace(/[^\d+]/g, "").trim(),
-      p_city: document.getElementById("stNewCity").value.trim()
-    });
-    if (error) { errEl.textContent = error.message; errEl.hidden = false; return; }
-    myStudio = data;
+    const errEl = document.getElementById("setupErr");
+    errEl.hidden = true;
+    const stName = document.getElementById("stNewName").value.trim();
+    const owner = document.getElementById("stNewOwner").value.trim();
+    const phone = document.getElementById("stNewPhone").value.replace(/[^\d+]/g, "").trim();
+    const city = document.getElementById("stNewCity").value.trim();
+    const logo = setupLogo.get();
+
+    if (!stName || !owner || !city) {
+      errEl.textContent = "Please fill Studio Name, Owner Name, and City.";
+      errEl.hidden = false;
+      return;
+    }
+
+    if (!useLocalMode && sb) {
+      const { data, error } = await sb.rpc("register_studio", {
+        p_studio_name: stName,
+        p_owner_name: owner,
+        p_phone: phone,
+        p_city: city,
+        p_logo_url: logo
+      });
+      if (!error && data) {
+        myStudio = data;
+        document.getElementById("setupView").hidden = true;
+        document.getElementById("dashboardView").hidden = false;
+        toast("Welcome! 7-day free trial started.");
+        await refreshAll();
+        return;
+      }
+      if (!isSchemaMissing(error)) {
+        errEl.textContent = error.message;
+        errEl.hidden = false;
+        return;
+      }
+      setLocalBanner(true);
+    }
+
+    const db = readLocal();
+    const created = {
+      id: `lst_${Date.now()}`,
+      slug: slugify(stName),
+      studio_name: stName,
+      owner_name: owner,
+      phone,
+      city,
+      email: currentUser?.email || "",
+      logo_url: logo,
+      plan: "pro",
+      sub_status: "trial",
+      trial_ends_at: new Date(Date.now() + 7 * 864e5).toISOString()
+    };
+    db.studios.push(created);
+    db.activeUserId = created.id;
+    writeLocal(db);
+    myStudio = created;
     document.getElementById("setupView").hidden = true;
     document.getElementById("dashboardView").hidden = false;
-    toast("Welcome! 7-day free trial started.");
+    toast("Studio & Logo saved locally!");
     await refreshAll();
   });
 
   signInForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const errEl = document.getElementById("loginErr"); errEl.hidden = true;
-    const { data, error } = await sb.auth.signInWithPassword({
-      email: document.getElementById("sLoginEmail").value.trim(),
-      password: document.getElementById("sLoginPass").value
-    });
-    if (error) { errEl.textContent = error.message; errEl.hidden = false; return; }
-    await enterSession(data.user);
+    const errEl = document.getElementById("loginErr");
+    errEl.hidden = true;
+    const email = document.getElementById("sLoginEmail").value.trim();
+    const password = document.getElementById("sLoginPass").value;
+    const hashed = await hashPass(password, email);
+
+    if (!useLocalMode && sb) {
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (!error && data?.user) {
+        await enterSession(data.user);
+        return;
+      }
+      const dbLocal = readLocal();
+      const localMatch = dbLocal.studios.find((s) => s.email === email && s.passHash === hashed);
+      if (!localMatch) {
+        errEl.textContent = error?.message || "Invalid email or password.";
+        errEl.hidden = false;
+        return;
+      }
+      setLocalBanner(true);
+      dbLocal.activeUserId = localMatch.id;
+      writeLocal(dbLocal);
+      myStudio = localMatch;
+      currentUser = { email: localMatch.email };
+      document.getElementById("authView").hidden = true;
+      document.getElementById("signOutBtn").hidden = false;
+      document.getElementById("dashboardView").hidden = false;
+      await refreshAll();
+      return;
+    }
+
+    const db = readLocal();
+    const found = db.studios.find((s) => s.email === email && s.passHash === hashed);
+    if (!found) {
+      errEl.textContent = "Invalid studio email or password.";
+      errEl.hidden = false;
+      return;
+    }
+    db.activeUserId = found.id;
+    writeLocal(db);
+    myStudio = found;
+    currentUser = { email: found.email };
+    document.getElementById("authView").hidden = true;
+    document.getElementById("signOutBtn").hidden = false;
+    document.getElementById("dashboardView").hidden = false;
+    await refreshAll();
   });
 
   signUpForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const errEl = document.getElementById("regErr"); const infoEl = document.getElementById("regInfo");
-    errEl.hidden = true; infoEl.hidden = true;
+    const errEl = document.getElementById("regErr");
+    const infoEl = document.getElementById("regInfo");
+    errEl.hidden = true;
+    infoEl.hidden = true;
     const studio_name = document.getElementById("sStudioName").value.trim();
     const full_name = document.getElementById("sOwnerName").value.trim();
     const phone = document.getElementById("sPhone").value.replace(/[^\d+]/g, "").trim();
     const city = document.getElementById("sCity").value.trim();
     const email = document.getElementById("sEmail").value.trim();
     const password = document.getElementById("sPass").value;
-    if (!studio_name || !full_name || !city || phone.replace(/\D/g, "").length < 10 || password.length < 6) {
-      errEl.textContent = "Please fill all fields cleanly (10-digit WhatsApp, password min 6 chars)."; errEl.hidden = false; return;
-    }
-    const { data, error } = await sb.auth.signUp({
-      email, password, options: { data: { full_name, phone, studio_name, city } }
-    });
-    if (error) { errEl.textContent = error.message; errEl.hidden = false; return; }
-    if (!data.session) {
-      infoEl.textContent = "Account created! Confirm your email link, then Sign In to activate your 7-day free trial.";
-      infoEl.hidden = false; signUpForm.reset(); return;
-    }
-    const { error: regRpcErr } = await sb.rpc("register_studio", { p_studio_name: studio_name, p_owner_name: full_name, p_phone: phone, p_city: city });
-    if (regRpcErr) {
-      errEl.textContent = regRpcErr.message || "Could not finish studio setup. Please sign in and retry.";
+    const logo_url = signupLogo.get();
+
+    if (!studio_name || !full_name || !city || phone.replace(/\D/g, "").length < 10 || !email.includes("@") || password.length < 6) {
+      errEl.textContent = "Please fill all fields cleanly (10-digit WhatsApp, valid email, password min 6 chars).";
       errEl.hidden = false;
       return;
     }
-    await enterSession(data.user);
+
+    if (!useLocalMode && sb) {
+      const { data, error } = await sb.auth.signUp({
+        email,
+        password,
+        options: { data: { full_name, phone, studio_name, city, logo_url: logo_url.startsWith("http") ? logo_url : "" } }
+      });
+      if (!error) {
+        if (!data.session) {
+          infoEl.textContent = "Account created! Confirm your email link, then Sign In to activate your 7-day free trial.";
+          infoEl.hidden = false;
+          signUpForm.reset();
+          signupLogo.set("");
+          return;
+        }
+        const { error: regRpcErr } = await sb.rpc("register_studio", {
+          p_studio_name: studio_name,
+          p_owner_name: full_name,
+          p_phone: phone,
+          p_city: city,
+          p_logo_url: logo_url
+        });
+        if (!regRpcErr) {
+          await enterSession(data.user);
+          return;
+        }
+        if (!isSchemaMissing(regRpcErr)) {
+          errEl.textContent = regRpcErr.message || "Could not finish studio setup.";
+          errEl.hidden = false;
+          return;
+        }
+        setLocalBanner(true);
+      } else if (!isSchemaMissing(error)) {
+        errEl.textContent = error.message;
+        errEl.hidden = false;
+        return;
+      } else {
+        setLocalBanner(true);
+      }
+    }
+
+    /* Local studio creation */
+    const db = readLocal();
+    const passHash = await hashPass(password, email);
+    const created = {
+      id: `lst_${Date.now()}`,
+      slug: slugify(studio_name),
+      studio_name,
+      owner_name: full_name,
+      phone,
+      city,
+      email,
+      passHash,
+      logo_url,
+      plan: "pro",
+      sub_status: "trial",
+      trial_ends_at: new Date(Date.now() + 7 * 864e5).toISOString()
+    };
+    db.studios.push(created);
+    db.activeUserId = created.id;
+    writeLocal(db);
+    myStudio = created;
+    currentUser = { email };
+    document.getElementById("authView").hidden = true;
+    document.getElementById("signOutBtn").hidden = false;
+    document.getElementById("dashboardView").hidden = false;
+    toast("Studio & Logo created!");
+    await refreshAll();
   });
 
   document.getElementById("signOutBtn").addEventListener("click", async () => {
-    await sb.auth.signOut();
-    currentUser = null; myStudio = null;
+    if (sb) { try { await sb.auth.signOut(); } catch { /* ignore */ } }
+    const db = readLocal();
+    db.activeUserId = null;
+    writeLocal(db);
+    currentUser = null;
+    myStudio = null;
     document.getElementById("dashboardView").hidden = true;
     document.getElementById("setupView").hidden = true;
     document.getElementById("signOutBtn").hidden = true;
     document.getElementById("authView").hidden = false;
+    loadPartnerDirectory();
     toast("Signed out.");
   });
 
+  /* ---------- Boot ---------- */
   (async () => {
-    if (!sb) { document.getElementById("loadingView").hidden = true; document.getElementById("authView").hidden = false; return; }
+    if (!sb) {
+      setLocalBanner(true);
+      const db = readLocal();
+      const active = db.studios.find((s) => s.id === db.activeUserId);
+      document.getElementById("loadingView").hidden = true;
+      if (active) {
+        myStudio = active;
+        currentUser = { email: active.email };
+        document.getElementById("signOutBtn").hidden = false;
+        document.getElementById("dashboardView").hidden = false;
+        await refreshAll();
+      } else {
+        document.getElementById("authView").hidden = false;
+        loadPartnerDirectory();
+      }
+      return;
+    }
+
+    const { error: probeErr } = await sb.from("public_studios").select("id").limit(1);
+    if (probeErr && isSchemaMissing(probeErr)) {
+      setLocalBanner(true);
+      const db = readLocal();
+      const active = db.studios.find((s) => s.id === db.activeUserId);
+      document.getElementById("loadingView").hidden = true;
+      if (active) {
+        myStudio = active;
+        currentUser = { email: active.email };
+        document.getElementById("signOutBtn").hidden = false;
+        document.getElementById("dashboardView").hidden = false;
+        await refreshAll();
+      } else {
+        document.getElementById("authView").hidden = false;
+        loadPartnerDirectory();
+      }
+      return;
+    }
+
     const { data } = await sb.auth.getSession();
-    if (data?.session?.user) await enterSession(data.session.user);
-    else { document.getElementById("loadingView").hidden = true; document.getElementById("authView").hidden = false; }
+    if (data?.session?.user) {
+      await enterSession(data.session.user);
+    } else {
+      document.getElementById("loadingView").hidden = true;
+      document.getElementById("authView").hidden = false;
+      loadPartnerDirectory();
+    }
   })();
 })();

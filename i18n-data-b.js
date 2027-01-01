@@ -64,6 +64,11 @@ Object.assign(window.CLICKASTRA_I18N_HTML, {
 
 window.CLICKASTRA_I18N_DATA.ta = {
   "Studio & Films": "ஸ்டுடியோ & பிலிம்ஸ்",
+  "Home": "முகப்பு",
+  "Studio": "ஸ்டுடியோ",
+  "Partner Studios (Add Studio & Logo)": "பிற ஸ்டுடியோக்கள் (லோகோ & பதிவு)",
+  "Edit Studio & Logo": "ஸ்டுடியோ & லோகோ மாற்றுக",
+  "Upload Logo": "லோகோ சேர்க்க",
   "Portfolio": "புகைப்பட தொகுப்பு",
   "3D Glass": "3D கிளாஸ்",
   "3D Glass Gallery": "3D கிளாஸ் கேலரி",
@@ -169,6 +174,11 @@ window.CLICKASTRA_I18N_DATA.ta = {
 
 window.CLICKASTRA_I18N_DATA.te = {
   "Studio & Films": "స్టూడియో & ఫిల్మ్స్",
+  "Home": "హోమ్",
+  "Studio": "స్టూడియో",
+  "Partner Studios (Add Studio & Logo)": "ఇతర స్టూడియోలు (లోగో & బుకింగ్)",
+  "Edit Studio & Logo": "స్టూడియో & లోగో మార్చండి",
+  "Upload Logo": "లోగో పెట్టండి",
   "Portfolio": "ఫోటో గ్యాలరీ",
   "3D Glass": "3D గ్లాస్",
   "3D Glass Gallery": "3D గ్లాస్ గ్యాలరీ",
