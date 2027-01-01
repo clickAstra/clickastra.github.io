@@ -1,10 +1,8 @@
 /* ==========================================================================
-   ClickAstra Studio Partner SaaS CRM (studio.html)
-   - Other photography studios can register their studio, attach their logo,
-     manage bookings, and customize packages (Basic ₹50/mo · Pro ₹100/mo).
-   - Dual adapter: Supabase Multi-Tenant Cloud (once supabase-saas-migration.sql
-     is run) + automatic Local Studio Workspace fallback so every studio can test
-     adding their studio, logo & bookings immediately on mobile/PC.
+   ClickAstra Studio Partner Hub (studio.html)
+   - Instagram-style Studio Profile inside each studio's own account:
+     Profile Photo, @handle, Bio, 3-Column Portfolio Posts Grid, Live Stats,
+     Booking Diary & Custom Packages — strictly isolated per studio ID & login.
    ========================================================================== */
 
 (() => {
@@ -14,6 +12,8 @@
     : null;
 
   const LOCAL_KEY = "clickastra_studio_saas_local_v1";
+  const POSTS_KEY = "clickastra_studio_posts_v1";
+  const META_KEY = "clickastra_studio_meta_v1";
 
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const formatINR = (n) => "₹" + new Intl.NumberFormat("en-IN").format(Number(n) || 0);
@@ -93,7 +93,7 @@
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      ["stBookingModal", "stPkgModal", "stProfileModal"].forEach((id) => {
+      ["stBookingModal", "stPkgModal", "stProfileModal", "stPostModal"].forEach((id) => {
         const el = document.getElementById(id);
         if (el && !el.hidden) closeModal(id);
       });
@@ -104,12 +104,12 @@
     document.getElementById("ownerUpiHint").textContent = ` · UPI: ${CFG.OWNER_UPI_ID}`;
   }
 
-  /* ---------- Studio Logo Helper (Canvas Resize + Preview Bind) ---------- */
-  function renderLogoPreview(container, logoUrl, studioName) {
+  /* ---------- Image Compress Helpers (Profile Avatar & Portfolio Post) ---------- */
+  function renderAvatar(container, imgSrc, studioName) {
     if (!container) return;
-    const clean = safeLogoSrc(logoUrl);
+    const clean = safeLogoSrc(imgSrc);
     if (clean) {
-      container.innerHTML = `<img src="${esc(clean)}" alt="${esc(studioName || "Studio")} logo" />`;
+      container.innerHTML = `<img src="${esc(clean)}" alt="${esc(studioName || "Studio")}" />`;
       return;
     }
     const initials = (studioName || "ST")
@@ -122,7 +122,7 @@
     container.innerHTML = `<span class="studio-logo-preview__mono">${esc(initials)}</span>`;
   }
 
-  function compressLogoFile(file) {
+  function compressImage(file, maxW = 192, maxH = 192, squareCrop = true) {
     return new Promise((resolve, reject) => {
       if (!file || !file.type.startsWith("image/")) {
         reject(new Error("Please choose a valid image file (PNG, JPG, WebP)."));
@@ -134,16 +134,21 @@
         const img = new Image();
         img.onerror = () => reject(new Error("Invalid image file."));
         img.onload = () => {
-          const size = 192;
           const cv = document.createElement("canvas");
-          cv.width = size;
-          cv.height = size;
-          const ctx = cv.getContext("2d");
-          const minSide = Math.min(img.width, img.height);
-          const sx = (img.width - minSide) / 2;
-          const sy = (img.height - minSide) / 2;
-          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-          resolve(cv.toDataURL("image/jpeg", 0.86));
+          if (squareCrop) {
+            cv.width = maxW;
+            cv.height = maxH;
+            const side = Math.min(img.width, img.height);
+            const sx = (img.width - side) / 2;
+            const sy = (img.height - side) / 2;
+            cv.getContext("2d").drawImage(img, sx, sy, side, side, 0, 0, maxW, maxH);
+          } else {
+            const ratio = Math.min(maxW / img.width, maxH / img.height, 1);
+            cv.width = Math.max(1, Math.round(img.width * ratio));
+            cv.height = Math.max(1, Math.round(img.height * ratio));
+            cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+          }
+          resolve(cv.toDataURL("image/jpeg", 0.84));
         };
         img.src = reader.result;
       };
@@ -151,87 +156,47 @@
     });
   }
 
-  function createLogoController({ previewId, fileId, urlId, clearId, nameInputId }) {
-    let uploadedDataUrl = "";
-    const previewEl = document.getElementById(previewId);
-    const fileEl = document.getElementById(fileId);
-    const urlEl = document.getElementById(urlId);
-    const clearEl = document.getElementById(clearId);
-    const nameEl = nameInputId ? document.getElementById(nameInputId) : null;
+  /* Profile Photo Picker in Edit Profile Modal */
+  let epDataUrl = "";
+  const epPreview = document.getElementById("epLogoPreview");
+  const epFile = document.getElementById("epLogoFile");
+  const epUrl = document.getElementById("epLogoUrl");
+  const epClear = document.getElementById("epLogoClearBtn");
+  const epName = document.getElementById("epStudioName");
 
-    const getVal = () => uploadedDataUrl || safeLogoSrc(urlEl?.value || "");
-    const sync = () => {
-      const val = getVal();
-      renderLogoPreview(previewEl, val, nameEl?.value || "Studio");
-      if (clearEl) clearEl.hidden = !val;
-    };
-
-    fileEl?.addEventListener("change", async () => {
-      const file = fileEl.files?.[0];
-      if (!file) return;
-      try {
-        uploadedDataUrl = await compressLogoFile(file);
-        if (urlEl) urlEl.value = "";
-        sync();
-        toast("Studio logo ready!");
-      } catch (err) {
-        toast(err.message || "Could not process logo image.");
-      }
-      fileEl.value = "";
-    });
-
-    urlEl?.addEventListener("input", () => {
-      uploadedDataUrl = "";
-      sync();
-    });
-
-    nameEl?.addEventListener("input", sync);
-
-    clearEl?.addEventListener("click", () => {
-      uploadedDataUrl = "";
-      if (urlEl) urlEl.value = "";
-      sync();
-    });
-
-    return {
-      get: getVal,
-      set(val) {
-        const clean = safeLogoSrc(val);
-        if (clean.startsWith("data:image/")) {
-          uploadedDataUrl = clean;
-          if (urlEl) urlEl.value = "";
-        } else {
-          uploadedDataUrl = "";
-          if (urlEl) urlEl.value = clean;
-        }
-        sync();
-      }
-    };
+  const getEpPhoto = () => epDataUrl || safeLogoSrc(epUrl?.value || "");
+  function syncEpPreview() {
+    const val = getEpPhoto();
+    renderAvatar(epPreview, val, epName?.value || "Studio");
+    if (epClear) epClear.hidden = !val;
   }
+  function setEpPhoto(val) {
+    const clean = safeLogoSrc(val);
+    if (clean.startsWith("data:image/")) {
+      epDataUrl = clean;
+      if (epUrl) epUrl.value = "";
+    } else {
+      epDataUrl = "";
+      if (epUrl) epUrl.value = clean;
+    }
+    syncEpPreview();
+  }
+  epFile?.addEventListener("change", async () => {
+    const file = epFile.files?.[0];
+    if (!file) return;
+    try {
+      epDataUrl = await compressImage(file, 192, 192, true);
+      if (epUrl) epUrl.value = "";
+      syncEpPreview();
+      toast("Profile photo ready!");
+    } catch (err) { toast(err.message); }
+    epFile.value = "";
+  });
+  epUrl?.addEventListener("input", () => { epDataUrl = ""; syncEpPreview(); });
+  epName?.addEventListener("input", syncEpPreview);
+  epClear?.addEventListener("click", () => { epDataUrl = ""; if (epUrl) epUrl.value = ""; syncEpPreview(); });
 
-  const signupLogo = createLogoController({
-    previewId: "sLogoPreview",
-    fileId: "sLogoFile",
-    urlId: "sLogoUrl",
-    clearId: "sLogoClearBtn",
-    nameInputId: "sStudioName"
-  });
-  const setupLogo = createLogoController({
-    previewId: "setupLogoPreview",
-    fileId: "setupLogoFile",
-    urlId: "setupLogoUrl",
-    clearId: "setupLogoClearBtn",
-    nameInputId: "stNewName"
-  });
-  const editLogo = createLogoController({
-    previewId: "epLogoPreview",
-    fileId: "epLogoFile",
-    urlId: "epLogoUrl",
-    clearId: "epLogoClearBtn",
-    nameInputId: "epStudioName"
-  });
-
-  /* ---------- Local Fallback Storage (Automatic when Cloud SaaS SQL is Pending) ---------- */
+  /* ---------- Scoped Storage Helpers ---------- */
   function readLocal() {
     try {
       const raw = window.localStorage.getItem(LOCAL_KEY);
@@ -248,9 +213,40 @@
     } catch { /* ignore */ }
     return { studios: [], bookings: [], packages: [], payments: [], activeUserId: null };
   }
-
   function writeLocal(db) {
-    try { window.localStorage.setItem(LOCAL_KEY, JSON.stringify(db)); } catch { /* ignore quota */ }
+    try { window.localStorage.setItem(LOCAL_KEY, JSON.stringify(db)); } catch { /* ignore */ }
+  }
+  function readMetaMap() {
+    try { return JSON.parse(window.localStorage.getItem(META_KEY) || "{}") || {}; } catch { return {}; }
+  }
+  function saveStudioBio(studioId, bio) {
+    const m = readMetaMap();
+    m[studioId] = { ...(m[studioId] || {}), bio };
+    try { window.localStorage.setItem(META_KEY, JSON.stringify(m)); } catch { /* ignore */ }
+  }
+  function getStudioBio(studio) {
+    const m = readMetaMap();
+    return m[studio.id]?.bio || studio.bio || "Wedding Photography & Cinema Studio · Booking Open";
+  }
+  function readPosts(studioId) {
+    try {
+      const all = JSON.parse(window.localStorage.getItem(POSTS_KEY) || "[]") || [];
+      return all.filter((p) => p.studio_id === studioId);
+    } catch { return []; }
+  }
+  function savePost(post) {
+    try {
+      const all = JSON.parse(window.localStorage.getItem(POSTS_KEY) || "[]") || [];
+      all.unshift(post);
+      window.localStorage.setItem(POSTS_KEY, JSON.stringify(all.slice(0, 60)));
+    } catch { toast("Storage full — remove older posts."); }
+  }
+  function deletePost(studioId, postId) {
+    try {
+      const all = JSON.parse(window.localStorage.getItem(POSTS_KEY) || "[]") || [];
+      const next = all.filter((p) => !(p.id === postId && p.studio_id === studioId));
+      window.localStorage.setItem(POSTS_KEY, JSON.stringify(next));
+    } catch { /* ignore */ }
   }
 
   function slugify(name) {
@@ -265,6 +261,7 @@
   let myBookings = [];
   let myPackages = [];
   let myPayments = [];
+  let myPosts = [];
   let activeTab = "bookings";
   let delBArmed = false;
   let delPArmed = false;
@@ -274,7 +271,7 @@
     useLocalMode = isLocal;
     document.getElementById("stLocalBanner").hidden = !isLocal;
     const pill = document.getElementById("stModePill");
-    if (pill) pill.textContent = isLocal ? "Local Workspace" : "Studio SaaS Cloud";
+    if (pill) pill.textContent = isLocal ? "Local Profile" : "Studio Hub Cloud";
   }
 
   const isSubActive = () => {
@@ -306,6 +303,7 @@
   const dtabBtns = document.querySelectorAll("[data-dtab]");
   const panes = {
     bookings: document.getElementById("stPaneBookings"),
+    posts: document.getElementById("stPanePosts"),
     packages: document.getElementById("stPanePackages"),
     billing: document.getElementById("stPaneBilling")
   };
@@ -315,7 +313,7 @@
     Object.entries(panes).forEach(([k, el]) => { el.hidden = k !== name; });
     const priBtn = document.getElementById("stPrimaryBtn");
     priBtn.hidden = name === "billing" || (name === "packages" && !isPro());
-    priBtn.textContent = name === "packages" ? "+ Add Package" : "+ Add Booking";
+    priBtn.textContent = name === "packages" ? "+ Add Package" : name === "posts" ? "+ Add Post" : "+ Add Booking";
     document.getElementById("stExportBtn").hidden = name !== "bookings" || !isPro();
   }
   dtabBtns.forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.dtab)));
@@ -330,6 +328,7 @@
   }));
   document.getElementById("stPrimaryBtn").addEventListener("click", () => {
     if (activeTab === "packages") openPkgModal(null);
+    else if (activeTab === "posts") openModal("stPostModal");
     else openBookingModal(null);
   });
 
@@ -351,9 +350,7 @@
         .from("public_studios")
         .select("id, slug, studio_name, city, phone, plan, logo_url")
         .neq("slug", "clickastra");
-      if (!error && Array.isArray(data)) {
-        studiosList = data;
-      }
+      if (!error && Array.isArray(data)) studiosList = data;
     }
     const localStudios = readLocal().studios;
     localStudios.forEach((ls) => {
@@ -367,18 +364,18 @@
     dirSec.hidden = false;
     grid.innerHTML = studiosList
       .map((s) => {
-        const logo = safeLogoSrc(s.logo_url);
+        const photo = safeLogoSrc(s.logo_url);
         const initials = esc((s.studio_name || "ST").trim().slice(0, 2).toUpperCase());
         const wa = waPhone(s.phone);
         return `
           <article class="studio-dir-card">
             <div class="studio-dir-card__top">
               <div class="studio-logo-preview">
-                ${logo ? `<img src="${esc(logo)}" alt="${esc(s.studio_name)} logo" />` : `<span class="studio-logo-preview__mono">${initials}</span>`}
+                ${photo ? `<img src="${esc(photo)}" alt="${esc(s.studio_name)}" />` : `<span class="studio-logo-preview__mono">${initials}</span>`}
               </div>
               <div>
                 <h3 class="studio-dir-card__name">${esc(s.studio_name)}</h3>
-                <p class="studio-dir-card__meta">${esc(s.city || "India")}</p>
+                <p class="studio-dir-card__meta">@${esc(s.slug)} &middot; ${esc(s.city || "India")}</p>
               </div>
             </div>
             <div class="quick-actions" style="margin-top:auto;">
@@ -390,7 +387,7 @@
       .join("");
   }
 
-  /* ---------- Refresh Workspace Data ---------- */
+  /* ---------- Refresh Workspace Data (Strictly Own Studio) ---------- */
   async function refreshAll() {
     if (useLocalMode) {
       const db = readLocal();
@@ -410,44 +407,53 @@
       myPackages = pRows || [];
       myPayments = payRows || [];
     }
-    renderHeaderAndBanner();
+    myPosts = readPosts(myStudio.id);
+    renderProfile();
     renderBookings();
+    renderPosts();
     renderPackages();
     renderBilling();
     loadPartnerDirectory();
   }
 
-  function renderHeaderAndBanner() {
+  function renderProfile() {
     const active = isSubActive();
     const pro = isPro();
     const mCount = monthBookingsCount();
-    renderLogoPreview(document.getElementById("stDashLogo"), myStudio.logo_url, myStudio.studio_name);
+    renderAvatar(document.getElementById("stDashLogo"), myStudio.logo_url, myStudio.studio_name);
+    document.getElementById("stDashHandle").textContent = `@${myStudio.slug || "studio"}`;
     document.getElementById("stPlanBadge").textContent = useLocalMode
-      ? "Local Workspace · Studio & Logo Ready"
+      ? "Local Profile"
       : pro
-      ? "Pro Studio · ₹100/mo"
-      : "Basic Studio · ₹50/mo";
+      ? "Pro · ₹100/mo"
+      : "Basic · ₹50/mo";
+    document.getElementById("stStatPosts").textContent = String(myPosts.length);
+    document.getElementById("stStatBookings").textContent = String(myBookings.length);
+    document.getElementById("stStatPackages").textContent = String(myPackages.length);
+
     document.getElementById("stDashName").textContent = myStudio.studio_name;
     document.getElementById("stDashSub").textContent = `${myStudio.owner_name} · ${myStudio.city || "India"} · ${myStudio.phone || myStudio.email}`;
+    document.getElementById("stDashBio").textContent = getStudioBio(myStudio);
+
     document.getElementById("stExportBtn").hidden = activeTab !== "bookings" || !pro;
     document.getElementById("sbGalleryWrap").hidden = !pro;
 
     const banner = document.getElementById("subBanner");
     banner.classList.toggle("sub-banner--expired", !active);
     if (useLocalMode) {
-      document.getElementById("subBannerTitle").textContent = `${myStudio.studio_name} Workspace Active (Local Mode)`;
-      document.getElementById("subBannerSub").textContent = "Logo, bookings & custom packages save cleanly here. Run supabase-saas-migration.sql in Supabase for multi-device Cloud sync.";
+      document.getElementById("subBannerTitle").textContent = `${myStudio.studio_name} Profile Active (Local Mode)`;
+      document.getElementById("subBannerSub").textContent = "Your profile photo, posts, bio & bookings are saved locally. Run supabase-saas-migration.sql for multi-device Cloud login.";
     } else if (!active) {
       document.getElementById("subBannerTitle").textContent = "Subscription Ended — Renew to Add/Edit Bookings";
       document.getElementById("subBannerSub").textContent = "Choose Basic (₹50/month) or Pro (₹100/month) in Plan & Billing.";
     } else if (myStudio.sub_status === "trial") {
       document.getElementById("subBannerTitle").textContent = `7-Day Free Trial Active (ends ${formatDate(myStudio.trial_ends_at)})`;
-      document.getElementById("subBannerSub").textContent = `Basic Trial: ${mCount} / 10 bookings used this month. Upgrade anytime for ₹50/mo or ₹100/mo.`;
+      document.getElementById("subBannerSub").textContent = `Basic Trial: ${mCount} / 10 bookings used this month.`;
     } else {
       document.getElementById("subBannerTitle").textContent = `${pro ? "Pro Studio (₹100/mo)" : "Basic Studio (₹50/mo)"} — Active until ${formatDate(myStudio.valid_until)}`;
       document.getElementById("subBannerSub").textContent = pro
-        ? "Unlimited bookings, studio logo branding, CSV export & shareable link unlocked."
-        : `Monthly usage: ${mCount} / 10 bookings (Booking-only plan).`;
+        ? "Unlimited bookings, custom packages, CSV export & shareable link unlocked."
+        : `Monthly usage: ${mCount} / 10 bookings.`;
     }
     const meterWrap = document.getElementById("usageMeterWrap");
     if (!pro) {
@@ -459,6 +465,37 @@
     } else {
       meterWrap.hidden = true;
     }
+  }
+
+  function renderPosts() {
+    const grid = document.getElementById("stPostsGrid");
+    const empty = document.getElementById("stPostsEmpty");
+    if (!grid || !empty) return;
+    if (!myPosts.length) {
+      empty.hidden = false;
+      grid.innerHTML = "";
+      return;
+    }
+    empty.hidden = true;
+    grid.innerHTML = myPosts
+      .map(
+        (p) => `
+      <div class="ig-post-tile">
+        <img src="${esc(safeLogoSrc(p.image))}" alt="${esc(p.caption || "Studio photo")}" />
+        <div class="ig-post-tile__bar">
+          <span class="ig-post-tile__cap">${esc(p.caption || "Studio Work")}</span>
+          <button type="button" class="ig-post-del" data-del-post="${esc(p.id)}" aria-label="Delete post">&times;</button>
+        </div>
+      </div>`
+      )
+      .join("");
+    grid.querySelectorAll("[data-del-post]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        deletePost(myStudio.id, btn.dataset.delPost);
+        toast("Post removed.");
+        await refreshAll();
+      });
+    });
   }
 
   function renderBookings() {
@@ -581,39 +618,78 @@
       </div>`).join("");
   }
 
-  /* ---------- Edit Studio Profile & Logo ---------- */
-  document.getElementById("stEditProfileBtn").addEventListener("click", () => {
+  /* ---------- Instagram Profile Actions: Edit Profile, Add Post, Share ---------- */
+  function openEditProfile() {
     if (!myStudio) return;
     document.getElementById("epErr").hidden = true;
     document.getElementById("epStudioName").value = myStudio.studio_name || "";
     document.getElementById("epOwnerName").value = myStudio.owner_name || "";
     document.getElementById("epPhone").value = myStudio.phone || "";
     document.getElementById("epCity").value = myStudio.city || "";
-    editLogo.set(myStudio.logo_url || "");
+    document.getElementById("epBio").value = getStudioBio(myStudio);
+    setEpPhoto(myStudio.logo_url || "");
     openModal("stProfileModal");
+  }
+  document.getElementById("stEditProfileBtn").addEventListener("click", openEditProfile);
+  document.getElementById("stAvatarBtn").addEventListener("click", openEditProfile);
+  document.getElementById("stAddPostBtn").addEventListener("click", () => {
+    document.getElementById("postErr").hidden = true;
+    document.getElementById("stPostForm").reset();
+    openModal("stPostModal");
+  });
+  document.getElementById("stShareProfileBtn").addEventListener("click", async () => {
+    const url = `${window.location.origin}/portal.html?studio=${encodeURIComponent(myStudio.slug)}`;
+    try { await navigator.clipboard.writeText(url); toast("Profile booking link copied!"); } catch { toast("Profile: @" + myStudio.slug); }
+  });
+
+  document.getElementById("stPostForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById("postErr");
+    errEl.hidden = true;
+    const file = document.getElementById("postPhotoFile").files?.[0];
+    if (!file) { errEl.textContent = "Please select a photo to share."; errEl.hidden = false; return; }
+    try {
+      const imgData = await compressImage(file, 480, 600, false);
+      savePost({
+        id: `post_${Date.now()}`,
+        studio_id: myStudio.id,
+        image: imgData,
+        caption: document.getElementById("postCaption").value.trim(),
+        created_at: new Date().toISOString()
+      });
+      closeModal("stPostModal");
+      switchTab("posts");
+      toast("Photo added to your profile!");
+      await refreshAll();
+    } catch (err) {
+      errEl.textContent = err.message || "Could not process photo.";
+      errEl.hidden = false;
+    }
   });
 
   document.getElementById("stProfileForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const errEl = document.getElementById("epErr");
     errEl.hidden = true;
+    const bioText = document.getElementById("epBio").value.trim();
     const patch = {
       studio_name: document.getElementById("epStudioName").value.trim(),
       owner_name: document.getElementById("epOwnerName").value.trim(),
       phone: document.getElementById("epPhone").value.replace(/[^\d+]/g, "").trim(),
       city: document.getElementById("epCity").value.trim(),
-      logo_url: editLogo.get()
+      logo_url: getEpPhoto()
     };
     if (!patch.studio_name || !patch.owner_name || !patch.city) {
       errEl.textContent = "Please fill Studio Name, Owner Name, and City.";
       errEl.hidden = false;
       return;
     }
+    if (bioText) saveStudioBio(myStudio.id, bioText);
     if (useLocalMode) {
       const db = readLocal();
       const row = db.studios.find((x) => x.id === myStudio.id);
-      if (row) Object.assign(row, patch);
-      myStudio = { ...myStudio, ...patch };
+      if (row) Object.assign(row, { ...patch, bio: bioText || row.bio });
+      myStudio = { ...myStudio, ...patch, bio: bioText || myStudio.bio };
       writeLocal(db);
     } else {
       let q = sb.from("studios").update(patch).eq("id", myStudio.id);
@@ -626,7 +702,7 @@
       }
     }
     closeModal("stProfileModal");
-    toast("Studio profile & logo updated!");
+    toast("Studio profile updated!");
     await refreshAll();
   });
 
@@ -719,7 +795,7 @@
     await refreshAll();
   });
 
-  /* ---------- Package Modal (Pro / Local) ---------- */
+  /* ---------- Package Modal ---------- */
   function openPkgModal(p) {
     document.getElementById("spErr").hidden = true;
     document.getElementById("stPkgForm").reset();
@@ -834,7 +910,7 @@
     toast("CSV downloaded.");
   });
 
-  /* ---------- Auth & Studio Onboarding ---------- */
+  /* ---------- Auth & Studio ID Onboarding ---------- */
   async function enterSession(user) {
     currentUser = user;
     if (!useLocalMode && sb) {
@@ -852,7 +928,7 @@
           document.getElementById("stNewPhone").value = user.user_metadata?.phone || "";
           document.getElementById("stNewName").value = user.user_metadata?.studio_name || "";
           document.getElementById("stNewCity").value = user.user_metadata?.city || "";
-          setupLogo.set(user.user_metadata?.logo_url || "");
+          loadPartnerDirectory();
           return;
         }
         myStudio = st;
@@ -863,7 +939,6 @@
       }
     }
 
-    /* Local Workspace session (strictly match authenticated user email, never fallback to prior studio id) */
     const db = readLocal();
     const userEmail = (user?.email || "").toLowerCase();
     const stLocal = userEmail ? db.studios.find((s) => (s.email || "").toLowerCase() === userEmail) : null;
@@ -881,6 +956,7 @@
       document.getElementById("stNewPhone").value = user.user_metadata?.phone || "";
       document.getElementById("stNewName").value = user.user_metadata?.studio_name || "";
       document.getElementById("stNewCity").value = user.user_metadata?.city || "";
+      loadPartnerDirectory();
       return;
     }
     myStudio = stLocal;
@@ -897,7 +973,6 @@
     const owner = document.getElementById("stNewOwner").value.trim();
     const phone = document.getElementById("stNewPhone").value.replace(/[^\d+]/g, "").trim();
     const city = document.getElementById("stNewCity").value.trim();
-    const logo = setupLogo.get();
 
     if (!stName || !owner || !city) {
       errEl.textContent = "Please fill Studio Name, Owner Name, and City.";
@@ -911,13 +986,13 @@
         p_owner_name: owner,
         p_phone: phone,
         p_city: city,
-        p_logo_url: logo
+        p_logo_url: ""
       });
       if (!error && data) {
         myStudio = data;
         document.getElementById("setupView").hidden = true;
         document.getElementById("dashboardView").hidden = false;
-        toast("Welcome! 7-day free trial started.");
+        toast("Welcome! Customize your studio profile anytime.");
         await refreshAll();
         return;
       }
@@ -938,7 +1013,7 @@
       phone,
       city,
       email: (currentUser?.email || "").toLowerCase(),
-      logo_url: logo,
+      logo_url: "",
       plan: "pro",
       sub_status: "trial",
       trial_ends_at: new Date(Date.now() + 7 * 864e5).toISOString()
@@ -949,7 +1024,7 @@
     myStudio = created;
     document.getElementById("setupView").hidden = true;
     document.getElementById("dashboardView").hidden = false;
-    toast("Studio & Logo saved locally!");
+    toast("Studio Profile opened!");
     await refreshAll();
   });
 
@@ -1015,7 +1090,6 @@
     const city = document.getElementById("sCity").value.trim();
     const email = document.getElementById("sEmail").value.trim().toLowerCase();
     const password = document.getElementById("sPass").value;
-    const logo_url = signupLogo.get();
 
     if (!studio_name || !full_name || !city || phone.replace(/\D/g, "").length < 10 || !email.includes("@") || password.length < 6) {
       errEl.textContent = "Please fill all fields cleanly (10-digit WhatsApp, valid email, password min 6 chars).";
@@ -1027,14 +1101,13 @@
       const { data, error } = await sb.auth.signUp({
         email,
         password,
-        options: { data: { full_name, phone, studio_name, city, logo_url: logo_url.startsWith("http") ? logo_url : "" } }
+        options: { data: { full_name, phone, studio_name, city } }
       });
       if (!error) {
         if (!data.session) {
-          infoEl.textContent = "Account created! Confirm your email link, then Sign In to activate your 7-day free trial.";
+          infoEl.textContent = "Studio ID created! Confirm your email link, then Sign In to open your profile.";
           infoEl.hidden = false;
           signUpForm.reset();
-          signupLogo.set("");
           return;
         }
         const { error: regRpcErr } = await sb.rpc("register_studio", {
@@ -1042,7 +1115,7 @@
           p_owner_name: full_name,
           p_phone: phone,
           p_city: city,
-          p_logo_url: logo_url
+          p_logo_url: ""
         });
         if (!regRpcErr) {
           await enterSession(data.user);
@@ -1063,7 +1136,6 @@
       }
     }
 
-    /* Local studio creation (enforces unique email & isolated bookings) */
     const db = readLocal();
     if (db.studios.some((s) => (s.email || "").toLowerCase() === email)) {
       errEl.textContent = "A studio account with this email already exists. Please use Studio Sign In.";
@@ -1080,7 +1152,7 @@
       city,
       email,
       passHash,
-      logo_url,
+      logo_url: "",
       plan: "pro",
       sub_status: "trial",
       trial_ends_at: new Date(Date.now() + 7 * 864e5).toISOString()
@@ -1093,7 +1165,7 @@
     document.getElementById("authView").hidden = true;
     document.getElementById("signOutBtn").hidden = false;
     document.getElementById("dashboardView").hidden = false;
-    toast("Studio & Logo created!");
+    toast("Studio ID created! Welcome to your profile.");
     await refreshAll();
   });
 

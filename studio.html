@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Partner Studios — Add Studio, Logo &amp; Bookings | ClickAstra</title>
-  <meta name="description" content="Other photography studios can register their studio, add their own studio logo, manage wedding bookings, and customize packages on ClickAstra." />
+  <title>Partner Studios — Studio Profile &amp; Booking Hub | ClickAstra</title>
+  <meta name="description" content="Create your photography studio ID on ClickAstra — build an Instagram-style studio profile, showcase your portfolio posts, manage private bookings &amp; packages." />
   <meta name="theme-color" content="#09090B" />
   <link rel="icon" type="image/png" href="./assets/favicon.png" />
   <link rel="apple-touch-icon" href="./assets/favicon.png" />
@@ -33,7 +33,7 @@
       </a>
       <div class="portal-header__right">
         <a href="./index.html" class="btn btn--ghost btn--sm">Home</a>
-        <span class="mode-pill mode-pill--cloud" id="stModePill">Studio Partner</span>
+        <span class="mode-pill mode-pill--cloud" id="stModePill">Studio Hub</span>
         <button type="button" class="btn btn--gold btn--sm" id="signOutBtn" hidden>Sign Out</button>
       </div>
     </div>
@@ -43,50 +43,50 @@
     <div class="container">
       <div class="demo-banner" id="stLocalBanner" hidden>
         <div class="demo-banner__text">
-          <strong>Local Studio Mode</strong> &mdash; Your studio, uploaded logo &amp; bookings are saved on this device right now. Run <code>supabase-saas-migration.sql</code> in Supabase SQL Editor anytime to sync across all phones &amp; PCs.
+          <strong>Local Profile Mode</strong> &mdash; Your studio profile, photo posts &amp; bookings are saved cleanly on this device. Run <code>supabase-saas-migration.sql</code> in Supabase SQL Editor anytime to sync across every mobile &amp; PC.
         </div>
       </div>
 
       <section class="portal-loading" id="loadingView">
         <div class="spinner" aria-hidden="true"></div>
-        <p>Loading Studio Workspace&hellip;</p>
+        <p>Loading Studio Profile&hellip;</p>
       </section>
 
-      <!-- Studio Auth, Registration & Pricing Landing -->
+      <!-- Studio Auth & Create Studio ID -->
       <section class="auth-shell" id="authView" hidden>
         <div class="auth-intro">
           <p class="eyebrow"><span class="eyebrow__dot"></span> For Photography Studios</p>
-          <h1 class="auth-title">Add Your Studio &amp; <em>Manage Bookings</em></h1>
+          <h1 class="auth-title">Create Your <em>Studio Profile</em></h1>
           <p class="auth-desc">
-            Add your photography studio, upload your own <strong>Studio Logo</strong>, and manage every
-            client&rsquo;s wedding dates, advance payments &amp; packages from mobile or PC.
-            Start with a <strong>7-Day Free Trial</strong>.
+            Make your studio ID once, then customize everything inside your Instagram-style profile:
+            upload your display picture, write your bio, post your wedding work, and manage your
+            own private bookings with your ID &amp; password. Start with a <strong>7-Day Free Trial</strong>.
           </p>
           <div class="plan-cards">
             <div class="saas-plan">
               <span class="package-card__tier">Basic Studio</span>
               <div class="saas-plan__price">&#8377;50<span>/month</span></div>
               <ul>
-                <li>Your Own Studio Profile &amp; Logo</li>
+                <li>Your Own Studio Profile &amp; Photo Grid</li>
                 <li>Up to 10 Bookings / Month</li>
                 <li>Confirm / Cancel / Update Bookings</li>
                 <li>Advance &amp; Balance Tracker</li>
                 <li>WhatsApp Client Button</li>
                 <li class="is-locked">Custom Packages Manager</li>
                 <li class="is-locked">CSV Export &amp; Gallery Links</li>
-                <li class="is-locked">Public Shareable Studio Link</li>
+                <li class="is-locked">Shareable Booking Link</li>
               </ul>
             </div>
             <div class="saas-plan saas-plan--pro">
               <span class="package-card__tier">Pro Studio &middot; Recommended</span>
               <div class="saas-plan__price">&#8377;100<span>/month</span></div>
               <ul>
-                <li>Everything in Basic + Studio Logo</li>
+                <li>Everything in Basic Plan</li>
                 <li><strong>Unlimited</strong> Bookings / Month</li>
                 <li>Custom Packages (Add / Edit / Remove)</li>
                 <li>CSV Wedding Diary Export</li>
                 <li>Client Gallery / Drive Links</li>
-                <li>Branded Public Booking Link</li>
+                <li>Shareable Public Profile Link</li>
               </ul>
             </div>
           </div>
@@ -95,77 +95,48 @@
         <div class="auth-card">
           <div class="auth-tabs" role="tablist">
             <button type="button" class="auth-tab" data-stab="signin">Studio Sign In</button>
-            <button type="button" class="auth-tab is-active" data-stab="signup">Add Studio &amp; Logo</button>
+            <button type="button" class="auth-tab is-active" data-stab="signup">Create Studio ID</button>
           </div>
           <form id="signInForm" hidden novalidate>
-            <div class="field"><label for="sLoginEmail">Email</label><input id="sLoginEmail" type="email" required /></div>
-            <div class="field"><label for="sLoginPass">Password</label><input id="sLoginPass" type="password" required /></div>
+            <div class="field"><label for="sLoginEmail">Studio Email ID</label><input id="sLoginEmail" type="email" placeholder="you@example.com" required /></div>
+            <div class="field"><label for="sLoginPass">Password</label><input id="sLoginPass" type="password" placeholder="Enter your password" required /></div>
             <p class="form-error" id="loginErr" role="alert" hidden></p>
-            <button type="submit" class="btn btn--gold btn--lg btn--block">Open My Studio</button>
+            <button type="submit" class="btn btn--gold btn--lg btn--block">Open My Studio Profile</button>
           </form>
           <form id="signUpForm" novalidate>
-            <div class="studio-logo-picker">
-              <div class="studio-logo-preview" id="sLogoPreview">
-                <span class="studio-logo-preview__mono">ST</span>
-              </div>
-              <div class="studio-logo-picker__ctrl">
-                <span class="booking-item__date" style="margin:0;">Studio Logo (Optional)</span>
-                <div class="studio-logo-picker__row">
-                  <label class="btn btn--ghost btn--sm" for="sLogoFile" style="cursor:pointer;">Upload Logo</label>
-                  <input id="sLogoFile" type="file" accept="image/*" hidden />
-                  <button type="button" class="btn-link" id="sLogoClearBtn" hidden>Remove</button>
-                </div>
-                <input id="sLogoUrl" type="url" placeholder="Or paste image URL (https://...)" style="font-size:0.78rem;padding:0.45rem 0.65rem;" />
-              </div>
-            </div>
-
             <div class="field"><label for="sStudioName">Studio Name *</label><input id="sStudioName" type="text" placeholder="e.g., Royal Lens Studio" required /></div>
             <div class="field"><label for="sOwnerName">Owner Name *</label><input id="sOwnerName" type="text" placeholder="Your full name" required /></div>
             <div class="form-row">
               <div class="field"><label for="sPhone">WhatsApp *</label><input id="sPhone" type="tel" inputmode="numeric" placeholder="10-digit number" required /></div>
               <div class="field"><label for="sCity">City *</label><input id="sCity" type="text" placeholder="e.g., Rath, Jhansi" required /></div>
             </div>
-            <div class="field"><label for="sEmail">Email *</label><input id="sEmail" type="email" placeholder="studio@example.com" required /></div>
-            <div class="field"><label for="sPass">Password *</label><input id="sPass" type="password" placeholder="Min 6 characters" required /></div>
+            <div class="field"><label for="sEmail">Email ID *</label><input id="sEmail" type="email" placeholder="studio@example.com" required /></div>
+            <div class="field"><label for="sPass">Create Password *</label><input id="sPass" type="password" placeholder="Min 6 characters" required /></div>
             <p class="form-error" id="regErr" role="alert" hidden></p>
             <p class="form-info" id="regInfo" role="status" hidden></p>
-            <button type="submit" class="btn btn--gold btn--lg btn--block">Create Free Trial Account</button>
+            <button type="submit" class="btn btn--gold btn--lg btn--block">Create Studio ID (7-Day Free Trial)</button>
           </form>
         </div>
       </section>
 
-      <!-- Authenticated Studio Setup (if user signed up & confirmed email, finish studio profile) -->
+      <!-- Authenticated Studio Setup (after email confirmation) -->
       <section class="auth-shell auth-shell--admin" id="setupView" hidden>
         <div class="auth-card auth-card--admin">
           <p class="eyebrow">Almost Ready</p>
-          <h1 class="admin-auth-title">Finish Your <em>Studio Setup</em></h1>
-          <p class="admin-auth-sub" style="margin-bottom:1.25rem;">Add your studio name &amp; logo to launch your workspace.</p>
+          <h1 class="admin-auth-title">Finish Your <em>Studio Profile</em></h1>
+          <p class="admin-auth-sub" style="margin-bottom:1.25rem;">Confirm your studio details to open your profile.</p>
           <form id="setupStudioForm" novalidate>
-            <div class="studio-logo-picker">
-              <div class="studio-logo-preview" id="setupLogoPreview">
-                <span class="studio-logo-preview__mono">ST</span>
-              </div>
-              <div class="studio-logo-picker__ctrl">
-                <span class="booking-item__date" style="margin:0;">Studio Logo (Optional)</span>
-                <div class="studio-logo-picker__row">
-                  <label class="btn btn--ghost btn--sm" for="setupLogoFile" style="cursor:pointer;">Upload Logo</label>
-                  <input id="setupLogoFile" type="file" accept="image/*" hidden />
-                  <button type="button" class="btn-link" id="setupLogoClearBtn" hidden>Remove</button>
-                </div>
-                <input id="setupLogoUrl" type="url" placeholder="Or paste image URL (https://...)" style="font-size:0.78rem;padding:0.45rem 0.65rem;" />
-              </div>
-            </div>
             <div class="field"><label for="stNewName">Studio Name *</label><input id="stNewName" type="text" required /></div>
             <div class="field"><label for="stNewOwner">Owner Name *</label><input id="stNewOwner" type="text" required /></div>
             <div class="field"><label for="stNewPhone">WhatsApp Number *</label><input id="stNewPhone" type="tel" inputmode="numeric" required /></div>
             <div class="field"><label for="stNewCity">City *</label><input id="stNewCity" type="text" required /></div>
             <p class="form-error" id="setupErr" role="alert" hidden></p>
-            <button type="submit" class="btn btn--gold btn--lg btn--block">Launch My Studio (7-Day Trial)</button>
+            <button type="submit" class="btn btn--gold btn--lg btn--block">Launch My Studio Profile</button>
           </form>
         </div>
       </section>
 
-      <!-- Partner Studios Showcase Directory -->
+      <!-- Partner Studios Showcase Directory (shown only before login) -->
       <section class="studio-dir-section" id="partnerDirectory" hidden>
         <div class="panel-card__head" style="margin-bottom:0.25rem;">
           <div>
@@ -176,23 +147,42 @@
         <div class="studio-dir-grid" id="partnerDirectoryGrid"></div>
       </section>
 
-      <!-- Studio Workspace Dashboard -->
+      <!-- Logged-In Studio Instagram-Style Profile Workspace -->
       <section class="dashboard" id="dashboardView" hidden>
-        <div class="dash-head">
-          <div class="studio-dash-brand">
-            <div class="studio-logo-preview" id="stDashLogo">
-              <span class="studio-logo-preview__mono">ST</span>
-            </div>
-            <div>
-              <p class="eyebrow" id="stPlanBadge">Basic Studio</p>
-              <h1 class="dash-title" id="stDashName">My Studio</h1>
-              <p class="dash-sub" id="stDashSub"></p>
+        <div class="ig-profile">
+          <div class="ig-profile__top">
+            <button type="button" class="ig-avatar-btn" id="stAvatarBtn" title="Change Profile Photo" aria-label="Change Studio Profile Photo">
+              <div class="studio-logo-preview" id="stDashLogo">
+                <span class="studio-logo-preview__mono">ST</span>
+              </div>
+              <span class="ig-avatar-btn__plus" aria-hidden="true">+</span>
+            </button>
+
+            <div class="ig-profile__stats-wrap">
+              <div class="ig-handle-row">
+                <span class="ig-handle" id="stDashHandle">@studio</span>
+                <span class="status-pill status-pill--confirmed" id="stPlanBadge">Basic Studio</span>
+              </div>
+              <div class="ig-stats">
+                <div class="ig-stat"><strong id="stStatPosts">0</strong><span>Posts</span></div>
+                <div class="ig-stat"><strong id="stStatBookings">0</strong><span>Bookings</span></div>
+                <div class="ig-stat"><strong id="stStatPackages">0</strong><span>Packages</span></div>
+              </div>
             </div>
           </div>
-          <div class="dash-actions">
-            <button type="button" class="btn btn--ghost btn--sm" id="stEditProfileBtn">Edit Studio &amp; Logo</button>
-            <button type="button" class="btn btn--ghost btn--sm" id="stExportBtn" hidden>Export CSV</button>
+
+          <div class="ig-profile__bio">
+            <h1 class="ig-bio-name" id="stDashName">My Studio</h1>
+            <p class="ig-bio-meta" id="stDashSub"></p>
+            <p class="ig-bio-text" id="stDashBio">Wedding Photography &amp; Cinema Studio &middot; Tap Edit Profile to customize your photo &amp; bio.</p>
+          </div>
+
+          <div class="ig-actions">
+            <button type="button" class="btn btn--ghost btn--sm" id="stEditProfileBtn">Edit Profile</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="stAddPostBtn">+ Add Post</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="stShareProfileBtn">Share Profile</button>
             <button type="button" class="btn btn--gold btn--sm" id="stPrimaryBtn">+ Add Booking</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="stExportBtn" hidden>Export CSV</button>
           </div>
         </div>
 
@@ -207,6 +197,7 @@
 
         <nav class="dash-tabs" role="tablist">
           <button type="button" class="dash-tab is-active" data-dtab="bookings">Bookings</button>
+          <button type="button" class="dash-tab" data-dtab="posts">My Posts</button>
           <button type="button" class="dash-tab" data-dtab="packages">My Packages</button>
           <button type="button" class="dash-tab" data-dtab="billing">Plan &amp; Billing</button>
         </nav>
@@ -223,12 +214,21 @@
           <div class="bookings-list" id="stBookingsList"></div>
         </div>
 
-        <!-- Packages Tab (Pro only) -->
+        <!-- Instagram-Style Posts Showcase Tab -->
+        <div class="tab-pane" id="stPanePosts" hidden>
+          <div id="stPostsEmpty" class="empty-state" hidden>
+            <h3 class="empty-state__title">No portfolio posts yet</h3>
+            <p class="empty-state__text">Tap "+ Add Post" to build your Instagram-style studio showcase grid.</p>
+          </div>
+          <div class="ig-posts-grid" id="stPostsGrid"></div>
+        </div>
+
+        <!-- Packages Tab -->
         <div class="tab-pane" id="stPanePackages" hidden>
           <div id="stPkgLocked" class="locked-feature" hidden>
             <p class="eyebrow" style="justify-content:center;">Pro Studio Feature</p>
             <h3>Upgrade to Pro (&#8377;100/month)</h3>
-            <p>Basic (&#8377;50/mo) includes booking management only (10/month). Upgrade to Pro for unlimited bookings, custom packages, CSV export, gallery links, and your own shareable client booking link!</p>
+            <p>Basic (&#8377;50/mo) includes booking management only (10/month). Upgrade to Pro for unlimited bookings, custom packages, CSV export, gallery links, and your own shareable booking link!</p>
             <button type="button" class="btn btn--gold btn--lg" id="unlockProBtn">Upgrade to Pro — &#8377;100/mo</button>
           </div>
           <div id="stPkgUnlocked" hidden>
@@ -375,12 +375,12 @@
     </div>
   </div>
 
-  <!-- Edit Studio Profile & Logo Modal -->
+  <!-- Instagram-Style Edit Studio Profile Modal -->
   <div class="modal" id="stProfileModal" role="dialog" aria-modal="true" hidden>
     <div class="modal__backdrop" data-close-modal="stProfileModal"></div>
     <div class="modal__card">
       <div class="modal__head">
-        <h2 class="modal__title">Edit Studio &amp; <em>Logo</em></h2>
+        <h2 class="modal__title">Edit <em>Profile</em></h2>
         <button type="button" class="modal__close" data-close-modal="stProfileModal">&times;</button>
       </div>
       <form id="stProfileForm" novalidate>
@@ -389,9 +389,9 @@
             <span class="studio-logo-preview__mono">ST</span>
           </div>
           <div class="studio-logo-picker__ctrl">
-            <span class="booking-item__date" style="margin:0;">Studio Logo</span>
+            <span class="booking-item__date" style="margin:0;">Profile Picture</span>
             <div class="studio-logo-picker__row">
-              <label class="btn btn--ghost btn--sm" for="epLogoFile" style="cursor:pointer;">Upload Logo</label>
+              <label class="btn btn--ghost btn--sm" for="epLogoFile" style="cursor:pointer;">Choose Photo</label>
               <input id="epLogoFile" type="file" accept="image/*" hidden />
               <button type="button" class="btn-link" id="epLogoClearBtn" hidden>Remove</button>
             </div>
@@ -404,11 +404,37 @@
           <div class="field"><label for="epPhone">WhatsApp Number *</label><input id="epPhone" type="tel" inputmode="numeric" required /></div>
           <div class="field"><label for="epCity">City *</label><input id="epCity" type="text" required /></div>
         </div>
+        <div class="field"><label for="epBio">Studio Bio</label><textarea id="epBio" rows="2" placeholder="Wedding photography, pre-wedding &amp; 4K films..."></textarea></div>
         <p class="form-error" id="epErr" role="alert" hidden></p>
         <div class="modal__actions">
           <div class="modal__actions-right" style="margin-left:auto;">
             <button type="button" class="btn btn--ghost btn--sm" data-close-modal="stProfileModal">Cancel</button>
-            <button type="submit" class="btn btn--gold btn--sm">Save Studio Info</button>
+            <button type="submit" class="btn btn--gold btn--sm">Save Profile</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Portfolio Post Modal (Instagram-Style Feed Tile) -->
+  <div class="modal" id="stPostModal" role="dialog" aria-modal="true" hidden>
+    <div class="modal__backdrop" data-close-modal="stPostModal"></div>
+    <div class="modal__card">
+      <div class="modal__head">
+        <h2 class="modal__title">Add Studio <em>Post</em></h2>
+        <button type="button" class="modal__close" data-close-modal="stPostModal">&times;</button>
+      </div>
+      <form id="stPostForm" novalidate>
+        <div class="field">
+          <label for="postPhotoFile">Choose Photo *</label>
+          <input id="postPhotoFile" type="file" accept="image/*" required />
+        </div>
+        <div class="field"><label for="postCaption">Caption</label><input id="postCaption" type="text" placeholder="e.g., Royal sunset bridal frame" /></div>
+        <p class="form-error" id="postErr" role="alert" hidden></p>
+        <div class="modal__actions">
+          <div class="modal__actions-right" style="margin-left:auto;">
+            <button type="button" class="btn btn--ghost btn--sm" data-close-modal="stPostModal">Cancel</button>
+            <button type="submit" class="btn btn--gold btn--sm">Share Post</button>
           </div>
         </div>
       </form>
