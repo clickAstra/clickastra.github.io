@@ -37,7 +37,7 @@
 
   function enhanceCard(el, rule, idxInGroup) {
     if (!el || el.dataset.s3dInit === "1") return;
-    if (el.closest(".modal, .rp-modal, #ahStage, #pkgSpotlight")) return;
+    if (el.closest(".modal, .book-modal, .pkg-modal, .rp-modal, #ahStage, #pkgSpotlight")) return;
     el.dataset.s3dInit = "1";
     el.classList.add("s3d-card", "is-settled");
     if (rule.preserve) el.classList.add("s3d-depth");
@@ -436,7 +436,8 @@
       ".clc-btn", ".ps-tab", ".ps-sw", ".ps-back", ".ps-nm", ".ps-inspect",
       ".ah-dock button", ".ah-acts button", "#ahFront",
       ".gg-pill", ".gg-btn", ".tab-btn", ".s3d-tab-btn", ".s3d-deck-nav",
-      ".s3d-deck-pill", ".dk-toggle", ".menu-toggle"
+      ".s3d-deck-pill", ".dk-toggle", ".menu-toggle",
+      ".pkg-modal__tab", ".pkg-modal__nav", ".pkg-modal__compare"
     ].join(",");
 
     const TACTILE_SEL = SELF_HOST_SEL + ", .nav-link, .mobile-drawer__link, .link-arrow, .contact-card, .gh-news a, .gh-chapters a, .brand, .header-avatar";
@@ -543,7 +544,7 @@
           const n = added[j];
           if (n.nodeType !== 1) continue;
           if (n.id === "s3dBgCanvas" || (n.classList && n.classList.contains("s3d-glare"))) continue;
-          if (n.closest && n.closest("#ghStage, #ahStage, #pkgSpotlight, .rp-modal")) continue;
+          if (n.closest && n.closest("#ghStage, #ahStage, #pkgSpotlight, .rp-modal, .pkg-modal")) continue;
           if ((n.matches && n.matches(relevantSel)) || (n.querySelector && n.querySelector(relevantSel))) {
             found = true;
             break;

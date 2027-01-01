@@ -482,36 +482,8 @@
     buttons.forEach((b, i) => b.addEventListener("click", () => deck?.goTo(i)));
   }
 
-  /* ------------------------------------------------------------------------
-     4. Official Wedding Packages (#packagesGrid + #rateStrip)
-     ------------------------------------------------------------------------ */
-  const packagesGrid = document.getElementById("packagesGrid");
-  const rateStrip = document.getElementById("rateStrip");
-  if (packagesGrid) {
-    createDeck({
-      key: "packages",
-      track: packagesGrid,
-      itemSel: ".package-card",
-      allowExpandToggle: true,
-      expandLabel: "Compare All",
-      collapseLabel: "3D Deck",
-      spreadDesktop: 0.58,
-      spreadMobile: 0.54,
-      minHeight: 490,
-      rateStrip,
-      initialIndex: (items) => {
-        const feat = items.findIndex((c) => c.classList.contains("package-card--featured"));
-        return feat >= 0 ? feat : 0;
-      }
-    });
-  }
-
-  /* Global refresh hook (called by app.js after live Supabase package sync) */
+  /* Global hook (kept harmless for app.js compatibility) */
   window.ClickAstraDecks = {
-    refreshPackages() {
-      const pkgDeck = instances.packages;
-      if (!pkgDeck) return;
-      pkgDeck.refresh();
-    }
+    refreshPackages() {}
   };
 })();

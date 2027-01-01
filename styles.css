@@ -495,7 +495,7 @@ code {
   top: 100%;
   left: 0;
   right: 0;
-  background: rgba(9, 9, 11, 0.96);
+  background: rgba(9, 9, 11, 0.99);
   -webkit-backdrop-filter: blur(22px);
   backdrop-filter: blur(22px);
   border-bottom: 1px solid var(--border);
@@ -1484,6 +1484,239 @@ code {
 }
 
 .packages-note strong {
+  color: var(--gold-light);
+}
+
+.pkg-trigger-row {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 1.45rem;
+}
+
+/* ==========================================================================
+   Packages Popup Modal (Tap Packages Option to View All 5 Full Cards)
+   ========================================================================== */
+
+.pkg-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 155;
+  display: grid;
+  place-items: center;
+  padding: 0.75rem;
+}
+
+.pkg-modal[hidden] {
+  display: none;
+}
+
+.pkg-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 5, 7, 0.9);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.pkg-modal__card {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 660px);
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: clamp(1.15rem, 3.2vw, 1.85rem);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(ellipse 85% 42% at 50% 0%, rgba(214, 177, 106, 0.16), transparent 70%),
+    #0e0d11;
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 36px 96px rgba(0, 0, 0, 0.85), 0 0 42px rgba(214, 177, 106, 0.14);
+  animation: bookModalIn 0.28s var(--ease);
+}
+
+.pkg-modal.is-compare-all .pkg-modal__card {
+  width: min(100%, 1040px);
+}
+
+.pkg-modal__close {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: rgba(13, 13, 17, 0.92);
+  color: var(--text);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  z-index: 4;
+  transition: background 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.pkg-modal__close:hover {
+  background: var(--gold);
+  color: #14110b;
+}
+
+.pkg-modal__head {
+  padding-right: 2.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.pkg-modal__title {
+  margin: 0.1rem 0 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.75rem, 4vw, 2.35rem);
+  font-weight: 500;
+  line-height: 1.08;
+}
+
+.pkg-modal__title em {
+  font-style: italic;
+  color: var(--gold-light);
+}
+
+.pkg-modal__tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.45rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0.2rem 0 0.75rem;
+  margin-bottom: 0.55rem;
+}
+
+.pkg-modal__tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.pkg-modal__tab {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.48rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 177, 106, 0.26);
+  background: rgba(25, 22, 18, 0.85);
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pkg-modal__tab span {
+  color: var(--gold-light);
+  font-variant-numeric: tabular-nums;
+}
+
+.pkg-modal__tab.is-active {
+  background: linear-gradient(135deg, #f3dcab 0%, #d6b16a 56%, #a3742d 100%);
+  color: #141008;
+  border-color: transparent;
+}
+
+.pkg-modal__tab.is-active span {
+  color: #291c07;
+}
+
+.pkg-modal__controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.95rem;
+}
+
+.pkg-modal__pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.pkg-modal__nav {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(214, 177, 106, 0.34);
+  background: rgba(22, 20, 18, 0.9);
+  color: var(--gold-light);
+  font-size: 1.05rem;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.pkg-modal__counter {
+  font-family: var(--font-brand);
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  color: var(--gold-light);
+  font-variant-numeric: tabular-nums;
+  padding: 0 0.25rem;
+}
+
+.pkg-modal__compare {
+  padding: 0.42rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 177, 106, 0.32);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.pkg-modal__compare.is-active {
+  border-color: var(--gold-light);
+  color: var(--gold-light);
+  background: rgba(214, 177, 106, 0.14);
+}
+
+.pkg-modal__viewport {
+  touch-action: pan-y;
+}
+
+.pkg-modal .package-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.15rem;
+  padding-top: 14px;
+}
+
+.pkg-modal:not(.is-compare-all) .package-card {
+  display: none;
+}
+
+.pkg-modal:not(.is-compare-all) .package-card.is-modal-active {
+  display: flex;
+  animation: pkgModalCardIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes pkgModalCardIn {
+  from { opacity: 0; transform: perspective(900px) rotateY(-5deg) translateY(8px) scale(0.97); }
+  to { opacity: 1; transform: perspective(900px) rotateY(0deg) translateY(0) scale(1); }
+}
+
+.pkg-modal.is-compare-all .package-grid {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.pkg-modal__note {
+  margin: 0.95rem 0 0;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+}
+
+.pkg-modal__note strong {
   color: var(--gold-light);
 }
 

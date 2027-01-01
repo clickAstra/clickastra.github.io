@@ -313,6 +313,7 @@
   function openBookModal({ pkg, eventType, notes } = {}) {
     if (!bookModal) return;
     closeDrawer();
+    closePackagesModal();
     if (mFormError) mFormError.hidden = true;
     if (bookModalSuccess) bookModalSuccess.hidden = true;
     if (bookModalFormWrap) bookModalFormWrap.hidden = false;
@@ -361,6 +362,153 @@
       openBookModal({ pkg: cta.dataset.package });
     });
   });
+
+  /* ---------- Interactive Packages Modal (Opens on Packages / Chip Tap) ---------- */
+  const pkgModal = document.getElementById("packagesModal");
+  const pkgModalClose = document.getElementById("packagesModalClose");
+  const pkgModalTabs = document.getElementById("pkgModalTabs");
+  const pkgModalPrev = document.getElementById("pkgModalPrev");
+  const pkgModalNext = document.getElementById("pkgModalNext");
+  const pkgModalCounter = document.getElementById("pkgModalCounter");
+  const pkgModalCompareBtn = document.getElementById("pkgModalCompareBtn");
+  const pkgModalViewport = document.getElementById("pkgModalViewport");
+  let pkgIdx = 0;
+  let pkgCompareAll = false;
+
+  function getModalCards() {
+    const grid = document.getElementById("packagesGrid");
+    return grid ? Array.from(grid.querySelectorAll(".package-card")) : [];
+  }
+
+  function renderPackagesModal(idx) {
+    const cards = getModalCards();
+    const n = cards.length;
+    if (!n) return;
+    pkgIdx = ((idx % n) + n) % n;
+    cards.forEach((c, i) => c.classList.toggle("is-modal-active", i === pkgIdx));
+
+    if (pkgModalTabs) {
+      Array.from(pkgModalTabs.children).forEach((tab, i) => {
+        const active = i === pkgIdx;
+        tab.classList.toggle("is-active", active);
+        tab.setAttribute("aria-selected", String(active));
+        if (active && typeof tab.scrollIntoView === "function") {
+          tab.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+        }
+      });
+    }
+
+    if (pkgModalCounter) {
+      const pad = (v) => (v < 10 ? "0" + v : String(v));
+      pkgModalCounter.textContent = `${pad(pkgIdx + 1)} / ${pad(n)}`;
+    }
+  }
+
+  function syncPackagesModal(preferredIdx) {
+    const cards = getModalCards();
+    if (!cards.length) return;
+    if (pkgModalTabs) {
+      pkgModalTabs.innerHTML = cards
+        .map((c, i) => {
+          const nm = c.querySelector(".package-card__name")?.textContent?.trim() || `Plan ${i + 1}`;
+          const pr = c.querySelector(".package-card__price")?.textContent?.replace("/-", "").trim() || "";
+          return `<button type="button" class="pkg-modal__tab" role="tab" aria-selected="false" data-pkg-idx="${i}">${escHtml(nm)} <span>${escHtml(pr)}</span></button>`;
+        })
+        .join("");
+    }
+    const defIdx =
+      typeof preferredIdx === "number"
+        ? preferredIdx
+        : Math.max(0, cards.findIndex((c) => c.classList.contains("package-card--featured")));
+    renderPackagesModal(defIdx);
+  }
+
+  function openPackagesModal(idx) {
+    if (!pkgModal) return;
+    closeDrawer();
+    const cards = getModalCards();
+    const targetIdx =
+      typeof idx === "number"
+        ? idx
+        : Math.max(0, cards.findIndex((c) => c.classList.contains("package-card--featured")));
+    syncPackagesModal(targetIdx);
+    pkgModal.hidden = false;
+    document.body.classList.add("no-scroll");
+    pkgModalClose?.focus();
+  }
+
+  function closePackagesModal() {
+    if (!pkgModal || pkgModal.hidden) return;
+    pkgModal.hidden = true;
+    document.body.classList.remove("no-scroll");
+  }
+
+  document.querySelectorAll("[data-open-packages]").forEach((trigger) => {
+    trigger.addEventListener("click", (e) => {
+      e.preventDefault();
+      openPackagesModal();
+    });
+  });
+
+  document.getElementById("rateStrip")?.addEventListener("click", (e) => {
+    const chip = e.target.closest(".rate-chip");
+    if (!chip) return;
+    e.preventDefault();
+    const strip = document.getElementById("rateStrip");
+    const idx = strip ? Array.from(strip.querySelectorAll(".rate-chip")).indexOf(chip) : 0;
+    openPackagesModal(idx >= 0 ? idx : 0);
+  });
+
+  pkgModalTabs?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-pkg-idx]");
+    if (!btn) return;
+    if (pkgCompareAll && pkgModalCompareBtn) {
+      pkgCompareAll = false;
+      pkgModal.classList.remove("is-compare-all");
+      pkgModalCompareBtn.classList.remove("is-active");
+      pkgModalCompareBtn.textContent = "Compare All";
+    }
+    renderPackagesModal(Number(btn.dataset.pkgIdx) || 0);
+  });
+
+  pkgModalPrev?.addEventListener("click", () => renderPackagesModal(pkgIdx - 1));
+  pkgModalNext?.addEventListener("click", () => renderPackagesModal(pkgIdx + 1));
+  pkgModalCompareBtn?.addEventListener("click", () => {
+    pkgCompareAll = !pkgCompareAll;
+    pkgModal?.classList.toggle("is-compare-all", pkgCompareAll);
+    pkgModalCompareBtn.classList.toggle("is-active", pkgCompareAll);
+    pkgModalCompareBtn.textContent = pkgCompareAll ? "Single Card" : "Compare All";
+  });
+
+  pkgModalClose?.addEventListener("click", closePackagesModal);
+  pkgModal?.addEventListener("click", (e) => {
+    if (e.target.dataset.closePackages === "true") closePackagesModal();
+  });
+
+  let pkgSwipeX = 0;
+  let pkgSwipeY = 0;
+  pkgModalViewport?.addEventListener("touchstart", (e) => {
+    pkgSwipeX = e.changedTouches[0].clientX;
+    pkgSwipeY = e.changedTouches[0].clientY;
+  }, { passive: true });
+  pkgModalViewport?.addEventListener("touchend", (e) => {
+    if (pkgCompareAll) return;
+    const dx = e.changedTouches[0].clientX - pkgSwipeX;
+    const dy = e.changedTouches[0].clientY - pkgSwipeY;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      renderPackagesModal(pkgIdx + (dx < 0 ? 1 : -1));
+    }
+  }, { passive: true });
+
+  document.addEventListener("keydown", (e) => {
+    if (!pkgModal || pkgModal.hidden) return;
+    if (e.key === "Escape") closePackagesModal();
+    if (!pkgCompareAll && e.key === "ArrowLeft") renderPackagesModal(pkgIdx - 1);
+    if (!pkgCompareAll && e.key === "ArrowRight") renderPackagesModal(pkgIdx + 1);
+  });
+
+  syncPackagesModal();
+  window.ClickAstraPackagesModal = { sync: syncPackagesModal, open: openPackagesModal };
 
   document.querySelectorAll("[data-prefill]").forEach((link) => {
     link.addEventListener("click", (e) => {
@@ -640,6 +788,7 @@
       });
 
       window.ClickAstraDecks?.refreshPackages?.();
+      window.ClickAstraPackagesModal?.sync?.();
     } catch {
       /* Gracefully retain static fallback packages if offline */
     }

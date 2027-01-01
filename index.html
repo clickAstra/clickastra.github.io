@@ -66,7 +66,7 @@
         <a href="./glass-gallery.html" class="nav-link">3D Glass</a>
         <a href="#hall" class="nav-link">Exhibition Hall</a>
         <a href="#stories" class="nav-link">Chapters</a>
-        <a href="#packages" class="nav-link">Packages</a>
+        <a href="#packages" class="nav-link" data-open-packages>Packages</a>
         <a href="#about" class="nav-link">About</a>
         <a href="#faq" class="nav-link">FAQ</a>
         <a href="./portal.html" class="nav-link">Client Login</a>
@@ -100,7 +100,7 @@
         <a href="#hall" class="mobile-drawer__link">Exhibition Hall</a>
         <a href="#experience" class="mobile-drawer__link">Services</a>
         <a href="#stories" class="mobile-drawer__link">Wedding Chapters</a>
-        <a href="#packages" class="mobile-drawer__link">Packages</a>
+        <a href="#packages" class="mobile-drawer__link" data-open-packages>Packages</a>
         <a href="#about" class="mobile-drawer__link">About Studio</a>
         <a href="#faq" class="mobile-drawer__link">FAQ</a>
         <a href="./portal.html" class="mobile-drawer__link">Client Login / My Bookings</a>
@@ -177,7 +177,7 @@
                 <img src="./assets/logo.jpg" alt="ClickAstra logo" width="28" height="28" />
                 <span>CLICKASTRA</span>
               </div>
-              <a class="gh-mi on" href="#packages">
+              <a class="gh-mi on" href="#packages" data-open-packages>
                 <svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
                 Packages
               </a>
@@ -239,7 +239,7 @@
 
               <div class="gh-row">
                 <div class="gh-card">
-                  <h5>Official Package Pricing <a href="#packages">View All &nearr;</a></h5>
+                  <h5>Official Package Pricing <a href="#packages" data-open-packages>View All &nearr;</a></h5>
                   <h6>Haldi &middot; Mehndi &middot; Wedding (INR)</h6>
                   <div class="gh-chart" aria-label="Package pricing chart from 35,000 to 1,20,000 rupees">
                     <div class="gh-chart__ax"><span>&#8377;1.2L</span><span>&#8377;80k</span><span>&#8377;40k</span><span>&#8377;0</span></div>
@@ -664,13 +664,19 @@
           </p>
         </div>
 
-        <nav class="rate-strip reveal" id="rateStrip" aria-label="Jump to wedding package">
+        <nav class="rate-strip reveal" id="rateStrip" aria-label="Open wedding package details">
           <a href="#pkg-basic" class="rate-chip">Basic <span>&#8377;35,000</span></a>
           <a href="#pkg-standard" class="rate-chip">Standard <span>&#8377;60,000</span></a>
           <a href="#pkg-premium" class="rate-chip rate-chip--gold">Premium <span>&#8377;75,000</span></a>
           <a href="#pkg-elite" class="rate-chip">Elite <span>&#8377;95,000</span></a>
           <a href="#pkg-super-elite" class="rate-chip">Super Elite <span>&#8377;1,20,000</span></a>
         </nav>
+
+        <div class="pkg-trigger-row reveal">
+          <button type="button" class="btn btn--gold btn--lg" data-open-packages>
+            Explore All 5 Packages &amp; Gifts &rarr;
+          </button>
+        </div>
 
         <!-- Lanterna-Style Interactive Flagship Package Spotlight -->
         <div class="ps-wrap reveal" id="pkgSpotlight" aria-label="Interactive Flagship Package Lighting Preview">
@@ -820,208 +826,6 @@
               </div>
             </div>
           </div>
-        </div>
-
-        <div class="package-grid package-grid--five" id="packagesGrid">
-          <!-- 1. Basic Wedding Package -->
-          <article class="package-card reveal" id="pkg-basic">
-            <div class="package-card__head">
-              <span class="package-card__tier">Package 01</span>
-              <h3 class="package-card__name">Basic</h3>
-              <p class="package-card__price">&#8377;35,000<span class="package-card__slash">/-</span></p>
-              <span class="package-card__funcs">Haldi &middot; Mehndi &middot; Wedding</span>
-            </div>
-            <p class="package-card__group-label">Services Included</p>
-            <ul class="package-card__list">
-              <li>Photography</li>
-              <li>Videography</li>
-              <li>Minibook + Table Calendar</li>
-              <li>Video Film within 64GB Pendrive</li>
-              <li>30 Sheet Album &amp; Design + Printing</li>
-              <li>Drone Coverage</li>
-            </ul>
-            <div class="package-card__gifts">
-              <p class="package-card__gifts-title">Complimentary Gifts</p>
-              <ul>
-                <li>Pillow + Mug</li>
-              </ul>
-            </div>
-            <a
-              href="#contact"
-              class="btn btn--ghost btn--block package-cta"
-              data-package="Basic Wedding Package (₹35,000)"
-            >
-              Book Basic &mdash; &#8377;35,000
-            </a>
-          </article>
-
-          <!-- 2. Standard Wedding Package -->
-          <article class="package-card reveal" id="pkg-standard">
-            <div class="package-card__head">
-              <span class="package-card__tier">Package 02</span>
-              <h3 class="package-card__name">Standard</h3>
-              <p class="package-card__price">&#8377;60,000<span class="package-card__slash">/-</span></p>
-              <span class="package-card__funcs">Haldi &middot; Mehndi &middot; Wedding</span>
-            </div>
-            <p class="package-card__group-label">Services Included</p>
-            <ul class="package-card__list">
-              <li>Photography</li>
-              <li>Videography</li>
-              <li>Candid Shoot</li>
-              <li>Minibook + Table Calendar</li>
-              <li>Video Film within 64GB Pendrive</li>
-              <li>Drone Shoot</li>
-              <li>30 Sheet Album &amp; Design + Printing</li>
-            </ul>
-            <div class="package-card__gifts">
-              <p class="package-card__gifts-title">Complimentary Gifts</p>
-              <ul>
-                <li>20&times;30 Couple Photo Frame</li>
-                <li>Pillow + Mug</li>
-              </ul>
-            </div>
-            <a
-              href="#contact"
-              class="btn btn--ghost btn--block package-cta"
-              data-package="Standard Wedding Package (₹60,000)"
-            >
-              Book Standard &mdash; &#8377;60,000
-            </a>
-          </article>
-
-          <!-- 3. Premium Wedding Package (Featured) -->
-          <article class="package-card package-card--featured reveal" id="pkg-premium">
-            <span class="package-card__badge">Most Popular</span>
-            <div class="package-card__head">
-              <span class="package-card__tier">Package 03</span>
-              <h3 class="package-card__name">Premium</h3>
-              <p class="package-card__mrp">
-                <span class="package-card__mrp-label">Package Price:</span>
-                <s>&#8377;85,000/-</s>
-                <span class="package-card__save">Save &#8377;10,000</span>
-              </p>
-              <p class="package-card__offer-label">Special Offer</p>
-              <p class="package-card__price">&#8377;75,000<span class="package-card__slash">/-</span></p>
-              <span class="package-card__funcs">Haldi &middot; Mehndi &middot; Wedding</span>
-            </div>
-            <p class="package-card__group-label">Services Included</p>
-            <ul class="package-card__list">
-              <li>Photography + Videography</li>
-              <li>Candid Shoot</li>
-              <li>Cinematic Shoot</li>
-              <li>Minibook + Table Calendar</li>
-              <li>Video Film within 64GB Pendrive</li>
-              <li>Drone Shoot</li>
-              <li>2 Instagram Reels</li>
-              <li>45 Sheet Album &amp; Design + Printing</li>
-              <li>Luxury Album with Leather Box</li>
-              <li>4K Video Film (Teaser + Highlight)</li>
-              <li>50 Edited Pics for Social Media</li>
-            </ul>
-            <div class="package-card__gifts">
-              <p class="package-card__gifts-title">Complimentary Gifts</p>
-              <ul>
-                <li>20&times;30 Couple Photo Frame</li>
-                <li>Pillow + Mug</li>
-              </ul>
-            </div>
-            <a
-              href="#contact"
-              class="btn btn--gold btn--block package-cta"
-              data-package="Premium Wedding Package (₹75,000)"
-            >
-              Book Premium &mdash; &#8377;75,000
-            </a>
-          </article>
-
-          <!-- 4. Elite Wedding Package -->
-          <article class="package-card package-card--wide reveal" id="pkg-elite">
-            <div class="package-card__head">
-              <span class="package-card__tier">Package 04 &middot; Flagship</span>
-              <h3 class="package-card__name">Elite</h3>
-              <p class="package-card__mrp">
-                <span class="package-card__mrp-label">Package Price:</span>
-                <s>&#8377;1,05,000/-</s>
-                <span class="package-card__save">Save &#8377;10,000</span>
-              </p>
-              <p class="package-card__offer-label">Special Offer</p>
-              <p class="package-card__price">&#8377;95,000<span class="package-card__slash">/-</span></p>
-              <span class="package-card__funcs">Haldi &middot; Mehndi &middot; Wedding</span>
-            </div>
-            <p class="package-card__group-label">Services Included</p>
-            <ul class="package-card__list package-card__list--cols">
-              <li>Photography + Videography</li>
-              <li>Candid Shoot</li>
-              <li>Cinematic Shoot</li>
-              <li>Drone Shoot</li>
-              <li>Minibook + Table Calendar</li>
-              <li>Video Film within 64GB Pendrive</li>
-              <li>3 Instagram Reels</li>
-              <li>60 Sheet Album &amp; Design + Printing</li>
-              <li>4K Video Film (Teaser + Highlight)</li>
-              <li>LED Wall (Screen) + Crane</li>
-            </ul>
-            <div class="package-card__gifts">
-              <p class="package-card__gifts-title">Complimentary Gifts</p>
-              <ul class="package-card__gifts-row">
-                <li>20&times;30 Couple Photo Frame</li>
-                <li>Pillow + Mug</li>
-                <li>Invitation Card + Video</li>
-              </ul>
-            </div>
-            <a
-              href="#contact"
-              class="btn btn--ghost btn--block package-cta"
-              data-package="Elite Wedding Package (₹95,000)"
-            >
-              Book Elite &mdash; &#8377;95,000
-            </a>
-          </article>
-
-          <!-- 5. Super Elite Wedding Package -->
-          <article class="package-card package-card--wide package-card--super reveal" id="pkg-super-elite">
-            <span class="package-card__badge">Grand Cinema</span>
-            <div class="package-card__head">
-              <span class="package-card__tier">Package 05 &middot; Ultimate</span>
-              <h3 class="package-card__name">Super Elite</h3>
-              <p class="package-card__mrp">
-                <span class="package-card__mrp-label">Package Price:</span>
-                <s>&#8377;1,40,000/-</s>
-                <span class="package-card__save">Save &#8377;20,000</span>
-              </p>
-              <p class="package-card__offer-label">Special Offer</p>
-              <p class="package-card__price">&#8377;1,20,000<span class="package-card__slash">/-</span></p>
-              <span class="package-card__funcs">Haldi &middot; Mehndi &middot; Wedding</span>
-            </div>
-            <p class="package-card__group-label">Services Included</p>
-            <ul class="package-card__list package-card__list--cols">
-              <li>Photography + Videography</li>
-              <li>Candid Shoot</li>
-              <li>Cinematic Shoot</li>
-              <li>Drone Shoot</li>
-              <li>Minibook + Table Calendar</li>
-              <li>Video Film within 64GB Pendrive</li>
-              <li>5 Instagram Reels</li>
-              <li>60 Sheet Album &amp; Design + Printing</li>
-              <li>4K Video Film (Teaser + Highlight)</li>
-              <li>LED Wall (Screen) + Crane</li>
-            </ul>
-            <div class="package-card__gifts">
-              <p class="package-card__gifts-title">Complimentary Gifts</p>
-              <ul class="package-card__gifts-row">
-                <li>20&times;30 Couple Photo Frame</li>
-                <li>Pillow + Mug</li>
-                <li>Invitation Card + Video</li>
-              </ul>
-            </div>
-            <a
-              href="#contact"
-              class="btn btn--gold btn--block package-cta"
-              data-package="Super Elite Wedding Package (₹1,20,000)"
-            >
-              Book Super Elite &mdash; &#8377;1,20,000
-            </a>
-          </article>
         </div>
 
         <p class="packages-note">
@@ -1566,7 +1370,7 @@
         <a href="./glass-gallery.html">3D Glass</a>
         <a href="#hall">Exhibition Hall</a>
         <a href="#stories">Chapters</a>
-        <a href="#packages">Packages</a>
+        <a href="#packages" data-open-packages>Packages</a>
         <a href="#about">About</a>
         <a href="#faq">FAQ</a>
         <a href="./portal.html">Client Login</a>
@@ -1622,6 +1426,241 @@
       </figcaption>
     </figure>
     <button class="lightbox__nav lightbox__nav--next" id="lbNext" type="button" aria-label="Next image">&#8250;</button>
+  </div>
+
+  <!-- 3D Packages Explorer Modal (Opens when any Packages option or chip is tapped) -->
+  <div class="pkg-modal" id="packagesModal" role="dialog" aria-modal="true" aria-labelledby="pkgModalTitle" hidden>
+    <div class="pkg-modal__backdrop" data-close-packages="true"></div>
+    <div class="pkg-modal__card">
+      <button class="pkg-modal__close" id="packagesModalClose" type="button" aria-label="Close packages viewer">&times;</button>
+
+      <div class="pkg-modal__head">
+        <p class="eyebrow">
+          <span class="eyebrow__dot" aria-hidden="true"></span>
+          Official Rate List &middot; ClickAstra
+        </p>
+        <h2 class="pkg-modal__title" id="pkgModalTitle">Wedding <em>Packages</em></h2>
+      </div>
+
+      <div class="pkg-modal__tabs" id="pkgModalTabs" role="tablist" aria-label="Select wedding package"></div>
+
+      <div class="pkg-modal__controls" id="pkgModalControls">
+        <div class="pkg-modal__pager">
+          <button type="button" class="pkg-modal__nav" id="pkgModalPrev" aria-label="Previous package">&#8249;</button>
+          <span class="pkg-modal__counter" id="pkgModalCounter">03 / 05</span>
+          <button type="button" class="pkg-modal__nav" id="pkgModalNext" aria-label="Next package">&#8250;</button>
+        </div>
+        <button type="button" class="pkg-modal__compare" id="pkgModalCompareBtn">Compare All</button>
+      </div>
+
+      <div class="pkg-modal__viewport" id="pkgModalViewport">
+        <div class="package-grid" id="packagesGrid">
+          <!-- 1. Basic Wedding Package -->
+          <article class="package-card" id="pkg-basic">
+            <div class="package-card__head">
+              <span class="package-card__tier">Package 01</span>
+              <h3 class="package-card__name">Basic</h3>
+              <p class="package-card__price">&#8377;35,000<span class="package-card__slash">/-</span></p>
+              <span class="package-card__funcs">Haldi &middot; Mehndi &middot; Wedding</span>
+            </div>
+            <p class="package-card__group-label">Services Included</p>
+            <ul class="package-card__list">
+              <li>Photography</li>
+              <li>Videography</li>
+              <li>Minibook + Table Calendar</li>
+              <li>Video Film within 64GB Pendrive</li>
+              <li>30 Sheet Album &amp; Design + Printing</li>
+              <li>Drone Coverage</li>
+            </ul>
+            <div class="package-card__gifts">
+              <p class="package-card__gifts-title">Complimentary Gifts</p>
+              <ul>
+                <li>Pillow + Mug</li>
+              </ul>
+            </div>
+            <a
+              href="#contact"
+              class="btn btn--ghost btn--block package-cta"
+              data-package="Basic Wedding Package (₹35,000)"
+            >
+              Book Basic &mdash; &#8377;35,000
+            </a>
+          </article>
+
+          <!-- 2. Standard Wedding Package -->
+          <article class="package-card" id="pkg-standard">
+            <div class="package-card__head">
+              <span class="package-card__tier">Package 02</span>
+              <h3 class="package-card__name">Standard</h3>
+              <p class="package-card__price">&#8377;60,000<span class="package-card__slash">/-</span></p>
+              <span class="package-card__funcs">Haldi &middot; Mehndi &middot; Wedding</span>
+            </div>
+            <p class="package-card__group-label">Services Included</p>
+            <ul class="package-card__list">
+              <li>Photography</li>
+              <li>Videography</li>
+              <li>Candid Shoot</li>
+              <li>Minibook + Table Calendar</li>
+              <li>Video Film within 64GB Pendrive</li>
+              <li>Drone Shoot</li>
+              <li>30 Sheet Album &amp; Design + Printing</li>
+            </ul>
+            <div class="package-card__gifts">
+              <p class="package-card__gifts-title">Complimentary Gifts</p>
+              <ul>
+                <li>20&times;30 Couple Photo Frame</li>
+                <li>Pillow + Mug</li>
+              </ul>
+            </div>
+            <a
+              href="#contact"
+              class="btn btn--ghost btn--block package-cta"
+              data-package="Standard Wedding Package (₹60,000)"
+            >
+              Book Standard &mdash; &#8377;60,000
+            </a>
+          </article>
+
+          <!-- 3. Premium Wedding Package (Featured) -->
+          <article class="package-card package-card--featured" id="pkg-premium">
+            <span class="package-card__badge">Most Popular</span>
+            <div class="package-card__head">
+              <span class="package-card__tier">Package 03</span>
+              <h3 class="package-card__name">Premium</h3>
+              <p class="package-card__mrp">
+                <span class="package-card__mrp-label">Package Price:</span>
+                <s>&#8377;85,000/-</s>
+                <span class="package-card__save">Save &#8377;10,000</span>
+              </p>
+              <p class="package-card__offer-label">Special Offer</p>
+              <p class="package-card__price">&#8377;75,000<span class="package-card__slash">/-</span></p>
+              <span class="package-card__funcs">Haldi &middot; Mehndi &middot; Wedding</span>
+            </div>
+            <p class="package-card__group-label">Services Included</p>
+            <ul class="package-card__list">
+              <li>Photography + Videography</li>
+              <li>Candid Shoot</li>
+              <li>Cinematic Shoot</li>
+              <li>Minibook + Table Calendar</li>
+              <li>Video Film within 64GB Pendrive</li>
+              <li>Drone Shoot</li>
+              <li>2 Instagram Reels</li>
+              <li>45 Sheet Album &amp; Design + Printing</li>
+              <li>Luxury Album with Leather Box</li>
+              <li>4K Video Film (Teaser + Highlight)</li>
+              <li>50 Edited Pics for Social Media</li>
+            </ul>
+            <div class="package-card__gifts">
+              <p class="package-card__gifts-title">Complimentary Gifts</p>
+              <ul>
+                <li>20&times;30 Couple Photo Frame</li>
+                <li>Pillow + Mug</li>
+              </ul>
+            </div>
+            <a
+              href="#contact"
+              class="btn btn--gold btn--block package-cta"
+              data-package="Premium Wedding Package (₹75,000)"
+            >
+              Book Premium &mdash; &#8377;75,000
+            </a>
+          </article>
+
+          <!-- 4. Elite Wedding Package -->
+          <article class="package-card package-card--wide" id="pkg-elite">
+            <div class="package-card__head">
+              <span class="package-card__tier">Package 04 &middot; Flagship</span>
+              <h3 class="package-card__name">Elite</h3>
+              <p class="package-card__mrp">
+                <span class="package-card__mrp-label">Package Price:</span>
+                <s>&#8377;1,05,000/-</s>
+                <span class="package-card__save">Save &#8377;10,000</span>
+              </p>
+              <p class="package-card__offer-label">Special Offer</p>
+              <p class="package-card__price">&#8377;95,000<span class="package-card__slash">/-</span></p>
+              <span class="package-card__funcs">Haldi &middot; Mehndi &middot; Wedding</span>
+            </div>
+            <p class="package-card__group-label">Services Included</p>
+            <ul class="package-card__list package-card__list--cols">
+              <li>Photography + Videography</li>
+              <li>Candid Shoot</li>
+              <li>Cinematic Shoot</li>
+              <li>Drone Shoot</li>
+              <li>Minibook + Table Calendar</li>
+              <li>Video Film within 64GB Pendrive</li>
+              <li>3 Instagram Reels</li>
+              <li>60 Sheet Album &amp; Design + Printing</li>
+              <li>4K Video Film (Teaser + Highlight)</li>
+              <li>LED Wall (Screen) + Crane</li>
+            </ul>
+            <div class="package-card__gifts">
+              <p class="package-card__gifts-title">Complimentary Gifts</p>
+              <ul class="package-card__gifts-row">
+                <li>20&times;30 Couple Photo Frame</li>
+                <li>Pillow + Mug</li>
+                <li>Invitation Card + Video</li>
+              </ul>
+            </div>
+            <a
+              href="#contact"
+              class="btn btn--ghost btn--block package-cta"
+              data-package="Elite Wedding Package (₹95,000)"
+            >
+              Book Elite &mdash; &#8377;95,000
+            </a>
+          </article>
+
+          <!-- 5. Super Elite Wedding Package -->
+          <article class="package-card package-card--wide package-card--super" id="pkg-super-elite">
+            <span class="package-card__badge">Grand Cinema</span>
+            <div class="package-card__head">
+              <span class="package-card__tier">Package 05 &middot; Ultimate</span>
+              <h3 class="package-card__name">Super Elite</h3>
+              <p class="package-card__mrp">
+                <span class="package-card__mrp-label">Package Price:</span>
+                <s>&#8377;1,40,000/-</s>
+                <span class="package-card__save">Save &#8377;20,000</span>
+              </p>
+              <p class="package-card__offer-label">Special Offer</p>
+              <p class="package-card__price">&#8377;1,20,000<span class="package-card__slash">/-</span></p>
+              <span class="package-card__funcs">Haldi &middot; Mehndi &middot; Wedding</span>
+            </div>
+            <p class="package-card__group-label">Services Included</p>
+            <ul class="package-card__list package-card__list--cols">
+              <li>Photography + Videography</li>
+              <li>Candid Shoot</li>
+              <li>Cinematic Shoot</li>
+              <li>Drone Shoot</li>
+              <li>Minibook + Table Calendar</li>
+              <li>Video Film within 64GB Pendrive</li>
+              <li>5 Instagram Reels</li>
+              <li>60 Sheet Album &amp; Design + Printing</li>
+              <li>4K Video Film (Teaser + Highlight)</li>
+              <li>LED Wall (Screen) + Crane</li>
+            </ul>
+            <div class="package-card__gifts">
+              <p class="package-card__gifts-title">Complimentary Gifts</p>
+              <ul class="package-card__gifts-row">
+                <li>20&times;30 Couple Photo Frame</li>
+                <li>Pillow + Mug</li>
+                <li>Invitation Card + Video</li>
+              </ul>
+            </div>
+            <a
+              href="#contact"
+              class="btn btn--gold btn--block package-cta"
+              data-package="Super Elite Wedding Package (₹1,20,000)"
+            >
+              Book Super Elite &mdash; &#8377;1,20,000
+            </a>
+          </article>
+        </div>
+      </div>
+
+      <p class="pkg-modal__note">
+        Swipe left/right or tap any tier above. Custom 1-day or Pre-Wedding quote? Message <strong>+91 7651841247</strong>.
+      </p>
+    </div>
   </div>
 
   <!-- Quick Popup Booking Modal (Opens on any Book tap) -->
