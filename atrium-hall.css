@@ -6,6 +6,7 @@
 
 .ah-section {
   position: relative;
+  scroll-margin-top: 72px;
   padding: clamp(3.5rem, 6vw, 5.25rem) 0 clamp(2.5rem, 4vw, 3.5rem);
   background:
     radial-gradient(ellipse 70% 50% at 50% 0%, rgba(214, 177, 106, 0.08), transparent 72%),

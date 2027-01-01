@@ -273,6 +273,14 @@ code {
   max-width: 580px;
 }
 
+.portfolio-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 0.85rem;
+}
+
 /* ==========================================================================
    Header & Navigation
    ========================================================================== */
@@ -362,13 +370,13 @@ code {
 .nav-desktop {
   display: none;
   align-items: center;
-  gap: 1.05rem;
+  gap: 0.82rem;
 }
 
 .nav-link {
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 500;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--text-muted);
@@ -376,14 +384,14 @@ code {
   transition: color 0.25s var(--ease);
 }
 
-@media (min-width: 1220px) {
+@media (min-width: 1260px) {
   .nav-desktop {
-    gap: 1.55rem;
+    gap: 1.45rem;
   }
 
   .nav-link {
-    font-size: 0.76rem;
-    letter-spacing: 0.12em;
+    font-size: 0.75rem;
+    letter-spacing: 0.11em;
   }
 }
 
