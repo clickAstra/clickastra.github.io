@@ -30,14 +30,18 @@
     { sel: ".kpi-card", max: 5.5, rx: 13, ry: 4.0, z: 68, preserve: true, glare: true },
     { sel: ".panel-card", max: 1.6, rx: 5, ry: 0, z: 30, preserve: true, glare: false },
     { sel: ".pkg-mgr-card", max: 4.0, rx: 11, ry: 3.5, z: 64, preserve: true, glare: true },
-    { sel: ".booking-item", max: 2.8, rx: 8, ry: 2.0, z: 48, preserve: true, glare: true }
+    { sel: ".booking-item", max: 2.8, rx: 8, ry: 2.0, z: 48, preserve: true, glare: true },
+    { sel: ".wt-tile", max: 6.5, rx: 14, ry: 4.5, z: 82, preserve: true, glare: true },
+    { sel: ".wt-story-card", max: 4.5, rx: 9, ry: 3.0, z: 54, preserve: true, glare: true },
+    { sel: ".wt-blog-card", max: 4.0, rx: 8, ry: 2.5, z: 46, preserve: true, glare: true },
+    { sel: ".wt-rev-card", max: 4.0, rx: 8, ry: 2.5, z: 44, preserve: true, glare: true }
   ];
 
   const tracked = [];
 
   function enhanceCard(el, rule, idxInGroup) {
     if (!el || el.dataset.s3dInit === "1") return;
-    if (el.closest(".modal, .book-modal, .pkg-modal, .rp-modal, #ahStage, #pkgSpotlight")) return;
+    if (el.closest(".modal, .book-modal, .pkg-modal, .rp-modal, .wt-modal, #ahStage, #pkgSpotlight")) return;
     el.dataset.s3dInit = "1";
     el.classList.add("s3d-card", "is-settled");
     if (rule.preserve) el.classList.add("s3d-depth");
@@ -438,7 +442,9 @@
       ".gg-pill", ".gg-btn", ".tab-btn", ".s3d-tab-btn", ".s3d-deck-nav",
       ".s3d-deck-pill", ".dk-toggle", ".menu-toggle",
       ".pkg-modal__tab", ".pkg-modal__nav", ".pkg-modal__compare",
-      ".i18n-btn", ".i18n-choice", ".i18n-drawer-btn"
+      ".i18n-btn", ".i18n-choice", ".i18n-drawer-btn",
+      ".nav-explore-btn", ".wt-drawer-item", ".wt-cat__head", ".wt-sub-link",
+      ".wt-tile", ".wt-tab-btn", ".wt-chip", ".wt-star-btn", ".btn-google"
     ].join(",");
 
     const TACTILE_SEL = SELF_HOST_SEL + ", .nav-link, .mobile-drawer__link, .link-arrow, .contact-card, .gh-news a, .gh-chapters a, .brand, .header-avatar";

@@ -1,0 +1,926 @@
+/* ==========================================================================
+   ClickAstra Studio & Films — Wedding Suite, Categorized Drawer & 3D Tools
+   Obsidian (#09090B) + Burnished Champagne Gold (#D6B16A)
+   Supports interactive Drawer Accordions, Wedding Genie, Digital E-Invites
+   (HTML5 Canvas PNG export), Real Weddings, Blogs, Reviews & Legal Modals.
+   ========================================================================== */
+
+/* ---------- Header Explore Tools Pill (Desktop + Tablet) ---------- */
+.nav-explore-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.48rem 0.92rem;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 177, 106, 0.34);
+  background: linear-gradient(155deg, rgba(28, 24, 19, 0.9), rgba(14, 13, 15, 0.94));
+  color: var(--gold-light);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.18), 0 8px 22px rgba(0, 0, 0, 0.4);
+  transition: transform 0.25s var(--ease), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.nav-explore-btn:hover {
+  border-color: var(--gold-light);
+  box-shadow: 0 10px 26px rgba(214, 177, 106, 0.24), inset 0 1px 0 rgba(255, 244, 214, 0.3);
+}
+
+.nav-explore-btn__spark {
+  color: var(--gold-light);
+  font-size: 0.8rem;
+}
+
+@media (max-width: 1179px) {
+  .nav-explore-btn {
+    display: none;
+  }
+}
+
+/* ---------- Upgraded WedMeGood-Style Categorized Drawer (Mobile & Desktop) ---------- */
+.mobile-drawer {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: auto;
+  width: min(100vw, 410px);
+  max-height: calc(100svh - 76px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background:
+    radial-gradient(ellipse 90% 35% at 50% 0%, rgba(214, 177, 106, 0.12), transparent 72%),
+    rgba(10, 10, 13, 0.98);
+  -webkit-backdrop-filter: blur(26px);
+  backdrop-filter: blur(26px);
+  border-left: 1px solid rgba(214, 177, 106, 0.24);
+  border-bottom: 1px solid rgba(214, 177, 106, 0.22);
+  border-bottom-left-radius: 22px;
+  box-shadow: -20px 28px 70px rgba(0, 0, 0, 0.78);
+  padding: 1rem 1.05rem 1.85rem;
+  z-index: 95;
+  animation: wtDrawerIn 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (max-width: 520px) {
+  .mobile-drawer {
+    left: 0;
+    width: 100vw;
+    border-left: none;
+    border-radius: 0 0 22px 22px;
+  }
+}
+
+@media (min-width: 1180px) {
+  .mobile-drawer {
+    display: block;
+    top: 100%;
+    max-height: calc(100svh - 76px);
+  }
+
+  .mobile-drawer[hidden] {
+    display: none !important;
+  }
+}
+
+@keyframes wtDrawerIn {
+  from { opacity: 0; transform: translate3d(18px, -6px, 0) scale(0.98); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+.wt-drawer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.65rem 0.75rem;
+  margin-bottom: 0.85rem;
+  border-radius: 16px;
+  background: linear-gradient(155deg, rgba(28, 24, 19, 0.92), rgba(15, 14, 17, 0.95));
+  border: 1px solid rgba(214, 177, 106, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.14);
+}
+
+.wt-drawer-auth {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--text);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.wt-drawer-auth__ic {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, rgba(214, 177, 106, 0.28), rgba(163, 116, 45, 0.18));
+  border: 1px solid rgba(214, 177, 106, 0.5);
+  color: var(--gold-light);
+}
+
+.wt-drawer-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
+  font-size: 1.15rem;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.wt-drawer-close:hover {
+  color: var(--gold-light);
+  border-color: var(--gold-light);
+}
+
+.wt-drawer-sec-label {
+  margin: 0.95rem 0 0.45rem;
+  padding: 0 0.25rem;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.wt-cat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.wt-cat {
+  border-radius: 14px;
+  border: 1px solid rgba(214, 177, 106, 0.16);
+  background: rgba(20, 19, 23, 0.78);
+  overflow: hidden;
+  transition: border-color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.wt-cat.is-open {
+  border-color: rgba(214, 177, 106, 0.44);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 22px rgba(214, 177, 106, 0.12);
+}
+
+.wt-cat__head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.72rem 0.85rem;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.wt-cat__left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.72rem;
+}
+
+.wt-cat__ic {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: rgba(214, 177, 106, 0.11);
+  border: 1px solid rgba(214, 177, 106, 0.25);
+  color: var(--gold-light);
+  flex-shrink: 0;
+}
+
+.wt-cat__chev {
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+  transition: transform 0.26s var(--ease), color 0.24s ease;
+}
+
+.wt-cat.is-open .wt-cat__chev {
+  transform: rotate(180deg);
+  color: var(--gold-light);
+}
+
+.wt-cat__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.15rem 0.75rem 0.75rem 3.1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.wt-cat__body[hidden] {
+  display: none;
+}
+
+.wt-sub-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.44rem 0.55rem;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.wt-sub-link:hover {
+  background: rgba(214, 177, 106, 0.12);
+  color: var(--gold-light);
+  transform: translateX(3px);
+}
+
+/* Direct Feature Rows inside Drawer */
+.wt-drawer-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  margin-top: 0.2rem;
+}
+
+.wt-drawer-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.68rem 0.8rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(18, 17, 21, 0.72);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+}
+
+.wt-drawer-item:hover {
+  border-color: rgba(214, 177, 106, 0.4);
+  background: rgba(214, 177, 106, 0.09);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.wt-drawer-item__left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.wt-pill-tag {
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f3dcab, #d6b16a);
+  color: #151008;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.wt-drawer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 0.9rem;
+  padding: 0.95rem 0.3rem 0.3rem;
+  margin-top: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.wt-drawer-legal button,
+.wt-drawer-legal a {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--text-dim);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.wt-drawer-legal button:hover,
+.wt-drawer-legal a:hover {
+  color: var(--gold-light);
+  text-decoration: underline;
+}
+
+/* ---------- Compact 3D Illuminated "Wedding Concierge Suite" Bar on Page ---------- */
+.wt-suite-sec {
+  padding: clamp(2.1rem, 3.6vw, 3.2rem) 0;
+}
+
+.wt-suite-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  perspective: 1200px;
+}
+
+@media (max-width: 980px) {
+  .wt-suite-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .wt-suite-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.7rem;
+  }
+}
+
+.wt-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: clamp(1rem, 2.2vw, 1.35rem);
+  border-radius: 18px;
+  border: 1px solid rgba(214, 177, 106, 0.28);
+  background:
+    radial-gradient(circle at 88% 14%, rgba(214, 177, 106, 0.16), transparent 48%),
+    linear-gradient(155deg, rgba(28, 24, 19, 0.94), rgba(13, 12, 16, 0.98));
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.22),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.5),
+    0 20px 44px rgba(0, 0, 0, 0.52);
+  transition: transform 0.28s var(--ease), border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.wt-tile::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: radial-gradient(240px circle at 50% 0%, rgba(242, 198, 114, 0.18), transparent 65%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.wt-tile:hover {
+  transform: translateY(-4px);
+  border-color: rgba(236, 210, 155, 0.62);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 248, 224, 0.36),
+    0 28px 56px rgba(0, 0, 0, 0.68),
+    0 0 32px rgba(214, 177, 106, 0.24);
+}
+
+.wt-tile:hover::after {
+  opacity: 1;
+}
+
+.wt-tile__top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.wt-tile__ic {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, rgba(214, 177, 106, 0.26), rgba(163, 116, 45, 0.16));
+  border: 1px solid rgba(214, 177, 106, 0.45);
+  color: var(--gold-light);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.38);
+}
+
+.wt-tile__badge {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.18rem 0.52rem;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 177, 106, 0.35);
+  color: var(--gold-light);
+  background: rgba(214, 177, 106, 0.08);
+}
+
+.wt-tile__title {
+  margin: 0.2rem 0 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.18rem, 2.2vw, 1.48rem);
+  font-weight: 500;
+  line-height: 1.12;
+  color: var(--text);
+}
+
+.wt-tile__sub {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.wt-tile__cta {
+  margin-top: auto;
+  padding-top: 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+}
+
+/* ---------- Wedding Suite Workspace Modal ---------- */
+.wt-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  display: grid;
+  place-items: center;
+  padding: clamp(0.65rem, 2.4vw, 1.5rem);
+}
+
+.wt-modal[hidden] {
+  display: none !important;
+}
+
+.wt-modal__backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 4, 7, 0.86);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+.wt-modal__card {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 920px);
+  max-height: 91svh;
+  overflow-y: auto;
+  border-radius: 24px;
+  border: 1px solid rgba(236, 210, 155, 0.34);
+  background:
+    radial-gradient(ellipse 75% 40% at 50% 0%, rgba(214, 177, 106, 0.14), transparent 72%),
+    linear-gradient(165deg, #161414 0%, #0b0b0e 100%);
+  padding: clamp(1.15rem, 3vw, 2rem);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 224, 0.24),
+    0 34px 90px rgba(0, 0, 0, 0.85),
+    0 0 46px rgba(214, 177, 106, 0.14);
+  animation: wtModalRise 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes wtModalRise {
+  from { opacity: 0; transform: perspective(900px) translateY(20px) rotateX(6deg) scale(0.96); }
+  to { opacity: 1; transform: perspective(900px) translateY(0) rotateX(0) scale(1); }
+}
+
+.wt-modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding-right: 2.5rem;
+}
+
+.wt-modal__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.65rem, 3.6vw, 2.3rem);
+  font-weight: 500;
+}
+
+.wt-modal__title em {
+  color: var(--gold-light);
+  font-style: italic;
+}
+
+.wt-modal__close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(214, 177, 106, 0.36);
+  background: rgba(15, 14, 16, 0.92);
+  color: var(--gold-light);
+  font-size: 1.35rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.wt-modal__tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.45rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 0.35rem;
+  margin-bottom: 1.15rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.wt-modal__tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.wt-tab-btn {
+  flex-shrink: 0;
+  padding: 0.5rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 177, 106, 0.24);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.22s ease;
+}
+
+.wt-tab-btn.is-active {
+  background: linear-gradient(135deg, #f3dcab, #d6b16a 55%, #a3742d);
+  color: #141008;
+  border-color: transparent;
+  box-shadow: 0 8px 22px rgba(214, 177, 106, 0.28);
+}
+
+/* ---------- Wedding Genie Grid ---------- */
+.wt-genie-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 1.25rem;
+}
+
+@media (max-width: 780px) {
+  .wt-genie-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.wt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.wt-chip {
+  padding: 0.46rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 177, 106, 0.28);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.wt-chip.is-on {
+  background: rgba(214, 177, 106, 0.2);
+  border-color: var(--gold-light);
+  color: var(--gold-light);
+  box-shadow: 0 0 16px rgba(214, 177, 106, 0.24);
+}
+
+.wt-range-wrap {
+  margin: 0.75rem 0 1rem;
+}
+
+.wt-range-wrap input[type="range"] {
+  width: 100%;
+  accent-color: #d6b16a;
+  cursor: pointer;
+}
+
+.wt-genie-result {
+  padding: 1.25rem;
+  border-radius: 18px;
+  border: 1px solid rgba(236, 210, 155, 0.42);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(214, 177, 106, 0.18), transparent 55%),
+    rgba(18, 16, 15, 0.96);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), 0 0 28px rgba(214, 177, 106, 0.14);
+}
+
+.wt-genie-pkg {
+  margin: 0.35rem 0;
+  font-family: var(--font-serif);
+  font-size: 1.85rem;
+  color: var(--gold-light);
+}
+
+.wt-genie-price {
+  font-family: var(--font-brand);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.wt-genie-list {
+  margin: 0.85rem 0 1.1rem;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  font-size: 0.84rem;
+  color: rgba(246, 241, 231, 0.88);
+}
+
+.wt-genie-list li::before {
+  content: "✦ ";
+  color: var(--gold-light);
+}
+
+/* ---------- Digital E-Invite Maker & Live 3D Card Preview ---------- */
+.wt-invite-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (max-width: 780px) {
+  .wt-invite-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.wt-invite-preview {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  max-width: 360px;
+  width: 100%;
+  margin: 0 auto;
+  border-radius: 18px;
+  padding: 1.65rem 1.3rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.5rem;
+  border: 1.5px solid rgba(236, 210, 155, 0.55);
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.72), 0 0 36px rgba(214, 177, 106, 0.18);
+  transition: background 0.35s ease;
+  overflow: hidden;
+}
+
+.wt-invite-preview::before {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border: 1px solid rgba(236, 210, 155, 0.42);
+  border-radius: 12px;
+  pointer-events: none;
+}
+
+.wt-invite-preview[data-theme="obsidian"] {
+  background: radial-gradient(circle at 50% 25%, rgba(214, 177, 106, 0.24), #0c0b0e 70%);
+}
+
+.wt-invite-preview[data-theme="emerald"] {
+  background: radial-gradient(circle at 50% 25%, rgba(214, 177, 106, 0.22), #091d16 74%);
+}
+
+.wt-invite-preview[data-theme="crimson"] {
+  background: radial-gradient(circle at 50% 25%, rgba(214, 177, 106, 0.25), #280a10 74%);
+}
+
+.wt-inv-event {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+}
+
+.wt-inv-monogram {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(236, 210, 155, 0.55);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  color: var(--gold-light);
+  margin: 0.25rem 0;
+}
+
+.wt-inv-names {
+  margin: 0.2rem 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.65rem, 4vw, 2.2rem);
+  font-weight: 500;
+  line-height: 1.15;
+  color: #f9f3e7;
+}
+
+.wt-inv-amp {
+  display: block;
+  font-style: italic;
+  color: var(--gold-light);
+  font-size: 0.72em;
+}
+
+.wt-inv-meta {
+  font-size: 0.84rem;
+  color: rgba(246, 241, 231, 0.88);
+  line-height: 1.5;
+  margin-top: 0.45rem;
+}
+
+.wt-inv-foot {
+  margin-top: 0.7rem;
+  font-size: 0.64rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(214, 177, 106, 0.78);
+}
+
+/* ---------- Real Weddings & Blogs Cards Grid ---------- */
+.wt-stories-grid,
+.wt-blogs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.wt-story-card,
+.wt-blog-card {
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(214, 177, 106, 0.22);
+  background: rgba(18, 17, 21, 0.9);
+  display: flex;
+  flex-direction: column;
+}
+
+.wt-story-card img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+.wt-story-card__body,
+.wt-blog-card {
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.wt-story-card h3,
+.wt-blog-card h3 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.32rem;
+  font-weight: 500;
+}
+
+.wt-story-card p,
+.wt-blog-card p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+/* ---------- Reviews & Star Rating ---------- */
+.wt-reviews-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 0.95rem 1.15rem;
+  border-radius: 16px;
+  background: rgba(214, 177, 106, 0.08);
+  border: 1px solid rgba(214, 177, 106, 0.28);
+  margin-bottom: 1rem;
+}
+
+.wt-rating-num {
+  font-family: var(--font-serif);
+  font-size: 2.1rem;
+  color: var(--gold-light);
+  line-height: 1;
+}
+
+.wt-stars {
+  display: inline-flex;
+  gap: 0.3rem;
+}
+
+.wt-star-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid rgba(214, 177, 106, 0.28);
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(255, 255, 255, 0.3);
+  font-size: 1.15rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.wt-star-btn.is-lit {
+  color: #f3c46b;
+  border-color: var(--gold-light);
+  background: rgba(214, 177, 106, 0.16);
+}
+
+.wt-reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1.25rem;
+}
+
+.wt-rev-card {
+  padding: 0.95rem;
+  border-radius: 14px;
+  border: 1px solid rgba(214, 177, 106, 0.2);
+  background: rgba(18, 17, 21, 0.88);
+}
+
+.wt-rev-stars {
+  color: #f3c46b;
+  font-size: 0.88rem;
+  letter-spacing: 0.08em;
+}
+
+.wt-rev-text {
+  margin: 0.45rem 0 0.6rem;
+  font-size: 0.84rem;
+  color: rgba(246, 241, 231, 0.9);
+  line-height: 1.5;
+}
+
+.wt-rev-author {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* ---------- Legal Pane ---------- */
+.wt-legal-box {
+  padding: 1.1rem 1.2rem;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(15, 14, 18, 0.86);
+  font-size: 0.86rem;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+
+.wt-legal-box h4 {
+  margin: 1rem 0 0.35rem;
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  color: var(--gold-light);
+}
+
+.wt-legal-box h4:first-child {
+  margin-top: 0;
+}

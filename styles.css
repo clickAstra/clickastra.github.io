@@ -542,8 +542,7 @@ code {
     display: inline-flex;
   }
 
-  .menu-toggle,
-  .mobile-drawer {
+  .menu-toggle {
     display: none !important;
   }
 }

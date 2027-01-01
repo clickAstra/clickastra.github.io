@@ -335,3 +335,141 @@ window.CLICKASTRA_I18N_DATA.ml = {
   "Sign In": "സൈൻ ഇൻ",
   "Create Account": "അക്കൗണ്ട് തുടങ്ങുക"
 };
+
+(() => {
+  const EXTRA = {
+    hi: {
+      "Wedding Categories": "शादी की श्रेणियां",
+      "Wedding Tools & Explore": "वेडिंग टूल्स और मेनू",
+      "Photographers & Cinema": "फोटोग्राफर और सिनेमा",
+      "Haldi, Mehndi & Rituals": "हल्दी, मेहंदी और रस्में",
+      "Planning, Decor & Venues": "प्लानिंग, डेकोर और स्थान",
+      "Packages, Bridal & Music Prep": "पैकेज, ब्राइडल और संगीत तैयारी",
+      "Photos & Portfolio": "तस्वीरें और पोर्टफोलियो",
+      "Real Weddings": "रियल वेडिंग कहानियां",
+      "Real Weddings & Blogs": "रियल वेडिंग और ब्लॉग",
+      "Blogs & Guides": "ब्लॉग और गाइड",
+      "Blogs & Checklist": "ब्लॉग और चेकलिस्ट",
+      "My Bookings": "मेरी बुकिंग",
+      "E-Invites": "डिजिटल ई-कार्ड",
+      "Digital E-Invites": "डिजिटल ई-आमंत्रण",
+      "Wedding Genie": "वेडिंग जिनी",
+      "Smart Wedding Genie": "स्मार्ट वेडिंग जिनी",
+      "Smart Wedding Tools": "स्मार्ट वेडिंग टूल्स",
+      "Write a Review": "रिव्यू लिखें",
+      "Couple Reviews": "ग्राहकों की राय",
+      "Terms & Conditions": "नियम और शर्तें",
+      "Privacy Policy": "गोपनीयता नीति",
+      "Terms & Privacy": "नियम और गोपनीयता",
+      "Contact Us": "संपर्क करें",
+      "Sign In / Sign Up": "लॉगिन / नया खाता",
+      "Partner Studio": "पार्टनर स्टूडियो",
+      "Email ID or Mobile Number": "ईमेल ID या मोबाइल नंबर",
+      "Or Continue With": "या इसके साथ जारी रखें",
+      "Continue with Google": "Google से जारी रखें",
+      "WhatsApp Client Button (2-Chat Trial Only)": "व्हाट्सएप क्लाइंट बटन (सिर्फ 2 चैट ट्रायल)",
+      "Unlimited WhatsApp Client Chats": "अनलिमिटेड व्हाट्सएप क्लाइंट चैट",
+      "Create Studio ID (Basic Trial)": "स्टूडियो ID बनाएं (बेसिक ट्रायल)"
+    },
+    bns: {
+      "Wedding Categories": "ब्याह की श्रेणी",
+      "Wedding Tools & Explore": "ब्याह के टूल्स",
+      "Real Weddings": "असली ब्याह कहानियां",
+      "Real Weddings & Blogs": "ब्याह कहानियां और ब्लॉग",
+      "Blogs & Guides": "ब्लॉग और गाइड",
+      "My Bookings": "मेरी बुकिंग",
+      "E-Invites": "डिजिटल ई-कार्ड",
+      "Digital E-Invites": "डिजिटल ई-निमंत्रण",
+      "Wedding Genie": "ब्याह जिनी",
+      "Smart Wedding Tools": "स्मार्ट ब्याह टूल्स",
+      "Write a Review": "रिव्यू लिखो",
+      "Terms & Conditions": "नियम और शर्तें",
+      "Privacy Policy": "प्राइवेसी नीति",
+      "Contact Us": "संपर्क करो",
+      "Sign In / Sign Up": "लॉगिन / नया खाता",
+      "Partner Studio": "पार्टनर स्टूडियो",
+      "Email ID or Mobile Number": "ईमेल या मोबाइल नंबर",
+      "Continue with Google": "Google से जुड़ो",
+      "WhatsApp Client Button (2-Chat Trial Only)": "व्हाट्सएप बटन (सिर्फ 2 क्लाइंट ट्रायल)",
+      "Unlimited WhatsApp Client Chats": "अनलिमिटेड व्हाट्सएप क्लाइंट चैट",
+      "Create Studio ID (Basic Trial)": "स्टूडियो ID बनाओ (बेसिक ट्रायल)"
+    },
+    bho: {
+      "Wedding Categories": "बियाह के श्रेणी",
+      "Real Weddings": "असली बियाह",
+      "Real Weddings & Blogs": "बियाह आ ब्लॉग",
+      "Blogs & Guides": "ब्लॉग आ गाइड",
+      "My Bookings": "हमार बुकिंग",
+      "E-Invites": "डिजिटल ई-कार्ड",
+      "Digital E-Invites": "डिजिटल निमंत्रण",
+      "Wedding Genie": "वेडिंग जिनी",
+      "Smart Wedding Tools": "स्मार्ट बियाह टूल्स",
+      "Write a Review": "रिव्यू लिखीं",
+      "Terms & Conditions": "नियम आ शर्त",
+      "Privacy Policy": "गोपनीयता नीति",
+      "Contact Us": "संपर्क करीं",
+      "Sign In / Sign Up": "लॉगिन / खाता खोलीं",
+      "Email ID or Mobile Number": "ईमेल भा मोबाइल नंबर",
+      "Continue with Google": "Google से जुड़ीं",
+      "WhatsApp Client Button (2-Chat Trial Only)": "व्हाट्सएप बटन (खाली 2 चैट ट्रायल)",
+      "Unlimited WhatsApp Client Chats": "अनलिमिटेड व्हाट्सएप चैट",
+      "Create Studio ID (Basic Trial)": "स्टूडियो ID बनाईं (बेसिक ट्रायल)"
+    },
+    pa: {
+      "Wedding Categories": "ਵਿਆਹ ਸ਼੍ਰੇਣੀਆਂ",
+      "Real Weddings": "ਅਸਲੀ ਵਿਆਹ",
+      "Real Weddings & Blogs": "ਵਿਆਹ ਅਤੇ ਬਲੌਗ",
+      "Blogs & Guides": "ਬਲੌਗ ਅਤੇ ਗਾਈਡ",
+      "My Bookings": "ਮੇਰੀਆਂ ਬੁਕਿੰਗਾਂ",
+      "E-Invites": "ਈ-ਸੱਦਾ ਪੱਤਰ",
+      "Digital E-Invites": "ਡਿਜੀਟਲ ਈ-ਕਾਰਡ",
+      "Wedding Genie": "ਵੈਡਿੰਗ ਜਿਨੀ",
+      "Write a Review": "ਰੀਵਿਊ ਲਿਖੋ",
+      "Terms & Conditions": "ਨਿਯਮ ਅਤੇ ਸ਼ਰਤਾਂ",
+      "Privacy Policy": "ਪਰਦੇਦਾਰੀ ਨੀਤੀ",
+      "Contact Us": "ਸੰਪਰਕ ਕਰੋ",
+      "Sign In / Sign Up": "ਸਾਈਨ ਇਨ / ਖਾਤਾ",
+      "Continue with Google": "Google ਨਾਲ ਜਾਰੀ ਰੱਖੋ",
+      "WhatsApp Client Button (2-Chat Trial Only)": "ਵਟਸਐਪ ਬਟਨ (ਸਿਰਫ਼ 2 ਚੈਟ ਟ੍ਰਾਇਲ)",
+      "Unlimited WhatsApp Client Chats": "ਅਸੀਮਤ ਵਟਸਐਪ ਕਲਾਇੰਟ ਚੈਟ",
+      "Create Studio ID (Basic Trial)": "ਸਟੂਡੀਓ ID ਬਣਾਓ"
+    },
+    ta: {
+      "Wedding Categories": "திருமண வகைகள்",
+      "Real Weddings": "உண்மைத் திருமணங்கள்",
+      "Blogs & Guides": "வழிகாட்டிகள்",
+      "My Bookings": "என் முன்பதிவுகள்",
+      "E-Invites": "மின் அழைப்பிதழ்",
+      "Wedding Genie": "வெட்டிங் ஜீனி",
+      "Write a Review": "மதிப்பாய்வு எழுதுக",
+      "Continue with Google": "Google மூலம் தொடரவும்"
+    },
+    te: {
+      "Wedding Categories": "వివాహ విభాగాలు",
+      "Real Weddings": "నిజమైన పెళ్లిళ్లు",
+      "Blogs & Guides": "బ్లాగులు & గైడ్లు",
+      "My Bookings": "నా బుకింగ్‌లు",
+      "E-Invites": "ఈ-ఇన్వైట్లు",
+      "Wedding Genie": "వెడ్డింగ్ జీనీ",
+      "Write a Review": "సమీక్ష రాయండి",
+      "Continue with Google": "Google తో కొనసాగండి"
+    },
+    mr: {
+      "Wedding Categories": "विवाह श्रेणी",
+      "Real Weddings": "रिअल वेडिंग्ज",
+      "Blogs & Guides": "ब्लॉग आणि मार्गदर्शन",
+      "My Bookings": "माझी बुकिंग",
+      "E-Invites": "डिजिटल ई-कार्ड",
+      "Wedding Genie": "वेडिंग जिनी",
+      "Write a Review": "रिव्ह्यू लिहा",
+      "Terms & Conditions": "अटी व शर्ती",
+      "Privacy Policy": "गोपनीयता धोरण",
+      "Continue with Google": "Google ने सुरू ठेवा"
+    }
+  };
+  Object.keys(EXTRA).forEach((code) => {
+    if (window.CLICKASTRA_I18N_DATA && window.CLICKASTRA_I18N_DATA[code]) {
+      Object.assign(window.CLICKASTRA_I18N_DATA[code], EXTRA[code]);
+    }
+  });
+})();

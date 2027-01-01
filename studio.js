@@ -14,6 +14,8 @@
   const LOCAL_KEY = "clickastra_studio_saas_local_v1";
   const POSTS_KEY = "clickastra_studio_posts_v1";
   const META_KEY = "clickastra_studio_meta_v1";
+  const WA_TRIAL_KEY = "clickastra_wa_trial_v1";
+  const MAX_BASIC_WA_TRIALS = 2;
 
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const formatINR = (n) => "₹" + new Intl.NumberFormat("en-IN").format(Number(n) || 0);
@@ -234,6 +236,25 @@
       return all.filter((p) => p.studio_id === studioId);
     } catch { return []; }
   }
+  function readWaTrials(studioId) {
+    try {
+      const map = JSON.parse(window.localStorage.getItem(WA_TRIAL_KEY) || "{}") || {};
+      return Array.isArray(map[studioId]) ? map[studioId] : [];
+    } catch { return []; }
+  }
+  function recordWaTrial(studioId, clientKey) {
+    try {
+      const map = JSON.parse(window.localStorage.getItem(WA_TRIAL_KEY) || "{}") || {};
+      const list = Array.isArray(map[studioId]) ? map[studioId] : [];
+      if (!list.includes(clientKey)) {
+        if (list.length >= MAX_BASIC_WA_TRIALS) return list;
+        list.push(clientKey);
+        map[studioId] = list;
+        window.localStorage.setItem(WA_TRIAL_KEY, JSON.stringify(map));
+      }
+      return list;
+    } catch { return []; }
+  }
   function savePost(post) {
     try {
       const all = JSON.parse(window.localStorage.getItem(POSTS_KEY) || "[]") || [];
@@ -282,7 +303,7 @@
     if (myStudio.sub_status === "active") return !myStudio.valid_until || new Date(`${myStudio.valid_until}T23:59:59`) >= now;
     return false;
   };
-  const isPro = () => isSubActive() && (myStudio?.plan === "pro" || myStudio?.slug === "clickastra" || useLocalMode);
+  const isPro = () => isSubActive() && (myStudio?.plan === "pro" || myStudio?.slug === "clickastra");
   const monthBookingsCount = () => {
     const ms = new Date();
     ms.setDate(1);
@@ -420,13 +441,12 @@
     const active = isSubActive();
     const pro = isPro();
     const mCount = monthBookingsCount();
+    const waUsed = readWaTrials(myStudio.id).length;
     renderAvatar(document.getElementById("stDashLogo"), myStudio.logo_url, myStudio.studio_name);
     document.getElementById("stDashHandle").textContent = `@${myStudio.slug || "studio"}`;
-    document.getElementById("stPlanBadge").textContent = useLocalMode
-      ? "Local Profile"
-      : pro
-      ? "Pro · ₹100/mo"
-      : "Basic · ₹50/mo";
+    document.getElementById("stPlanBadge").textContent = pro
+      ? (myStudio.slug === "clickastra" ? "Flagship Studio" : "Pro · ₹100/mo")
+      : (useLocalMode ? "Basic Trial (Local)" : "Basic · ₹50/mo");
     document.getElementById("stStatPosts").textContent = String(myPosts.length);
     document.getElementById("stStatBookings").textContent = String(myBookings.length);
     document.getElementById("stStatPackages").textContent = String(myPackages.length);
@@ -441,19 +461,21 @@
     const banner = document.getElementById("subBanner");
     banner.classList.toggle("sub-banner--expired", !active);
     if (useLocalMode) {
-      document.getElementById("subBannerTitle").textContent = `${myStudio.studio_name} Profile Active (Local Mode)`;
-      document.getElementById("subBannerSub").textContent = "Your profile photo, posts, bio & bookings are saved locally. Run supabase-saas-migration.sql for multi-device Cloud login.";
+      document.getElementById("subBannerTitle").textContent = `${myStudio.studio_name} — ${pro ? "Pro Plan" : "Basic Trial"} (Local Profile)`;
+      document.getElementById("subBannerSub").textContent = pro
+        ? "Unlimited bookings & WhatsApp client chats active locally."
+        : `Bookings: ${mCount}/10 this mo · WhatsApp Client Trial: ${waUsed}/${MAX_BASIC_WA_TRIALS} used. Upgrade to Pro (₹100/mo) for unlimited!`;
     } else if (!active) {
       document.getElementById("subBannerTitle").textContent = "Subscription Ended — Renew to Add/Edit Bookings";
       document.getElementById("subBannerSub").textContent = "Choose Basic (₹50/month) or Pro (₹100/month) in Plan & Billing.";
     } else if (myStudio.sub_status === "trial") {
-      document.getElementById("subBannerTitle").textContent = `7-Day Free Trial Active (ends ${formatDate(myStudio.trial_ends_at)})`;
-      document.getElementById("subBannerSub").textContent = `Basic Trial: ${mCount} / 10 bookings used this month.`;
+      document.getElementById("subBannerTitle").textContent = `7-Day Basic Free Trial Active (ends ${formatDate(myStudio.trial_ends_at)})`;
+      document.getElementById("subBannerSub").textContent = `Bookings: ${mCount}/10 · WhatsApp Client Trial: ${waUsed}/${MAX_BASIC_WA_TRIALS} chats used. Pro (₹100/mo) unlocks unlimited.`;
     } else {
       document.getElementById("subBannerTitle").textContent = `${pro ? "Pro Studio (₹100/mo)" : "Basic Studio (₹50/mo)"} — Active until ${formatDate(myStudio.valid_until)}`;
       document.getElementById("subBannerSub").textContent = pro
-        ? "Unlimited bookings, custom packages, CSV export & shareable link unlocked."
-        : `Monthly usage: ${mCount} / 10 bookings.`;
+        ? "Unlimited bookings, Unlimited WhatsApp chats, custom packages, CSV export & shareable link unlocked."
+        : `Monthly usage: ${mCount}/10 bookings · WhatsApp Trial: ${waUsed}/${MAX_BASIC_WA_TRIALS} chats used (Upgrade ₹100/mo for Unlimited).`;
     }
     const meterWrap = document.getElementById("usageMeterWrap");
     if (!pro) {
@@ -519,12 +541,24 @@
       return;
     }
     const pro = isPro();
+    const waTrials = readWaTrials(myStudio.id);
+    const waLeft = Math.max(0, MAX_BASIC_WA_TRIALS - waTrials.length);
     box.innerHTML = filtered.map((b) => {
       const price = Number(b.package_price) || 0;
       const a = Number(b.advance_paid) || 0;
       const rem = Math.max(0, price - a);
       const wa = waPhone(b.client_phone);
       const gal = pro ? safeUrl(b.gallery_url) : "";
+      const cKey = String(b.id || wa);
+      const waUnlocked = waTrials.includes(cKey);
+      const waText = `Namaste ${b.client_name}! Update from ${myStudio.studio_name} for your ${b.event_type} on ${formatDate(b.event_date)}. Status: ${String(b.status || "").toUpperCase()}, Balance: ${formatINR(rem)}.`;
+      const waBtnHtml = !wa
+        ? ""
+        : pro
+        ? `<a href="https://wa.me/${esc(wa)}?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--sm">WhatsApp Client</a>`
+        : waUnlocked || waLeft > 0
+        ? `<a href="https://wa.me/${esc(wa)}?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--sm" data-wa-trial="${esc(cKey)}">WhatsApp ${waUnlocked ? "(Trial Active)" : `(Trial ${waLeft} left)`}</a>`
+        : `<button type="button" class="btn btn--warn btn--sm" data-wa-locked="1">WhatsApp &#128274; Pro</button>`;
       return `
         <article class="booking-item">
           <div class="booking-item__top">
@@ -548,10 +582,21 @@
             ${b.status !== "cancelled" ? `<button type="button" class="btn btn--warn" data-sq="cancelled" data-id="${esc(b.id)}">Cancel</button>` : ""}
             <button type="button" class="btn btn--gold btn--sm" data-sedit="${esc(b.id)}">Update</button>
             ${gal ? `<a href="${esc(gal)}" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--sm">Gallery</a>` : ""}
-            ${wa ? `<a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--sm">WhatsApp</a>` : ""}
+            ${waBtnHtml}
           </div>
         </article>`;
     }).join("");
+
+    box.querySelectorAll("[data-wa-trial]").forEach((link) => link.addEventListener("click", () => {
+      const updated = recordWaTrial(myStudio.id, link.dataset.waTrial);
+      toast(`WhatsApp trial chat (${updated.length}/${MAX_BASIC_WA_TRIALS} used). Pro ₹100/mo for Unlimited!`);
+      window.setTimeout(() => { renderProfile(); renderBookings(); }, 180);
+    }));
+    box.querySelectorAll("[data-wa-locked]").forEach((btn) => btn.addEventListener("click", () => {
+      toast("Basic 2-chat WhatsApp trial finished! Upgrade to Pro (₹100/mo) for Unlimited.");
+      document.getElementById("payPlan").value = "pro";
+      switchTab("billing");
+    }));
 
     box.querySelectorAll("[data-sq]").forEach((btn) => btn.addEventListener("click", async () => {
       if (useLocalMode) {
@@ -1014,7 +1059,7 @@
       city,
       email: (currentUser?.email || "").toLowerCase(),
       logo_url: "",
-      plan: "pro",
+      plan: "basic",
       sub_status: "trial",
       trial_ends_at: new Date(Date.now() + 7 * 864e5).toISOString()
     };
@@ -1032,42 +1077,59 @@
     e.preventDefault();
     const errEl = document.getElementById("loginErr");
     errEl.hidden = true;
-    const email = document.getElementById("sLoginEmail").value.trim().toLowerCase();
+    const rawIdent = document.getElementById("sLoginEmail").value.trim();
+    const email = rawIdent.toLowerCase();
+    const phoneDigits = rawIdent.replace(/\D/g, "").slice(-10);
     const password = document.getElementById("sLoginPass").value;
-    const hashed = await hashPass(password, email);
+    if (!rawIdent || !password) {
+      errEl.textContent = "Please enter your Email / Mobile and Password.";
+      errEl.hidden = false;
+      return;
+    }
 
     if (!useLocalMode && sb) {
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (!error && data?.user) {
-        await enterSession(data.user);
-        return;
-      }
-      const dbLocal = readLocal();
-      const localMatch = dbLocal.studios.find((s) => (s.email || "").toLowerCase() === email && s.passHash === hashed);
-      if (!localMatch) {
+      if (email.includes("@")) {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (!error && data?.user) {
+          await enterSession(data.user);
+          return;
+        }
+        const dbLocal = readLocal();
+        const localMatch = dbLocal.studios.find((s) => (s.email || "").toLowerCase() === email);
+        if (localMatch && (await hashPass(password, localMatch.email)) === localMatch.passHash) {
+          setLocalBanner(true);
+          dbLocal.activeUserId = localMatch.id;
+          writeLocal(dbLocal);
+          myStudio = localMatch;
+          currentUser = { email: localMatch.email };
+          document.getElementById("authView").hidden = true;
+          document.getElementById("signOutBtn").hidden = false;
+          document.getElementById("dashboardView").hidden = false;
+          await refreshAll();
+          return;
+        }
         errEl.textContent = error?.message || "Invalid email or password.";
         errEl.hidden = false;
         return;
       }
-      setLocalBanner(true);
-      dbLocal.activeUserId = localMatch.id;
-      writeLocal(dbLocal);
-      myStudio = localMatch;
-      currentUser = { email: localMatch.email };
-      document.getElementById("authView").hidden = true;
-      document.getElementById("signOutBtn").hidden = false;
-      document.getElementById("dashboardView").hidden = false;
-      await refreshAll();
-      return;
     }
 
     const db = readLocal();
-    const found = db.studios.find((s) => (s.email || "").toLowerCase() === email && s.passHash === hashed);
-    if (!found) {
-      errEl.textContent = "Invalid studio email or password.";
+    const found = db.studios.find((s) => {
+      if ((s.email || "").toLowerCase() === email) return true;
+      if (phoneDigits.length === 10) {
+        return String(s.phone || "").replace(/\D/g, "").slice(-10) === phoneDigits;
+      }
+      return false;
+    });
+    if (!found || (await hashPass(password, found.email)) !== found.passHash) {
+      errEl.textContent = !useLocalMode && !email.includes("@") && !found
+        ? "Cloud Studio Sign-In uses your registered Studio Email ID (or Continue with Google below)."
+        : "Invalid studio email/mobile or password.";
       errEl.hidden = false;
       return;
     }
+    if (!useLocalMode) setLocalBanner(true);
     db.activeUserId = found.id;
     writeLocal(db);
     myStudio = found;
@@ -1076,6 +1138,26 @@
     document.getElementById("signOutBtn").hidden = false;
     document.getElementById("dashboardView").hidden = false;
     await refreshAll();
+  });
+
+  document.getElementById("stGoogleBtn")?.addEventListener("click", async () => {
+    const infoEl = document.getElementById("stOAuthInfo");
+    if (infoEl) infoEl.hidden = true;
+    if (!sb) {
+      if (infoEl) {
+        infoEl.textContent = "Local Profile Mode active — link Supabase + enable Google OAuth in Supabase Dashboard to use 1-tap Google login.";
+        infoEl.hidden = false;
+      }
+      return;
+    }
+    const { error } = await sb.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: window.location.origin + window.location.pathname }
+    });
+    if (error && infoEl) {
+      infoEl.textContent = error.message || "Enable Google OAuth in Supabase Dashboard -> Authentication -> Providers -> Google.";
+      infoEl.hidden = false;
+    }
   });
 
   signUpForm.addEventListener("submit", async (e) => {
@@ -1153,7 +1235,7 @@
       email,
       passHash,
       logo_url: "",
-      plan: "pro",
+      plan: "basic",
       sub_status: "trial",
       trial_ends_at: new Date(Date.now() + 7 * 864e5).toISOString()
     };

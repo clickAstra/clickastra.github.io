@@ -71,7 +71,8 @@
                 <li>Up to 10 Bookings / Month</li>
                 <li>Confirm / Cancel / Update Bookings</li>
                 <li>Advance &amp; Balance Tracker</li>
-                <li>WhatsApp Client Button</li>
+                <li>WhatsApp Client Button (2-Chat Trial Only)</li>
+                <li class="is-locked">Unlimited WhatsApp Client Chats</li>
                 <li class="is-locked">Custom Packages Manager</li>
                 <li class="is-locked">CSV Export &amp; Gallery Links</li>
                 <li class="is-locked">Shareable Booking Link</li>
@@ -83,6 +84,7 @@
               <ul>
                 <li>Everything in Basic Plan</li>
                 <li><strong>Unlimited</strong> Bookings / Month</li>
+                <li><strong>Unlimited</strong> WhatsApp Client Chats</li>
                 <li>Custom Packages (Add / Edit / Remove)</li>
                 <li>CSV Wedding Diary Export</li>
                 <li>Client Gallery / Drive Links</li>
@@ -93,12 +95,20 @@
         </div>
 
         <div class="auth-card">
+          <div class="auth-hero-banner">
+            <img src="./assets/hero-wedding.jpg" alt="ClickAstra Partner Studio Hub banner" />
+            <div class="auth-hero-banner__scrim">
+              <span class="auth-hero-banner__tag">Partner Studio Hub &middot; 7-Day Basic Trial</span>
+              <p class="auth-hero-banner__title">Open Your Instagram-Style Studio Profile</p>
+            </div>
+          </div>
+
           <div class="auth-tabs" role="tablist">
             <button type="button" class="auth-tab" data-stab="signin">Studio Sign In</button>
             <button type="button" class="auth-tab is-active" data-stab="signup">Create Studio ID</button>
           </div>
           <form id="signInForm" hidden novalidate>
-            <div class="field"><label for="sLoginEmail">Studio Email ID</label><input id="sLoginEmail" type="email" placeholder="you@example.com" required /></div>
+            <div class="field"><label for="sLoginEmail">Email ID or Mobile Number</label><input id="sLoginEmail" type="text" placeholder="you@example.com or 10-digit mobile" required /></div>
             <div class="field"><label for="sLoginPass">Password</label><input id="sLoginPass" type="password" placeholder="Enter your password" required /></div>
             <p class="form-error" id="loginErr" role="alert" hidden></p>
             <button type="submit" class="btn btn--gold btn--lg btn--block">Open My Studio Profile</button>
@@ -114,8 +124,17 @@
             <div class="field"><label for="sPass">Create Password *</label><input id="sPass" type="password" placeholder="Min 6 characters" required /></div>
             <p class="form-error" id="regErr" role="alert" hidden></p>
             <p class="form-info" id="regInfo" role="status" hidden></p>
-            <button type="submit" class="btn btn--gold btn--lg btn--block">Create Studio ID (7-Day Free Trial)</button>
+            <button type="submit" class="btn btn--gold btn--lg btn--block">Create Studio ID (Basic Trial)</button>
           </form>
+
+          <div class="auth-divider"><span>Or Continue With</span></div>
+          <button type="button" class="btn-google" id="stGoogleBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.2-1.4 3.6-5.4 3.6-3.2 0-5.9-2.7-5.9-6s2.7-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.1 14.6 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12S6.6 21.8 12 21.8c6.9 0 9.6-4.8 9.6-7.3 0-.5-.1-.9-.1-1.3H12z"/>
+            </svg>
+            <span>Continue with Google</span>
+          </button>
+          <p class="form-info" id="stOAuthInfo" role="status" hidden></p>
         </div>
       </section>
 
@@ -251,6 +270,8 @@
                 <li>10 Bookings / Month</li>
                 <li>Confirm / Cancel / Update Bookings</li>
                 <li>Advance &amp; Balance Calculation</li>
+                <li>WhatsApp Client Button (2-Chat Trial Only)</li>
+                <li class="is-locked">Unlimited WhatsApp Client Chats</li>
                 <li class="is-locked">Custom Packages, CSV &amp; Gallery Links</li>
               </ul>
               <button type="button" class="btn btn--ghost btn--block" data-select-plan="basic">Pay &#8377;50 &amp; Activate Basic</button>
@@ -260,6 +281,7 @@
               <div class="saas-plan__price">&#8377;100<span>/month</span></div>
               <ul>
                 <li>Unlimited Bookings / Month</li>
+                <li>Unlimited WhatsApp Client Chats</li>
                 <li>Custom Packages Manager</li>
                 <li>CSV Export &amp; Gallery Delivery Links</li>
                 <li>Shareable Public Client Booking Link</li>

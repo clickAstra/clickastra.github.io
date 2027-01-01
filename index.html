@@ -36,6 +36,7 @@
   <link rel="stylesheet" href="./atrium-hall.css" />
   <link rel="stylesheet" href="./spatial-decks.css" />
   <link rel="stylesheet" href="./spatial-3d.css" />
+  <link rel="stylesheet" href="./wedtools.css" />
   <link rel="stylesheet" href="./i18n.css" />
   <noscript>
     <style>
@@ -79,6 +80,17 @@
         <a href="#about" class="header-avatar" title="Hariom Shakhya — Founder, ClickAstra" aria-label="Meet Founder Hariom Shakhya">
           <img src="./assets/founder-avatar.jpg" alt="Hariom Shakhya" width="36" height="36" />
         </a>
+        <button
+          type="button"
+          class="nav-explore-btn"
+          id="desktopExploreBtn"
+          aria-expanded="false"
+          aria-controls="mobileDrawer"
+        >
+          <span class="nav-explore-btn__spark" aria-hidden="true">&#10022;</span>
+          <span>Explore</span>
+          <span aria-hidden="true">&#9662;</span>
+        </button>
         <a href="#contact" class="btn btn--gold btn--sm header-cta" data-open-book>Book Date</a>
         <button
           class="menu-toggle"
@@ -95,22 +107,136 @@
       </div>
     </div>
 
-    <!-- Mobile Drawer -->
+    <!-- Unified WedMeGood-Style Categorized Navigation & Wedding Suite Drawer -->
     <div class="mobile-drawer" id="mobileDrawer" hidden>
-      <nav class="mobile-drawer__nav" aria-label="Mobile Navigation">
-        <a href="#top" class="mobile-drawer__link">Home</a>
-        <a href="#portfolio" class="mobile-drawer__link">Portfolio</a>
-        <a href="./glass-gallery.html" class="mobile-drawer__link">3D Glass Gallery</a>
-        <a href="#hall" class="mobile-drawer__link">Exhibition Hall</a>
-        <a href="#experience" class="mobile-drawer__link">Services</a>
-        <a href="#stories" class="mobile-drawer__link">Wedding Chapters</a>
-        <a href="#packages" class="mobile-drawer__link" data-open-packages>Packages</a>
-        <a href="./studio.html" class="mobile-drawer__link">Partner Studios</a>
-        <a href="#about" class="mobile-drawer__link">About Studio</a>
-        <a href="#faq" class="mobile-drawer__link">FAQ</a>
-        <a href="./portal.html" class="mobile-drawer__link">Client Login / My Bookings</a>
-        <a href="#contact" class="mobile-drawer__link mobile-drawer__link--accent" data-open-book>Book Your Date</a>
-      </nav>
+      <div class="wt-drawer-top">
+        <a href="./portal.html" class="wt-drawer-auth">
+          <span class="wt-drawer-auth__ic" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" />
+            </svg>
+          </span>
+          <span>Sign In / Sign Up</span>
+        </a>
+        <div style="display:flex;align-items:center;gap:0.45rem;">
+          <a href="./studio.html" class="btn btn--gold btn--sm">Partner Studio</a>
+          <button type="button" class="wt-drawer-close" id="wtDrawerClose" aria-label="Close navigation menu">&times;</button>
+        </div>
+      </div>
+
+      <p class="wt-drawer-sec-label">Wedding Categories</p>
+      <div class="wt-cat-list">
+        <div class="wt-cat">
+          <button type="button" class="wt-cat__head" data-wt-cat-toggle aria-expanded="false">
+            <span class="wt-cat__left">
+              <span class="wt-cat__ic" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>
+              </span>
+              <span>Photographers &amp; Cinema</span>
+            </span>
+            <svg class="wt-cat__chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6l4 4 4-4"/></svg>
+          </button>
+          <div class="wt-cat__body" hidden>
+            <button type="button" class="wt-sub-link" data-wt-filter="candid"><span>Candid Wedding Stills</span><span>&rarr;</span></button>
+            <button type="button" class="wt-sub-link" data-prefill="Full Wedding Coverage"><span>4K Multi-Cam Cinema</span><span>&rarr;</span></button>
+            <button type="button" class="wt-sub-link" data-prefill="Pre-Wedding Shoot"><span>Pre-Wedding Shoots</span><span>&rarr;</span></button>
+            <button type="button" class="wt-sub-link" data-wt-filter="bts"><span>Behind the Lens</span><span>&rarr;</span></button>
+          </div>
+        </div>
+
+        <div class="wt-cat">
+          <button type="button" class="wt-cat__head" data-wt-cat-toggle aria-expanded="false">
+            <span class="wt-cat__left">
+              <span class="wt-cat__ic" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3c2.8 3.6 5 6.4 5 10a5 5 0 1 1-10 0c0-3.6 2.2-6.4 5-10z"/></svg>
+              </span>
+              <span>Haldi, Mehndi &amp; Rituals</span>
+            </span>
+            <svg class="wt-cat__chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6l4 4 4-4"/></svg>
+          </button>
+          <div class="wt-cat__body" hidden>
+            <button type="button" class="wt-sub-link" data-wt-filter="haldi"><span>Haldi Ceremony Gallery</span><span>&rarr;</span></button>
+            <button type="button" class="wt-sub-link" data-wt-filter="bridal"><span>Bridal Couture &amp; Mehndi</span><span>&rarr;</span></button>
+            <button type="button" class="wt-sub-link" data-wt-filter="ritual"><span>Mandap &amp; Night Baraat</span><span>&rarr;</span></button>
+            <button type="button" class="wt-sub-link" data-prefill="Haldi &amp; Mehndi"><span>Book Haldi &amp; Mehndi</span><span>&rarr;</span></button>
+          </div>
+        </div>
+
+        <div class="wt-cat">
+          <button type="button" class="wt-cat__head" data-wt-cat-toggle aria-expanded="false">
+            <span class="wt-cat__left">
+              <span class="wt-cat__ic" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10l9-7 9 7v10H3V10z"/><path d="M9 20v-7h6v7"/></svg>
+              </span>
+              <span>Planning, Decor &amp; Venues</span>
+            </span>
+            <svg class="wt-cat__chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6l4 4 4-4"/></svg>
+          </button>
+          <div class="wt-cat__body" hidden>
+            <a href="./glass-gallery.html" class="wt-sub-link"><span>3D Glass Gallery</span><span>&nearr;</span></a>
+            <a href="#hall" class="wt-sub-link"><span>Atrium Exhibition Hall</span><span>&rarr;</span></a>
+            <a href="#pkgSpotlight" class="wt-sub-link"><span>Mandap Lighting Spotlight</span><span>&rarr;</span></a>
+            <button type="button" class="wt-sub-link" data-open-wt="blogs"><span>Bundelkhand Venue Guide</span><span>&rarr;</span></button>
+          </div>
+        </div>
+
+        <div class="wt-cat">
+          <button type="button" class="wt-cat__head" data-wt-cat-toggle aria-expanded="false">
+            <span class="wt-cat__left">
+              <span class="wt-cat__ic" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l2.6 6.2L21 9l-5 4.4 1.5 6.6-5.5-3.4-5.5 3.4L8 13.4 3 9l6.4-.8L12 2z"/></svg>
+              </span>
+              <span>Packages, Bridal &amp; Music Prep</span>
+            </span>
+            <svg class="wt-cat__chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6l4 4 4-4"/></svg>
+          </button>
+          <div class="wt-cat__body" hidden>
+            <button type="button" class="wt-sub-link" data-open-packages><span>All 5 Packages (&#8377;35k&ndash;&#8377;1.2L)</span><span>&rarr;</span></button>
+            <button type="button" class="wt-sub-link" data-open-wt="genie"><span>Smart Wedding Genie Planner</span><span>&rarr;</span></button>
+            <button type="button" class="wt-sub-link" data-open-wt="blogs"><span>Bridal, Makeup &amp; Pose Guides</span><span>&rarr;</span></button>
+          </div>
+        </div>
+      </div>
+
+      <p class="wt-drawer-sec-label">Wedding Tools &amp; Explore</p>
+      <div class="wt-drawer-items">
+        <a href="#top" class="wt-drawer-item">
+          <span class="wt-drawer-item__left">Home</span><span>&rarr;</span>
+        </a>
+        <a href="#portfolio" class="wt-drawer-item">
+          <span class="wt-drawer-item__left">Photos &amp; Portfolio</span><span>&rarr;</span>
+        </a>
+        <button type="button" class="wt-drawer-item" data-open-wt="weddings">
+          <span class="wt-drawer-item__left">Real Weddings</span><span>&rarr;</span>
+        </button>
+        <button type="button" class="wt-drawer-item" data-open-wt="blogs">
+          <span class="wt-drawer-item__left">Blogs &amp; Checklist</span><span>&rarr;</span>
+        </button>
+        <a href="./portal.html" class="wt-drawer-item">
+          <span class="wt-drawer-item__left">My Bookings</span><span>&nearr;</span>
+        </a>
+        <button type="button" class="wt-drawer-item" data-open-wt="invites">
+          <span class="wt-drawer-item__left">E-Invites <span class="wt-pill-tag">Card Maker</span></span><span>&rarr;</span>
+        </button>
+        <button type="button" class="wt-drawer-item" data-open-wt="genie">
+          <span class="wt-drawer-item__left">Wedding Genie <span class="wt-pill-tag">Smart Plan</span></span><span>&rarr;</span>
+        </button>
+        <button type="button" class="wt-drawer-item" data-open-wt="reviews">
+          <span class="wt-drawer-item__left">Write a Review</span><span>&#9733;</span>
+        </button>
+        <a href="./studio.html" class="wt-drawer-item">
+          <span class="wt-drawer-item__left">Partner Studios</span><span>&nearr;</span>
+        </a>
+      </div>
+
+      <div class="wt-drawer-legal">
+        <a href="#about">About</a>
+        <button type="button" data-open-wt="legal" data-wt-sub="terms">Terms &amp; Conditions</button>
+        <button type="button" data-open-wt="legal" data-wt-sub="privacy">Privacy Policy</button>
+        <a href="#contact">Contact Us</a>
+      </div>
+
       <div class="mobile-drawer__footer">
         <a href="https://wa.me/917651841247" target="_blank" rel="noopener noreferrer" class="drawer-meta">
           WhatsApp: +91 7651841247
@@ -845,6 +971,71 @@
       </div>
     </section>
 
+    <!-- Compact 3D Illuminated Wedding Suite Bar (Working Interactive Tools) -->
+    <section class="section wt-suite-sec" id="wedding-suite" aria-label="ClickAstra Smart Wedding Suite">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <p class="eyebrow"><span class="eyebrow__dot"></span> Ultra-Advance Suite</p>
+            <h2 class="section-title">Smart <em>Wedding Tools</em></h2>
+          </div>
+          <p class="section-desc">
+            Plan budget with Wedding Genie, design HD Digital E-Invites, explore Real Weddings &amp; share your review &mdash; all in 3D popups.
+          </p>
+        </div>
+
+        <div class="wt-suite-grid">
+          <button type="button" class="wt-tile" data-open-wt="genie">
+            <div class="wt-tile__top">
+              <span class="wt-tile__ic" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3z"/></svg>
+              </span>
+              <span class="wt-tile__badge">Instant Match</span>
+            </div>
+            <h3 class="wt-tile__title">Wedding Genie</h3>
+            <p class="wt-tile__sub">Budget &amp; ceremony slider matches your exact ClickAstra crew &amp; package.</p>
+            <span class="wt-tile__cta">Launch Genie &rarr;</span>
+          </button>
+
+          <button type="button" class="wt-tile" data-open-wt="invites">
+            <div class="wt-tile__top">
+              <span class="wt-tile__ic" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+              </span>
+              <span class="wt-tile__badge">HD PNG Card</span>
+            </div>
+            <h3 class="wt-tile__title">Digital E-Invites</h3>
+            <p class="wt-tile__sub">Create royal wedding cards live, download PNG &amp; share on WhatsApp.</p>
+            <span class="wt-tile__cta">Design Card &rarr;</span>
+          </button>
+
+          <button type="button" class="wt-tile" data-open-wt="weddings">
+            <div class="wt-tile__top">
+              <span class="wt-tile__ic" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>
+              </span>
+              <span class="wt-tile__badge">Stories &amp; Guides</span>
+            </div>
+            <h3 class="wt-tile__title">Real Weddings &amp; Blogs</h3>
+            <p class="wt-tile__sub">Browse lighting breakdowns, Bundelkhand venues &amp; album tips.</p>
+            <span class="wt-tile__cta">Read Now &rarr;</span>
+          </button>
+
+          <button type="button" class="wt-tile" data-open-wt="reviews">
+            <div class="wt-tile__top">
+              <span class="wt-tile__ic" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.9-5.4 2.9 1-6-4.3-4.2 6-.9L12 3z"/></svg>
+              </span>
+              <span class="wt-tile__badge" id="wtTileReviewBadge">5.0 &#9733; Verified</span>
+            </div>
+            <h3 class="wt-tile__title">Write a Review</h3>
+            <p class="wt-tile__sub">Read couple feedback or rate your ClickAstra experience live.</p>
+            <span class="wt-tile__cta">View &amp; Rate &rarr;</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
     <!-- About Studio & Process -->
     <section class="section" id="about">
       <div class="container">
@@ -1379,12 +1570,13 @@
         <a href="#portfolio">Portfolio</a>
         <a href="./glass-gallery.html">3D Glass</a>
         <a href="#hall">Exhibition Hall</a>
-        <a href="#stories">Chapters</a>
         <a href="#packages" data-open-packages>Packages</a>
+        <button type="button" class="btn-link" style="font-size:inherit;color:inherit;text-decoration:none;padding:0;" data-open-wt="genie">Wedding Genie</button>
+        <button type="button" class="btn-link" style="font-size:inherit;color:inherit;text-decoration:none;padding:0;" data-open-wt="invites">E-Invites</button>
+        <button type="button" class="btn-link" style="font-size:inherit;color:inherit;text-decoration:none;padding:0;" data-open-wt="reviews">Reviews</button>
         <a href="./studio.html">Partner Studios</a>
-        <a href="#about">About</a>
-        <a href="#faq">FAQ</a>
         <a href="./portal.html">Client Login</a>
+        <button type="button" class="btn-link" style="font-size:inherit;color:inherit;text-decoration:none;padding:0;" data-open-wt="legal" data-wt-sub="terms">Terms &amp; Privacy</button>
         <a href="#contact">Contact</a>
       </div>
 
@@ -1783,6 +1975,185 @@
     </div>
   </div>
 
+  <!-- Smart Wedding Suite Modal (Genie, E-Invites, Real Weddings, Blogs, Reviews, Terms/Privacy) -->
+  <div class="wt-modal" id="wtModal" role="dialog" aria-modal="true" aria-labelledby="wtModalTitle" hidden>
+    <div class="wt-modal__backdrop" data-close-wt="true"></div>
+    <div class="wt-modal__card">
+      <button type="button" class="wt-modal__close" id="wtModalClose" aria-label="Close Wedding Suite">&times;</button>
+
+      <div class="wt-modal__head">
+        <div>
+          <p class="eyebrow" style="margin-bottom:0.25rem;"><span class="eyebrow__dot"></span> ClickAstra Wedding Suite</p>
+          <h2 class="wt-modal__title" id="wtModalTitle">Smart Wedding <em>Genie</em></h2>
+        </div>
+      </div>
+
+      <div class="wt-modal__tabs" role="tablist">
+        <button type="button" class="wt-tab-btn is-active" data-wt-tab="genie">Wedding Genie</button>
+        <button type="button" class="wt-tab-btn" data-wt-tab="invites">E-Invites</button>
+        <button type="button" class="wt-tab-btn" data-wt-tab="weddings">Real Weddings</button>
+        <button type="button" class="wt-tab-btn" data-wt-tab="blogs">Blogs &amp; Guides</button>
+        <button type="button" class="wt-tab-btn" data-wt-tab="reviews">Reviews</button>
+        <button type="button" class="wt-tab-btn" data-wt-tab="legal">Terms &amp; Privacy</button>
+      </div>
+
+      <!-- Pane 1: Wedding Genie -->
+      <div data-wt-pane="genie">
+        <div class="wt-genie-grid">
+          <div>
+            <p class="booking-item__date" style="margin-bottom:0.25rem;">1. Select Functions You Are Celebrating</p>
+            <div class="wt-chips">
+              <button type="button" class="wt-chip is-on" data-genie-ev="Haldi">Haldi</button>
+              <button type="button" class="wt-chip is-on" data-genie-ev="Mehndi">Mehndi</button>
+              <button type="button" class="wt-chip" data-genie-ev="Sangeet">Sangeet Night</button>
+              <button type="button" class="wt-chip is-on" data-genie-ev="Wedding">Wedding &amp; Pheras</button>
+              <button type="button" class="wt-chip" data-genie-ev="Pre-Wedding">Pre-Wedding</button>
+              <button type="button" class="wt-chip" data-genie-ev="Reception">Reception</button>
+            </div>
+            <div class="wt-range-wrap">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
+                <label for="wtGenieBudget" style="font-size:0.82rem;color:var(--text-muted);">2. Preferred Photography Budget</label>
+                <strong id="wtGenieBudgetVal" style="color:var(--gold-light);font-size:1.05rem;">&#8377;75,000</strong>
+              </div>
+              <input id="wtGenieBudget" type="range" min="30000" max="140000" step="5000" value="75000" />
+            </div>
+            <div class="field">
+              <label for="wtGenieCity">3. Venue Scope</label>
+              <select id="wtGenieCity">
+                <option value="local">Rath / Hamirpur / Bundelkhand</option>
+                <option value="regional">Jhansi / Kanpur / Lucknow / UP</option>
+                <option value="destination">Destination Palace Wedding</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="wt-genie-result">
+            <span class="wt-tile__badge">Recommended Match</span>
+            <h3 class="wt-genie-pkg" id="wtGeniePkgName">Premium Collection</h3>
+            <div class="wt-genie-price" id="wtGeniePkgPrice">&#8377;75,000</div>
+            <p class="wt-tile__sub" id="wtGeniePkgMeta" style="margin-top:0.25rem;"></p>
+            <ul class="wt-genie-list" id="wtGenieList"></ul>
+            <div class="quick-actions">
+              <button type="button" class="btn btn--gold btn--sm" id="wtGenieBookBtn">Book on WhatsApp &rarr;</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="wtGenieCompareBtn">Compare All 5</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pane 2: Digital E-Invite Maker -->
+      <div data-wt-pane="invites" hidden>
+        <div class="wt-invite-grid">
+          <div>
+            <div class="form-row">
+              <div class="field"><label for="wtInvGroom">Groom Name</label><input id="wtInvGroom" type="text" value="Rahul" /></div>
+              <div class="field"><label for="wtInvBride">Bride Name</label><input id="wtInvBride" type="text" value="Priya" /></div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="wtInvEvent">Ceremony Title</label>
+                <select id="wtInvEvent">
+                  <option value="Shubh Vivah">Shubh Vivah</option>
+                  <option value="Save The Date">Save The Date</option>
+                  <option value="Haldi &amp; Mehndi">Haldi &amp; Mehndi</option>
+                  <option value="Ring Ceremony">Ring Ceremony</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="wtInvTheme">Card Theme</label>
+                <select id="wtInvTheme">
+                  <option value="obsidian">Royal Obsidian Gold</option>
+                  <option value="emerald">Emerald Velvet</option>
+                  <option value="crimson">Crimson Palace</option>
+                </select>
+              </div>
+            </div>
+            <div class="field"><label for="wtInvDate">Date &amp; Muhurat Time</label><input id="wtInvDate" type="text" value="14 February 2027 · 7:30 PM" /></div>
+            <div class="field"><label for="wtInvVenue">Venue &amp; City</label><input id="wtInvVenue" type="text" value="Royal Heritage Lawn, Rath (Hamirpur)" /></div>
+            <div class="quick-actions" style="margin-top:0.5rem;">
+              <button type="button" class="btn btn--gold btn--sm" id="wtInvDownloadBtn">Download HD PNG</button>
+              <a href="https://wa.me/" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--sm" id="wtInvWaBtn">Share WhatsApp Invite</a>
+              <button type="button" class="btn btn--ghost btn--sm" id="wtInvOrderBtn">Order Animated Video</button>
+            </div>
+          </div>
+
+          <div class="wt-invite-preview" id="wtInvPreview" data-theme="obsidian">
+            <span class="wt-inv-event" id="wtInvEvOut">Shubh Vivah</span>
+            <span class="wt-inv-monogram" id="wtInvMono">R&#10022;P</span>
+            <h3 class="wt-inv-names" id="wtInvNamesOut">Rahul <span class="wt-inv-amp">&amp;</span> Priya</h3>
+            <p class="wt-inv-meta" id="wtInvMetaOut"><strong>14 February 2027 &middot; 7:30 PM</strong><br/>Royal Heritage Lawn, Rath (Hamirpur)</p>
+            <span class="wt-inv-foot">ClickAstra Studio &amp; Films</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pane 3: Real Weddings -->
+      <div data-wt-pane="weddings" hidden>
+        <div class="wt-stories-grid" id="wtWeddingsGrid"></div>
+      </div>
+
+      <!-- Pane 4: Blogs & Checklist -->
+      <div data-wt-pane="blogs" hidden>
+        <div class="wt-blogs-grid" id="wtBlogsGrid"></div>
+      </div>
+
+      <!-- Pane 5: Write a Review -->
+      <div data-wt-pane="reviews" hidden>
+        <div class="wt-reviews-head">
+          <div>
+            <div class="wt-rating-num" id="wtRevAvg">5.0 &#9733;</div>
+            <span class="booking-item__sub" id="wtRevCount">3 Client Reviews</span>
+          </div>
+          <a href="#contact" class="btn btn--gold btn--sm" data-open-book>Book Your Wedding</a>
+        </div>
+        <div class="wt-reviews-grid" id="wtReviewsGrid"></div>
+        <form id="wtReviewForm" novalidate style="padding-top:1rem;border-top:1px solid rgba(255,255,255,0.08);">
+          <h3 style="margin:0 0 0.7rem;font-family:var(--font-serif);font-size:1.35rem;">Share Your Experience</h3>
+          <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.85rem;">
+            <span style="font-size:0.82rem;color:var(--text-muted);">Rating:</span>
+            <div class="wt-stars">
+              <button type="button" class="wt-star-btn is-lit" data-wt-star="1">&#9733;</button>
+              <button type="button" class="wt-star-btn is-lit" data-wt-star="2">&#9733;</button>
+              <button type="button" class="wt-star-btn is-lit" data-wt-star="3">&#9733;</button>
+              <button type="button" class="wt-star-btn is-lit" data-wt-star="4">&#9733;</button>
+              <button type="button" class="wt-star-btn is-lit" data-wt-star="5">&#9733;</button>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label for="wtRevName">Your / Couple Name *</label><input id="wtRevName" type="text" placeholder="e.g., Vivek &amp; Anjali" required /></div>
+            <div class="field"><label for="wtRevCity">City</label><input id="wtRevCity" type="text" placeholder="e.g., Rath, Hamirpur" /></div>
+          </div>
+          <div class="field"><label for="wtRevCeremony">Package / Event</label><input id="wtRevCeremony" type="text" placeholder="e.g., Premium Wedding + Pre-Wedding" /></div>
+          <div class="field"><label for="wtRevText">Your Review *</label><textarea id="wtRevText" rows="2" placeholder="Share how ClickAstra captured your big day..."></textarea></div>
+          <p class="form-error" id="wtRevErr" role="alert" hidden></p>
+          <button type="submit" class="btn btn--gold btn--sm">Publish Review</button>
+        </form>
+      </div>
+
+      <!-- Pane 6: Terms & Privacy Policy -->
+      <div data-wt-pane="legal" hidden>
+        <div class="quick-actions" style="margin-bottom:0.85rem;">
+          <button type="button" class="wt-tab-btn is-active" data-wt-legal-doc="terms">Terms &amp; Conditions</button>
+          <button type="button" class="wt-tab-btn" data-wt-legal-doc="privacy">Privacy Policy</button>
+        </div>
+        <div class="wt-legal-box" id="wtDocTerms">
+          <h4>ClickAstra Studio &amp; Films &mdash; Booking Terms</h4>
+          <p>1. Wedding dates are confirmed upon booking approval and agreed advance payment via ClickAstra (+91 7651841247, Rath, Hamirpur, UP).</p>
+          <p>2. Outstation shoots outside Rath &amp; Hamirpur include actual crew travel &amp; accommodation as confirmed in your package estimate.</p>
+          <p>3. Raw footage selection, graded 4K highlight films, and luxury albums follow post-production schedules communicated in your Client Portal.</p>
+          <h4>Partner Studio Subscription Terms</h4>
+          <p>4. New studios start on Basic Trial (`₹50/mo` tier) with up to 10 bookings/month and a 2-client WhatsApp chat trial. Upgrading to Pro (`₹100/mo`) unlocks unlimited bookings, unlimited WhatsApp client chats, custom packages, CSV export, and shareable client links.</p>
+        </div>
+        <div class="wt-legal-box" id="wtDocPrivacy" hidden>
+          <h4>Privacy Policy &amp; Client Data Safety</h4>
+          <p>1. Client names, mobile numbers, event dates, and private gallery links remain confidential and are accessible only to you and your chosen studio account.</p>
+          <p>2. Partner Studios operate in isolated studio accounts protected by authentication; one studio cannot view or edit another studio's clients or bookings.</p>
+          <p>3. For data updates or deletion requests, contact Hariom Shakhya at <strong>hariomshakya9936@gmail.com</strong> or WhatsApp <strong>+91 7651841247</strong>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Inline Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1797,6 +2168,7 @@
   <script src="./i18n-data-b.js" defer></script>
   <script src="./i18n.js" defer></script>
   <script src="./spatial-3d.js" defer></script>
+  <script src="./wedtools.js" defer></script>
   <script src="./app.js" defer></script>
 </body>
 </html>

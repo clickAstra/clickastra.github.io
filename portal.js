@@ -185,10 +185,22 @@
         return { user: data.user, profile };
       },
       async signIn({ email, password }) {
-        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        const ident = String(email || "").trim();
+        if (!ident.includes("@")) {
+          throw new Error("Cloud Sign-In uses your registered Email ID or Continue with Google below.");
+        }
+        const { data, error } = await sb.auth.signInWithPassword({ email: ident, password });
         if (error) throw error;
         const profile = await loadProfile(data.user);
         return { user: data.user, profile };
+      },
+      async signInWithGoogle() {
+        const redirectTo = window.location.origin + window.location.pathname + window.location.search;
+        const { error } = await sb.auth.signInWithOAuth({
+          provider: "google",
+          options: { redirectTo }
+        });
+        if (error) throw error;
       },
       async signOut() {
         await sb.auth.signOut();
@@ -384,9 +396,17 @@
       },
       async signIn({ email, password }) {
         const users = readJSON(LOCAL_KEYS.USERS, []);
-        const cleanEmail = email.toLowerCase();
-        const found = users.find((u) => u.email === cleanEmail);
-        if (!found) throw new Error("No account found for this email. Please create an account first.");
+        const raw = String(email || "").trim();
+        const cleanEmail = raw.toLowerCase();
+        const phoneDigits = raw.replace(/\D/g, "").slice(-10);
+        const found = users.find((u) => {
+          if (u.email === cleanEmail) return true;
+          if (phoneDigits.length === 10) {
+            return String(u.phone || "").replace(/\D/g, "").slice(-10) === phoneDigits;
+          }
+          return false;
+        });
+        if (!found) throw new Error("No account found for this Email / Mobile. Please create an account first.");
         const hash = await hashPassword(password, found.salt);
         if (hash !== found.hash) throw new Error("Incorrect password. Please try again.");
         localStorage.setItem(LOCAL_KEYS.SESSION, found.id);
@@ -394,6 +414,9 @@
           user: { id: found.id, email: found.email },
           profile: { id: found.id, full_name: found.full_name, phone: found.phone, email: found.email, role: "client" }
         };
+      },
+      async signInWithGoogle() {
+        throw new Error("Local Preview Mode active — link Supabase + enable Google provider in Supabase Dashboard to use 1-tap Google login.");
       },
       async signInDemoAdmin() {
         localStorage.setItem(LOCAL_KEYS.SESSION, "__demo_admin__");
@@ -1066,7 +1089,7 @@
     const email = document.getElementById("loginEmail").value.trim();
     const password = document.getElementById("loginPassword").value;
     if (!email || !password) {
-      loginError.textContent = "Please enter both email and password.";
+      loginError.textContent = "Please enter both email / mobile and password.";
       loginError.hidden = false;
       return;
     }
@@ -1076,6 +1099,19 @@
     } catch (err) {
       loginError.textContent = err.message || "Sign in failed.";
       loginError.hidden = false;
+    }
+  });
+
+  document.getElementById("googleAuthBtn")?.addEventListener("click", async () => {
+    const infoEl = document.getElementById("authOAuthInfo");
+    if (infoEl) infoEl.hidden = true;
+    try {
+      await api.signInWithGoogle();
+    } catch (err) {
+      if (infoEl) {
+        infoEl.textContent = err?.message || "Enable Google OAuth in Supabase Dashboard -> Authentication -> Providers -> Google.";
+        infoEl.hidden = false;
+      }
     }
   });
 

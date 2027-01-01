@@ -60,20 +60,24 @@
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
-  /* ---------- Mobile Menu Drawer ---------- */
+  /* ---------- Mobile & Desktop Explore Drawer ---------- */
   const menuToggle = document.getElementById("menuToggle");
+  const desktopExploreBtn = document.getElementById("desktopExploreBtn");
   const mobileDrawer = document.getElementById("mobileDrawer");
 
   function closeDrawer() {
-    if (!menuToggle || !mobileDrawer) return;
-    menuToggle.setAttribute("aria-expanded", "false");
+    if (!mobileDrawer) return;
+    if (menuToggle) menuToggle.setAttribute("aria-expanded", "false");
+    if (desktopExploreBtn) desktopExploreBtn.setAttribute("aria-expanded", "false");
     mobileDrawer.hidden = true;
   }
 
   if (menuToggle && mobileDrawer) {
-    menuToggle.addEventListener("click", () => {
+    menuToggle.addEventListener("click", (e) => {
+      e.stopPropagation();
       const expanded = menuToggle.getAttribute("aria-expanded") === "true";
       menuToggle.setAttribute("aria-expanded", String(!expanded));
+      if (desktopExploreBtn) desktopExploreBtn.setAttribute("aria-expanded", String(!expanded));
       mobileDrawer.hidden = expanded;
     });
 
