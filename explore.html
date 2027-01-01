@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClickAstra Explore — Search Studios, Follow, Like Posts &amp; Book Weddings</title>
+  <meta name="description" content="Explore Indian wedding photography studios on ClickAstra — search @handles, view stories, follow studios, like &amp; comment on wedding frames, and book directly." />
+  <meta name="theme-color" content="#09090B" />
+  <link rel="icon" type="image/png" href="./assets/favicon.png" />
+  <link rel="apple-touch-icon" href="./assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./portal.css" />
+  <link rel="stylesheet" href="./explore.css" />
+  <link rel="stylesheet" href="./spatial-3d.css" />
+  <link rel="stylesheet" href="./i18n.css" />
+</head>
+<body class="exp-body">
+  <header class="site-header is-scrolled portal-header">
+    <div class="container site-header__inner">
+      <a href="./index.html" class="brand" aria-label="ClickAstra Home">
+        <span class="brand__mark">
+          <img src="./assets/logo.jpg" alt="ClickAstra logo" width="42" height="42" />
+        </span>
+        <span class="brand__text">
+          <span class="brand__name">CLICKASTRA</span>
+          <span class="brand__sub">Studios Network</span>
+        </span>
+      </a>
+      <div class="portal-header__right">
+        <a href="./index.html" class="btn btn--ghost btn--sm">Home</a>
+        <a href="./studio.html" class="btn btn--ghost btn--sm">My Studio</a>
+        <button type="button" class="exp-user-pill" id="expAuthBtn">Sign In</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="exp-main">
+    <div class="container">
+      <div class="exp-shell">
+        <!-- Instagram Global Search Bar (Studios, @handle, City, Posts) -->
+        <div class="exp-search-wrap">
+          <div class="exp-search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="expSearchInput" type="search" autocomplete="off" placeholder="Search studios, @handle, city (e.g., Rath, Orchha) or wedding styles..." />
+            <button type="button" class="exp-search-clear" id="expSearchClear" hidden aria-label="Clear search">&times;</button>
+          </div>
+          <div class="exp-search-drop" id="expSearchDrop" hidden></div>
+        </div>
+
+        <!-- Horizontal Instagram Stories Ring Bar -->
+        <div class="exp-stories-rail" id="expStoriesRail" aria-label="Studio Stories"></div>
+
+        <!-- Top Tabs & Category Filters -->
+        <div class="exp-nav-bar">
+          <div class="dash-tabs" style="margin-bottom:0;" role="tablist">
+            <button type="button" class="dash-tab is-active" data-etab="feed">Feed</button>
+            <button type="button" class="dash-tab" data-etab="explore">Explore</button>
+            <button type="button" class="dash-tab" data-etab="saved">Saved</button>
+            <button type="button" class="dash-tab" id="expProfileTabBtn" data-etab="profile" hidden>Profile</button>
+          </div>
+          <div class="filter-bar" id="expCatFilters" style="margin-bottom:0;">
+            <button type="button" class="filter-btn is-active" data-ecat="All">All</button>
+            <button type="button" class="filter-btn" data-ecat="Wedding">Wedding</button>
+            <button type="button" class="filter-btn" data-ecat="Pre-Wedding">Pre-Wedding</button>
+            <button type="button" class="filter-btn" data-ecat="Haldi & Mehndi">Haldi &amp; Mehndi</button>
+            <button type="button" class="filter-btn" data-ecat="Bridal">Bridal</button>
+          </div>
+        </div>
+
+        <!-- VIEW 1: Instagram Vertical Feed + Suggested Studios Sidebar -->
+        <section id="expPaneFeed" class="exp-feed-layout">
+          <div class="exp-feed-col" id="expFeedList"></div>
+          <aside class="exp-side-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <h2 class="panel-card__title" style="font-size:1.25rem;margin:0;">Studios to <em>Follow</em></h2>
+              <a href="./studio.html" class="btn-link" style="padding:0;font-size:0.75rem;">+ Add Yours</a>
+            </div>
+            <p class="booking-item__sub" style="margin:0;">Discover verified wedding photographers &amp; local studios.</p>
+            <div id="expSuggestedList" style="display:flex;flex-direction:column;gap:0.72rem;"></div>
+          </aside>
+        </section>
+
+        <!-- VIEW 2: Explore Mosaic Photo Grid -->
+        <section id="expPaneExplore" hidden>
+          <div class="exp-mosaic" id="expExploreGrid"></div>
+        </section>
+
+        <!-- VIEW 3: Saved Bookmarks & Followed Studios -->
+        <section id="expPaneSaved" hidden>
+          <div class="empty-state" id="expSavedEmpty" hidden>
+            <h3 class="empty-state__title">No Saved Posts Yet</h3>
+            <p class="empty-state__text">Sign in and tap the Bookmark icon on any frame to save wedding inspiration here.</p>
+          </div>
+          <div class="exp-mosaic" id="expSavedGrid"></div>
+        </section>
+
+        <!-- VIEW 4: Public Instagram Studio Profile Page -->
+        <section id="expPaneProfile" hidden>
+          <div style="margin-bottom:0.85rem;">
+            <button type="button" class="btn btn--ghost btn--sm" id="expBackToFeedBtn">&larr; Back to Feed</button>
+          </div>
+          <div class="ig-profile" id="expProfileHeader"></div>
+
+          <div class="dash-tabs" style="margin-bottom:1.1rem;">
+            <button type="button" class="dash-tab is-active" data-ptab="posts">Posts</button>
+            <button type="button" class="dash-tab" data-ptab="packages">Packages &amp; Rates</button>
+          </div>
+
+          <div id="expProfPostsGrid" class="ig-posts-grid"></div>
+          <div id="expProfPackagesBox" hidden></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Post Detail + Live Comments Modal -->
+  <div class="modal" id="expPostModal" role="dialog" aria-modal="true" hidden>
+    <div class="modal__backdrop" data-close-emodal="expPostModal"></div>
+    <div class="modal__card" style="max-width:560px;">
+      <div class="modal__head">
+        <div id="expModalAuthorHead" style="display:flex;align-items:center;gap:0.65rem;"></div>
+        <button type="button" class="modal__close" data-close-emodal="expPostModal">&times;</button>
+      </div>
+      <div id="expModalBody"></div>
+      <div style="margin-top:0.9rem;">
+        <p class="booking-item__date" style="margin-bottom:0.45rem;">Comments</p>
+        <div class="exp-comments-list" id="expCommentsList"></div>
+        <form id="expCommentForm" style="display:flex;gap:0.5rem;" novalidate>
+          <input id="expCommentInput" type="text" placeholder="Write a comment (sign in required)..." style="flex:1;" required />
+          <button type="submit" class="btn btn--gold btn--sm">Post</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inline Sign-In Gate Modal for Likes / Follows / Comments / Saves -->
+  <div class="modal" id="expAuthModal" role="dialog" aria-modal="true" hidden>
+    <div class="modal__backdrop" data-close-emodal="expAuthModal"></div>
+    <div class="modal__card" style="max-width:440px;">
+      <div class="modal__head">
+        <h2 class="modal__title">Sign In to <em>Interact</em></h2>
+        <button type="button" class="modal__close" data-close-emodal="expAuthModal">&times;</button>
+      </div>
+      <div class="auth-hero-banner" style="height:96px;margin-bottom:0.9rem;">
+        <img src="./assets/hero-wedding.jpg" alt="ClickAstra couple frame" />
+        <div class="auth-hero-banner__scrim">
+          <span class="auth-hero-banner__tag">Member Action Required</span>
+          <p class="auth-hero-banner__title" style="font-size:1.05rem;">Follow Studios, Like &amp; Comment</p>
+        </div>
+      </div>
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab is-active" data-eatab="signin">Sign In</button>
+        <button type="button" class="auth-tab" data-eatab="signup">Quick Account</button>
+      </div>
+      <form id="expSignInForm" novalidate>
+        <div class="field"><label for="eaEmail">Email ID or Mobile</label><input id="eaEmail" type="text" placeholder="you@example.com or 10-digit mobile" required /></div>
+        <div class="field"><label for="eaPass">Password</label><input id="eaPass" type="password" placeholder="Enter password" required /></div>
+        <p class="form-error" id="eaErr" role="alert" hidden></p>
+        <button type="submit" class="btn btn--gold btn--block">Sign In</button>
+      </form>
+      <form id="expSignUpForm" hidden novalidate>
+        <div class="field"><label for="erName">Your Name *</label><input id="erName" type="text" placeholder="e.g., Rahul Sharma" required /></div>
+        <div class="field"><label for="erPhone">Mobile *</label><input id="erPhone" type="tel" inputmode="numeric" placeholder="10-digit number" required /></div>
+        <div class="field"><label for="erEmail">Email ID *</label><input id="erEmail" type="email" placeholder="you@example.com" required /></div>
+        <div class="field"><label for="erPass">Password *</label><input id="erPass" type="password" placeholder="Min 6 characters" required /></div>
+        <p class="form-error" id="erErr" role="alert" hidden></p>
+        <p class="form-info" id="erInfo" role="status" hidden></p>
+        <button type="submit" class="btn btn--gold btn--block">Create Account &amp; Continue</button>
+      </form>
+      <div class="auth-divider"><span>Or Studio Owner?</span></div>
+      <div class="quick-actions" style="justify-content:center;">
+        <button type="button" class="btn-google" id="expGoogleBtn" style="margin-bottom:0.5rem;">
+          <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.2-1.4 3.6-5.4 3.6-3.2 0-5.9-2.7-5.9-6s2.7-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.1 14.6 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12S6.6 21.8 12 21.8c6.9 0 9.6-4.8 9.6-7.3 0-.5-.1-.9-.1-1.3H12z"/></svg>
+          <span>Continue with Google</span>
+        </button>
+        <a href="./studio.html" class="btn-link">Studio Owner? Create or Open Studio Profile &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Story Viewer -->
+  <div class="exp-story-viewer" id="expStoryViewer" role="dialog" aria-modal="true" hidden>
+    <div class="exp-story-frame">
+      <img id="expStoryImg" src="" alt="Studio story" />
+      <div class="exp-story-overlay">
+        <div>
+          <div class="exp-story-bars" id="expStoryBars"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
+            <div id="expStoryAuthor" style="display:flex;align-items:center;gap:0.55rem;"></div>
+            <button type="button" class="wt-drawer-close" id="expStoryCloseBtn" aria-label="Close story">&times;</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:0.65rem;">
+          <p id="expStoryCap" style="margin:0;font-size:0.88rem;color:#fbf6ec;text-shadow:0 2px 8px rgba(0,0,0,0.8);"></p>
+          <button type="button" class="btn btn--gold btn--sm" id="expStoryProfileBtn">Visit Profile &rarr;</button>
+        </div>
+      </div>
+      <button type="button" class="exp-story-tap-prev" id="expStoryPrevBtn" aria-label="Previous story"></button>
+      <button type="button" class="exp-story-tap-next" id="expStoryNextBtn" aria-label="Next story"></button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
+  <script src="./config.js"></script>
+  <script src="./explore.js" defer></script>
+  <script src="./i18n-data-a.js" defer></script>
+  <script src="./i18n-data-b.js" defer></script>
+  <script src="./i18n.js" defer></script>
+  <script src="./spatial-3d.js" defer></script>
+</body>
+</html>

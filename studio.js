@@ -13,7 +13,9 @@
 
   const LOCAL_KEY = "clickastra_studio_saas_local_v1";
   const POSTS_KEY = "clickastra_studio_posts_v1";
+  const STORIES_KEY = "clickastra_studio_stories_v1";
   const META_KEY = "clickastra_studio_meta_v1";
+  const SOCIAL_KEY = "clickastra_social_state_v1";
   const WA_TRIAL_KEY = "clickastra_wa_trial_v1";
   const MAX_BASIC_WA_TRIALS = 2;
 
@@ -262,6 +264,13 @@
       window.localStorage.setItem(POSTS_KEY, JSON.stringify(all.slice(0, 60)));
     } catch { toast("Storage full — remove older posts."); }
   }
+  function saveStory(story) {
+    try {
+      const all = JSON.parse(window.localStorage.getItem(STORIES_KEY) || "[]") || [];
+      all.unshift(story);
+      window.localStorage.setItem(STORIES_KEY, JSON.stringify(all.slice(0, 30)));
+    } catch { toast("Storage full — clear old stories."); }
+  }
   function deletePost(studioId, postId) {
     try {
       const all = JSON.parse(window.localStorage.getItem(POSTS_KEY) || "[]") || [];
@@ -283,6 +292,7 @@
   let myPackages = [];
   let myPayments = [];
   let myPosts = [];
+  let myFollowersCount = 0;
   let activeTab = "bookings";
   let delBArmed = false;
   let delPArmed = false;
@@ -416,6 +426,7 @@
       myBookings = db.bookings.filter((b) => b.studio_id === myStudio.id).sort((a, b) => (a.event_date || "").localeCompare(b.event_date || ""));
       myPackages = db.packages.filter((p) => p.studio_id === myStudio.id).sort((a, b) => (a.sort_order || 1) - (b.sort_order || 1));
       myPayments = db.payments.filter((p) => p.studio_id === myStudio.id);
+      myPosts = readPosts(myStudio.id);
     } else {
       const [{ data: stFresh }, { data: bRows }, { data: pRows }, { data: payRows }] = await Promise.all([
         sb.from("studios").select("*").eq("id", myStudio.id).single(),
@@ -427,8 +438,26 @@
       myBookings = bRows || [];
       myPackages = pRows || [];
       myPayments = payRows || [];
+      myPosts = readPosts(myStudio.id);
+      try {
+        const [{ data: cPosts }, { count: folCnt }] = await Promise.all([
+          sb.from("studio_posts").select("*").eq("studio_id", myStudio.id).order("created_at", { ascending: false }),
+          sb.from("studio_follows").select("id", { count: "exact", head: true }).eq("studio_id", myStudio.id)
+        ]);
+        if (Array.isArray(cPosts) && cPosts.length) {
+          const merged = cPosts.map((cp) => ({ id: cp.id, studio_id: cp.studio_id, image: cp.image_url, caption: cp.caption, category: cp.category, location: cp.location, isCloud: true, created_at: cp.created_at }));
+          const seen = new Set(merged.map((x) => x.id));
+          myPosts.forEach((lp) => { if (!seen.has(lp.id)) merged.push(lp); });
+          myPosts = merged;
+        }
+        myFollowersCount = Number(folCnt) || 0;
+      } catch { /* fallback cleanly */ }
     }
-    myPosts = readPosts(myStudio.id);
+    try {
+      const soc = JSON.parse(window.localStorage.getItem(SOCIAL_KEY) || "{}") || {};
+      const locFol = Array.isArray(soc?.follows?.[myStudio.id]) ? soc.follows[myStudio.id].length : 0;
+      myFollowersCount = Math.max(myFollowersCount, locFol);
+    } catch { /* ignore */ }
     renderProfile();
     renderBookings();
     renderPosts();
@@ -448,8 +477,12 @@
       ? (myStudio.slug === "clickastra" ? "Flagship Studio" : "Pro · ₹100/mo")
       : (useLocalMode ? "Basic Trial (Local)" : "Basic · ₹50/mo");
     document.getElementById("stStatPosts").textContent = String(myPosts.length);
+    const fEl = document.getElementById("stStatFollowers");
+    if (fEl) fEl.textContent = String(myFollowersCount);
     document.getElementById("stStatBookings").textContent = String(myBookings.length);
     document.getElementById("stStatPackages").textContent = String(myPackages.length);
+    const pubBtn = document.getElementById("stViewPublicBtn");
+    if (pubBtn) pubBtn.href = `./explore.html?studio=${encodeURIComponent(myStudio.slug || "studio")}`;
 
     document.getElementById("stDashName").textContent = myStudio.studio_name;
     document.getElementById("stDashSub").textContent = `${myStudio.owner_name} · ${myStudio.city || "India"} · ${myStudio.phone || myStudio.email}`;
@@ -513,7 +546,12 @@
       .join("");
     grid.querySelectorAll("[data-del-post]").forEach((btn) => {
       btn.addEventListener("click", async () => {
-        deletePost(myStudio.id, btn.dataset.delPost);
+        const pid = btn.dataset.delPost;
+        const target = myPosts.find((x) => x.id === pid);
+        deletePost(myStudio.id, pid);
+        if (target?.isCloud && !useLocalMode && sb) {
+          try { await sb.from("studio_posts").delete().eq("id", pid).eq("studio_id", myStudio.id); } catch { /* ignore */ }
+        }
         toast("Post removed.");
         await refreshAll();
       });
@@ -683,8 +721,8 @@
     openModal("stPostModal");
   });
   document.getElementById("stShareProfileBtn").addEventListener("click", async () => {
-    const url = `${window.location.origin}/portal.html?studio=${encodeURIComponent(myStudio.slug)}`;
-    try { await navigator.clipboard.writeText(url); toast("Profile booking link copied!"); } catch { toast("Profile: @" + myStudio.slug); }
+    const url = `${window.location.origin}/explore.html?studio=${encodeURIComponent(myStudio.slug)}`;
+    try { await navigator.clipboard.writeText(url); toast("Public Instagram profile link copied!"); } catch { toast("Profile: @" + myStudio.slug); }
   });
 
   document.getElementById("stPostForm").addEventListener("submit", async (e) => {
@@ -693,18 +731,58 @@
     errEl.hidden = true;
     const file = document.getElementById("postPhotoFile").files?.[0];
     if (!file) { errEl.textContent = "Please select a photo to share."; errEl.hidden = false; return; }
+    const kind = document.getElementById("postKind")?.value || "post";
+    const category = document.getElementById("postCategory")?.value || "Wedding";
+    const location = document.getElementById("postLocation")?.value.trim() || myStudio.city || "";
+    const caption = document.getElementById("postCaption").value.trim();
     try {
-      const imgData = await compressImage(file, 480, 600, false);
-      savePost({
-        id: `post_${Date.now()}`,
-        studio_id: myStudio.id,
-        image: imgData,
-        caption: document.getElementById("postCaption").value.trim(),
-        created_at: new Date().toISOString()
-      });
+      const imgData = await compressImage(file, kind === "story" ? 540 : 480, kind === "story" ? 960 : 600, false);
+      if (kind === "story") {
+        const storyPayload = {
+          id: `st_${Date.now()}`,
+          studio_id: myStudio.id,
+          image_url: imgData,
+          caption,
+          expires_at: new Date(Date.now() + 864e5).toISOString(),
+          created_at: new Date().toISOString()
+        };
+        saveStory(storyPayload);
+        if (!useLocalMode && sb) {
+          try { await sb.from("studio_stories").insert({ studio_id: myStudio.id, image_url: imgData, caption }); } catch { /* retain local story */ }
+        }
+        closeModal("stPostModal");
+        toast("24h Story live on Explore Feed!");
+        await refreshAll();
+        return;
+      }
+
+      let savedCloud = false;
+      if (!useLocalMode && sb) {
+        try {
+          const { error: pErr } = await sb.from("studio_posts").insert({
+            studio_id: myStudio.id,
+            image_url: imgData,
+            caption,
+            category,
+            location
+          });
+          if (!pErr) savedCloud = true;
+        } catch { /* fallback local */ }
+      }
+      if (!savedCloud) {
+        savePost({
+          id: `post_${Date.now()}`,
+          studio_id: myStudio.id,
+          image: imgData,
+          caption,
+          category,
+          location,
+          created_at: new Date().toISOString()
+        });
+      }
       closeModal("stPostModal");
       switchTab("posts");
-      toast("Photo added to your profile!");
+      toast("Photo published to your profile & Explore Feed!");
       await refreshAll();
     } catch (err) {
       errEl.textContent = err.message || "Could not process photo.";
@@ -737,9 +815,15 @@
       myStudio = { ...myStudio, ...patch, bio: bioText || myStudio.bio };
       writeLocal(db);
     } else {
-      let q = sb.from("studios").update(patch).eq("id", myStudio.id);
+      const fullPatch = bioText ? { ...patch, bio: bioText } : patch;
+      let q = sb.from("studios").update(fullPatch).eq("id", myStudio.id);
       if (currentUser?.id) q = q.eq("owner_id", currentUser.id);
-      const { error } = await q;
+      let { error } = await q;
+      if (error && String(error.message || "").toLowerCase().includes("bio")) {
+        let qRetry = sb.from("studios").update(patch).eq("id", myStudio.id);
+        if (currentUser?.id) qRetry = qRetry.eq("owner_id", currentUser.id);
+        ({ error } = await qRetry);
+      }
       if (error) {
         errEl.textContent = error.message;
         errEl.hidden = false;

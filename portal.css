@@ -1341,10 +1341,10 @@
 }
 
 .ig-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.5rem;
-  max-width: 340px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1.15rem;
+  max-width: 420px;
 }
 
 .ig-stat {

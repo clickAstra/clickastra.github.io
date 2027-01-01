@@ -33,6 +33,7 @@
       </a>
       <div class="portal-header__right">
         <a href="./index.html" class="btn btn--ghost btn--sm">Home</a>
+        <a href="./explore.html" class="btn btn--ghost btn--sm">Explore Feed</a>
         <span class="mode-pill mode-pill--cloud" id="stModePill">Studio Hub</span>
         <button type="button" class="btn btn--gold btn--sm" id="signOutBtn" hidden>Sign Out</button>
       </div>
@@ -184,6 +185,7 @@
               </div>
               <div class="ig-stats">
                 <div class="ig-stat"><strong id="stStatPosts">0</strong><span>Posts</span></div>
+                <div class="ig-stat"><strong id="stStatFollowers">0</strong><span>Followers</span></div>
                 <div class="ig-stat"><strong id="stStatBookings">0</strong><span>Bookings</span></div>
                 <div class="ig-stat"><strong id="stStatPackages">0</strong><span>Packages</span></div>
               </div>
@@ -199,6 +201,7 @@
           <div class="ig-actions">
             <button type="button" class="btn btn--ghost btn--sm" id="stEditProfileBtn">Edit Profile</button>
             <button type="button" class="btn btn--ghost btn--sm" id="stAddPostBtn">+ Add Post</button>
+            <a href="./explore.html" class="btn btn--ghost btn--sm" id="stViewPublicBtn">Public Profile &nearr;</a>
             <button type="button" class="btn btn--ghost btn--sm" id="stShareProfileBtn">Share Profile</button>
             <button type="button" class="btn btn--gold btn--sm" id="stPrimaryBtn">+ Add Booking</button>
             <button type="button" class="btn btn--ghost btn--sm" id="stExportBtn" hidden>Export CSV</button>
@@ -451,12 +454,31 @@
           <label for="postPhotoFile">Choose Photo *</label>
           <input id="postPhotoFile" type="file" accept="image/*" required />
         </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="postKind">Publish To</label>
+            <select id="postKind">
+              <option value="post">Feed &amp; Profile Grid</option>
+              <option value="story">24h Studio Story Ring</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="postCategory">Category</label>
+            <select id="postCategory">
+              <option value="Wedding">Wedding</option>
+              <option value="Pre-Wedding">Pre-Wedding</option>
+              <option value="Haldi & Mehndi">Haldi &amp; Mehndi</option>
+              <option value="Bridal">Bridal</option>
+            </select>
+          </div>
+        </div>
+        <div class="field"><label for="postLocation">City / Shoot Location</label><input id="postLocation" type="text" placeholder="e.g., Rath, Orchha, Jhansi" /></div>
         <div class="field"><label for="postCaption">Caption</label><input id="postCaption" type="text" placeholder="e.g., Royal sunset bridal frame" /></div>
         <p class="form-error" id="postErr" role="alert" hidden></p>
         <div class="modal__actions">
           <div class="modal__actions-right" style="margin-left:auto;">
             <button type="button" class="btn btn--ghost btn--sm" data-close-modal="stPostModal">Cancel</button>
-            <button type="submit" class="btn btn--gold btn--sm">Share Post</button>
+            <button type="submit" class="btn btn--gold btn--sm">Publish Now</button>
           </div>
         </div>
       </form>

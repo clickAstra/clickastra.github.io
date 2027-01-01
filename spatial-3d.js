@@ -34,7 +34,8 @@
     { sel: ".wt-tile", max: 6.5, rx: 14, ry: 4.5, z: 82, preserve: true, glare: true },
     { sel: ".wt-story-card", max: 4.5, rx: 9, ry: 3.0, z: 54, preserve: true, glare: true },
     { sel: ".wt-blog-card", max: 4.0, rx: 8, ry: 2.5, z: 46, preserve: true, glare: true },
-    { sel: ".wt-rev-card", max: 4.0, rx: 8, ry: 2.5, z: 44, preserve: true, glare: true }
+    { sel: ".wt-rev-card", max: 4.0, rx: 8, ry: 2.5, z: 44, preserve: true, glare: true },
+    { sel: ".ig-post-card", max: 2.2, rx: 5, ry: 1.5, z: 32, preserve: true, glare: false }
   ];
 
   const tracked = [];
@@ -444,7 +445,8 @@
       ".pkg-modal__tab", ".pkg-modal__nav", ".pkg-modal__compare",
       ".i18n-btn", ".i18n-choice", ".i18n-drawer-btn",
       ".nav-explore-btn", ".wt-drawer-item", ".wt-cat__head", ".wt-sub-link",
-      ".wt-tile", ".wt-tab-btn", ".wt-chip", ".wt-star-btn", ".btn-google"
+      ".wt-tile", ".wt-tab-btn", ".wt-chip", ".wt-star-btn", ".btn-google",
+      ".ig-action-btn", ".btn-follow", ".exp-story-btn", ".exp-mosaic-tile", ".exp-user-pill"
     ].join(",");
 
     const TACTILE_SEL = SELF_HOST_SEL + ", .nav-link, .mobile-drawer__link, .link-arrow, .contact-card, .gh-news a, .gh-chapters a, .brand, .header-avatar";

@@ -1,0 +1,707 @@
+/* ==========================================================================
+   ClickAstra Studio Network — Instagram-Style Feed, Search, Stories & Profiles
+   Obsidian (#09090B) + Burnished Champagne Gold (#D6B16A)
+   ========================================================================== */
+
+.exp-body {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse 75% 36% at 50% 0%, rgba(214, 177, 106, 0.1), transparent 70%),
+    var(--bg);
+}
+
+.exp-main {
+  padding: 5.75rem 0 5.5rem;
+}
+
+.exp-shell {
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+/* ---------- Search & Top Filter Bar ---------- */
+.exp-search-wrap {
+  position: relative;
+  margin-bottom: 1.1rem;
+}
+
+.exp-search-box {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.62rem 1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 177, 106, 0.28);
+  background: linear-gradient(155deg, rgba(24, 21, 18, 0.92), rgba(14, 13, 16, 0.96));
+  box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.14), 0 12px 28px rgba(0, 0, 0, 0.44);
+}
+
+.exp-search-box svg {
+  color: var(--gold-light);
+  flex-shrink: 0;
+}
+
+.exp-search-box input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.9rem;
+  outline: none;
+  padding: 0;
+}
+
+.exp-search-clear {
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-muted);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.exp-search-drop {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  max-height: 340px;
+  overflow-y: auto;
+  border-radius: 18px;
+  border: 1px solid rgba(214, 177, 106, 0.34);
+  background: rgba(14, 13, 17, 0.98);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
+  padding: 0.45rem;
+}
+
+.exp-search-result {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.62rem 0.75rem;
+  border-radius: 12px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.exp-search-result:hover {
+  background: rgba(214, 177, 106, 0.12);
+}
+
+.exp-search-result__left {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.exp-mini-av {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  padding: 2px;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold-deep));
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.exp-mini-av img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* ---------- Stories Bar (Glowing Instagram Rings) ---------- */
+.exp-stories-rail {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.95rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0.35rem 0.15rem 0.95rem;
+  margin-bottom: 0.85rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.exp-stories-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.exp-story-btn {
+  flex-shrink: 0;
+  width: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.36rem;
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.exp-story-ring {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  padding: 2.5px;
+  background: linear-gradient(135deg, #f7dfaa 0%, #d6b16a 45%, #c94b72 100%);
+  box-shadow: 0 0 20px rgba(214, 177, 106, 0.25);
+  transition: transform 0.24s ease, box-shadow 0.24s ease;
+}
+
+.exp-story-ring--seen {
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: none;
+}
+
+.exp-story-btn:hover .exp-story-ring {
+  transform: scale(1.06);
+  box-shadow: 0 0 26px rgba(214, 177, 106, 0.42);
+}
+
+.exp-story-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2.5px solid #09090b;
+  background: #141215;
+  display: grid;
+  place-items: center;
+}
+
+.exp-story-inner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.exp-story-add {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f3dcab, #d6b16a);
+  color: #141008;
+  border: 2px solid #09090b;
+  font-size: 0.9rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+
+.exp-story-label {
+  max-width: 72px;
+  font-size: 0.7rem;
+  color: rgba(246, 241, 231, 0.88);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Navigation Pills & Verified Tick ---------- */
+.exp-nav-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.exp-verified {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f3dcab, #d6b16a);
+  color: #141008;
+  font-size: 0.62rem;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.exp-user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 177, 106, 0.34);
+  background: rgba(214, 177, 106, 0.1);
+  color: var(--gold-light);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ---------- Two-Column Instagram Feed Layout ---------- */
+.exp-feed-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 560px) 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 880px) {
+  .exp-feed-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.exp-feed-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.exp-side-card {
+  position: sticky;
+  top: 5.5rem;
+  padding: 1.15rem;
+  border-radius: 18px;
+  border: 1px solid rgba(214, 177, 106, 0.22);
+  background: linear-gradient(160deg, rgba(24, 21, 18, 0.9), rgba(13, 12, 16, 0.95));
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+@media (max-width: 880px) {
+  .exp-side-card {
+    position: static;
+    order: -1;
+  }
+}
+
+.exp-sug-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.exp-sug-user {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  border: none;
+  background: none;
+  padding: 0;
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+}
+
+/* ---------- Instagram Post Card & Double-Tap Heart ---------- */
+.ig-post-card {
+  border-radius: 20px;
+  border: 1px solid rgba(214, 177, 106, 0.24);
+  background: linear-gradient(165deg, rgba(23, 21, 20, 0.94), rgba(12, 11, 14, 0.98));
+  overflow: hidden;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.54);
+}
+
+.ig-post-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+}
+
+.ig-post-card__author {
+  display: flex;
+  align-items: center;
+  gap: 0.68rem;
+  border: none;
+  background: none;
+  padding: 0;
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+  min-width: 0;
+}
+
+.ig-post-card__handle {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.ig-post-card__loc {
+  display: block;
+  font-size: 0.73rem;
+  color: var(--text-muted);
+}
+
+.ig-post-card__media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 4.2;
+  background: #08080a;
+  overflow: hidden;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.ig-post-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ig-post-cat-badge {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  padding: 0.25rem 0.62rem;
+  border-radius: 999px;
+  background: rgba(9, 9, 11, 0.74);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(214, 177, 106, 0.35);
+  color: var(--gold-light);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ig-heart-burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  font-size: 4.5rem;
+  color: #ff5b7f;
+  text-shadow: 0 12px 34px rgba(255, 70, 110, 0.75);
+  pointer-events: none;
+  animation: igHeartPop 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes igHeartPop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.2); }
+  25% { opacity: 1; transform: translate(-50%, -50%) scale(1.22); }
+  60% { opacity: 1; transform: translate(-50%, -50%) scale(0.95); }
+  100% { opacity: 0; transform: translate(-50%, -62%) scale(1.35); }
+}
+
+.ig-post-card__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.68rem 0.85rem 0.35rem;
+}
+
+.ig-post-card__left-acts {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.ig-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.36rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+
+.ig-action-btn:hover {
+  border-color: rgba(214, 177, 106, 0.4);
+  background: rgba(214, 177, 106, 0.08);
+}
+
+.ig-action-btn.is-liked {
+  border-color: rgba(255, 91, 127, 0.55);
+  background: rgba(255, 91, 127, 0.14);
+  color: #ff7996;
+}
+
+.ig-action-btn.is-saved {
+  border-color: rgba(214, 177, 106, 0.65);
+  background: rgba(214, 177, 106, 0.18);
+  color: var(--gold-light);
+}
+
+.ig-post-card__body {
+  padding: 0.25rem 1rem 0.95rem;
+}
+
+.ig-post-card__likes {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 0.25rem;
+}
+
+.ig-post-card__cap {
+  margin: 0;
+  font-size: 0.86rem;
+  color: rgba(246, 241, 231, 0.9);
+  line-height: 1.5;
+}
+
+.ig-post-card__cap strong {
+  color: var(--gold-light);
+  margin-right: 0.35rem;
+}
+
+.ig-post-card__comments-link {
+  margin-top: 0.38rem;
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.ig-post-card__comments-link:hover {
+  color: var(--gold-light);
+}
+
+.ig-post-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: 0.7rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* ---------- Explore Mosaic Grid ---------- */
+.exp-mosaic {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+@media (min-width: 720px) {
+  .exp-mosaic {
+    gap: 10px;
+  }
+}
+
+.exp-mosaic-tile {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 1px solid rgba(214, 177, 106, 0.16);
+  background: #111;
+  cursor: pointer;
+  padding: 0;
+}
+
+.exp-mosaic-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.38s ease;
+}
+
+.exp-mosaic-tile:hover img {
+  transform: scale(1.06);
+}
+
+.exp-mosaic-meta {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 1.4rem 0.55rem 0.45rem;
+  background: linear-gradient(180deg, transparent, rgba(9, 9, 11, 0.9));
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+  color: #f7f2e7;
+}
+
+/* ---------- Follow Pill ---------- */
+.btn-follow {
+  padding: 0.42rem 0.92rem;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, #f3dcab, #d6b16a 58%, #a3742d);
+  color: #141008;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(214, 177, 106, 0.24);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.btn-follow.is-following {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  border: 1px solid rgba(214, 177, 106, 0.35);
+  box-shadow: none;
+}
+
+/* ---------- Fullscreen Story Viewer ---------- */
+.exp-story-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  background: rgba(4, 4, 7, 0.96);
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+.exp-story-viewer[hidden] {
+  display: none !important;
+}
+
+.exp-story-frame {
+  position: relative;
+  width: min(100%, 420px);
+  height: min(88svh, 740px);
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid rgba(236, 210, 155, 0.4);
+  background: #0d0c10;
+  box-shadow: 0 32px 84px rgba(0, 0, 0, 0.85);
+}
+
+.exp-story-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.exp-story-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.9rem;
+  background: linear-gradient(180deg, rgba(9, 9, 11, 0.78) 0%, transparent 25%, transparent 68%, rgba(9, 9, 11, 0.9) 100%);
+}
+
+.exp-story-bars {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 0.65rem;
+}
+
+.exp-story-bar {
+  flex: 1;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+  overflow: hidden;
+}
+
+.exp-story-bar i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: var(--gold-light);
+}
+
+.exp-story-bar.is-done i {
+  width: 100%;
+}
+
+.exp-story-bar.is-active i {
+  animation: storyProgress 5s linear forwards;
+}
+
+@keyframes storyProgress {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+.exp-story-tap-prev,
+.exp-story-tap-next {
+  position: absolute;
+  top: 72px;
+  bottom: 92px;
+  width: 38%;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.exp-story-tap-prev { left: 0; }
+.exp-story-tap-next { right: 0; }
+
+/* ---------- Comment Thread List ---------- */
+.exp-comments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  max-height: 260px;
+  overflow-y: auto;
+  margin-bottom: 0.9rem;
+}
+
+.exp-comment-item {
+  padding: 0.55rem 0.75rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 0.84rem;
+}
+
+.exp-comment-item strong {
+  color: var(--gold-light);
+  margin-right: 0.35rem;
+}
+
+@media (max-width: 520px) {
+  .exp-body .portal-header__right {
+    gap: 0.35rem;
+  }
+
+  .exp-body .portal-header__right .btn--sm,
+  .exp-user-pill {
+    padding: 0.42rem 0.65rem;
+    font-size: 0.68rem;
+  }
+
+  .exp-body .brand__sub {
+    display: none;
+  }
+}
