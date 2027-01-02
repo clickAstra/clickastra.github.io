@@ -244,10 +244,14 @@
       b.classList.toggle("is-active", on);
       b.setAttribute("aria-selected", String(on));
     });
+    document.querySelectorAll("[data-adm-dock]").forEach((b) => {
+      b.classList.toggle("is-active", b.dataset.admDock === name);
+    });
     Object.entries(panes).forEach(([k, el]) => { el.hidden = k !== name; });
     exportCsvBtn.hidden = name !== "bookings";
     primaryActionBtn.hidden = name === "studios";
     primaryActionBtn.textContent = name === "packages" ? "+ Add Package" : (name === "work" ? "+ Upload Photos" : "+ Add Booking");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
   tabs.forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
 
@@ -317,6 +321,7 @@
     renderPackages();
     renderWork();
     renderStudios();
+    updateAdminDockStats();
   }
 
   /* ---------- TAB 1: Bookings (ClickAstra primary studio bookings) ---------- */
@@ -1246,18 +1251,217 @@
     a.click(); URL.revokeObjectURL(a.href); toast("CSV downloaded.");
   });
 
+  /* ---------- Admin Floating Bottom Dock, Global Search & Quick-Manage Sheet ---------- */
+  const admDockBar = document.getElementById("admDockBar");
+  const admSearchModal = document.getElementById("admSearchModal");
+  const admProfileModal = document.getElementById("admProfileModal");
+  const admSearchInput = document.getElementById("admSearchInput");
+  const admSearchClear = document.getElementById("admSearchClear");
+  const admSearchResults = document.getElementById("admSearchResults");
+  let admSearchFilter = "all";
+
+  function openAdmSheet(el) {
+    if (!el) return;
+    [admSearchModal, admProfileModal].forEach((m) => { if (m && m !== el) m.hidden = true; });
+    el.hidden = false;
+    document.body.classList.add("no-scroll");
+  }
+  function closeAdmSheet(el) {
+    if (!el) return;
+    el.hidden = true;
+    if (admSearchModal?.hidden && admProfileModal?.hidden) {
+      document.body.classList.remove("no-scroll");
+    }
+  }
+  document.querySelectorAll("[data-adm-close]").forEach((el) => {
+    el.addEventListener("click", () => closeAdmSheet(document.getElementById(el.dataset.admClose)));
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (admSearchModal && !admSearchModal.hidden) closeAdmSheet(admSearchModal);
+      if (admProfileModal && !admProfileModal.hidden) closeAdmSheet(admProfileModal);
+    }
+  });
+
+  function updateAdminDockStats() {
+    const caBookings = clickAstraBookings();
+    const pendingCount = caBookings.filter((b) => b.status === "pending").length;
+    const activePkgs = myPackages.filter((p) => p.is_active !== false).length;
+    const workCount = allWork.length;
+
+    const pendBadge = document.getElementById("admDockPendingBadge");
+    if (pendBadge) { pendBadge.textContent = String(pendingCount); pendBadge.hidden = pendingCount <= 0; }
+    const pkgBadge = document.getElementById("admDockPkgBadge");
+    if (pkgBadge) { pkgBadge.textContent = String(activePkgs); pkgBadge.hidden = activePkgs <= 0; }
+    const workBadge = document.getElementById("admDockWorkBadge");
+    if (workBadge) { workBadge.textContent = String(workCount); workBadge.hidden = workCount <= 0; }
+
+    const pmB = document.getElementById("admPmBookings");
+    const pmP = document.getElementById("admPmPackages");
+    const pmW = document.getElementById("admPmWork");
+    const pmPro = document.getElementById("admPmProPill");
+    if (pmB) pmB.textContent = String(caBookings.length);
+    if (pmP) pmP.textContent = String(activePkgs);
+    if (pmW) pmW.textContent = String(workCount);
+    if (pmPro) pmPro.textContent = proStudioSwitchEnabled ? "ON" : "OFF";
+  }
+
+  function renderAdminSearch() {
+    if (!admSearchResults || !admSearchInput) return;
+    const q = admSearchInput.value.trim().toLowerCase();
+    if (admSearchClear) admSearchClear.hidden = !q;
+    const match = (...fields) => !q || fields.join(" ").toLowerCase().includes(q);
+    const items = [];
+
+    if (admSearchFilter === "all" || admSearchFilter === "bookings") {
+      clickAstraBookings().forEach((b) => {
+        if (match(b.client_name, b.client_phone, b.event_city, b.event_type, b.package_name, b.status, b.event_date)) {
+          items.push({
+            tag: `Booking · ${b.status || "pending"}`,
+            title: `${b.client_name || "Client"} — ${formatDate(b.event_date)}`,
+            sub: `${b.event_type || "Event"} · ${b.event_city || ""} · ${b.client_phone || ""}`,
+            run: () => { switchTab("bookings"); openBookingModal(b); }
+          });
+        }
+      });
+    }
+
+    if (admSearchFilter === "all" || admSearchFilter === "packages") {
+      myPackages.forEach((p) => {
+        const isDj = /^dj\b|^music\b|\bdj\s*&\s*music\b|\bdj booking\b/i.test(String(p.functions_text || "")) ||
+          /^(dj & music|dj package)$/i.test(String(p.badge || "").trim());
+        if (match(p.name, p.price, p.functions_text, p.badge, isDj ? "dj music" : "wedding photo")) {
+          items.push({
+            tag: isDj ? "DJ Package" : "Wedding Package",
+            title: `${p.name} — ${formatINR(p.price)}`,
+            sub: p.functions_text || (p.is_active === false ? "Hidden" : "Live on website"),
+            run: () => { switchTab("packages"); openPackageModal(p); }
+          });
+        }
+      });
+    }
+
+    if (admSearchFilter === "all" || admSearchFilter === "work") {
+      allWork.forEach((w) => {
+        if (match(w.title, w.category, w.ceremony_tag, w.media_type)) {
+          items.push({
+            tag: w.media_type === "pdf" ? "Album PDF" : (w.ceremony_tag || w.category || "Photo"),
+            title: w.title,
+            sub: w.show_in_3d ? "Featured in 3D Carousel" : `Category: ${w.category}`,
+            thumb: w.media_type === "photo" ? safeUrl(w.file_url) : "",
+            run: () => { switchTab("work"); openWorkModal(w, w.media_type || "photo"); }
+          });
+        }
+      });
+    }
+
+    if (admSearchFilter === "all" || admSearchFilter === "studios") {
+      allStudios.filter((s) => s.slug !== "clickastra").forEach((st) => {
+        if (match(st.studio_name, st.owner_name, st.city, st.phone, st.email, st.plan, st.sub_status)) {
+          items.push({
+            tag: `Studio · ${st.sub_status || "trial"}`,
+            title: st.studio_name,
+            sub: `${st.owner_name || ""} · ${st.city || ""} · ${(st.plan || "basic").toUpperCase()}`,
+            run: () => {
+              switchTab("studios");
+              document.getElementById("studioFormError").hidden = true;
+              document.getElementById("editStudioId").value = st.id;
+              document.getElementById("studioModalTitle").textContent = st.studio_name;
+              document.getElementById("stPlan").value = st.plan;
+              document.getElementById("stStatus").value = st.sub_status;
+              document.getElementById("stValidUntil").value = st.valid_until || "";
+              openModal("studioModal");
+            }
+          });
+        }
+      });
+    }
+
+    const shown = items.slice(0, 28);
+    if (!shown.length) {
+      admSearchResults.innerHTML = `<div class="ca-empty">No matching admin items found.</div>`;
+      return;
+    }
+    admSearchResults.innerHTML = shown.map((it, idx) => `
+      <button type="button" class="ca-result-item" data-adm-ridx="${idx}">
+        ${it.thumb ? `<img src="${esc(it.thumb)}" alt="" class="ca-result-item__thumb" loading="lazy" />` : ""}
+        <span class="ca-result-item__meta">
+          <span class="ca-result-item__tag">${esc(it.tag)}</span>
+          <span class="ca-result-item__title">${esc(it.title)}</span>
+          <span class="ca-result-item__sub">${esc(it.sub)}</span>
+        </span>
+        <span aria-hidden="true">&rsaquo;</span>
+      </button>`).join("");
+    admSearchResults.querySelectorAll("[data-adm-ridx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const hit = shown[Number(btn.dataset.admRidx)];
+        closeAdmSheet(admSearchModal);
+        hit?.run();
+      });
+    });
+  }
+
+  document.querySelectorAll("[data-adm-dock]").forEach((btn) => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.admDock));
+  });
+  document.getElementById("admDockSearchBtn")?.addEventListener("click", () => {
+    openAdmSheet(admSearchModal);
+    renderAdminSearch();
+    setTimeout(() => admSearchInput?.focus(), 70);
+  });
+  admSearchInput?.addEventListener("input", renderAdminSearch);
+  admSearchClear?.addEventListener("click", () => { admSearchInput.value = ""; renderAdminSearch(); admSearchInput.focus(); });
+  document.querySelectorAll("[data-adm-filter]").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      admSearchFilter = chip.dataset.admFilter || "all";
+      document.querySelectorAll("[data-adm-filter]").forEach((c) => c.classList.toggle("is-active", c === chip));
+      renderAdminSearch();
+    });
+  });
+  document.getElementById("admDockProfileBtn")?.addEventListener("click", () => {
+    updateAdminDockStats();
+    openAdmSheet(admProfileModal);
+  });
+  document.querySelectorAll("[data-adm-act]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const act = btn.dataset.admAct;
+      closeAdmSheet(admProfileModal);
+      if (act === "addBooking") { switchTab("bookings"); openBookingModal(null); }
+      else if (act === "addPhotoPkg") { switchTab("packages"); openPackageModal(null, "photo"); }
+      else if (act === "addDjPkg") { switchTab("packages"); openPackageModal(null, "dj"); }
+      else if (act === "uploadWork") { switchTab("work"); openWorkModal(null, "photo"); }
+      else if (act === "studios") { switchTab("studios"); }
+      else if (act === "exportCsv") { exportCsvBtn?.click(); }
+      else if (act === "logout") { signOutBtn?.click(); }
+    });
+  });
+
   /* Auth */
   async function enterIfAdmin(user) {
-    const { data: profile } = await sb.from("profiles").select("role, full_name").eq("id", user.id).single();
+    const { data: profile } = await sb.from("profiles").select("role, full_name, avatar_url").eq("id", user.id).single();
     if (profile?.role !== "admin") {
       await sb.auth.signOut();
+      if (admDockBar) admDockBar.hidden = true;
+      document.body.classList.remove("has-ca-dock");
       loadingView.hidden = true; dashboardView.hidden = true; signOutBtn.hidden = true; authView.hidden = false;
       loginError.textContent = "Access denied — Super Admin only. Please use Client Portal (portal.html).";
       loginError.hidden = false;
       return;
     }
-    document.getElementById("dashUserName").textContent = profile.full_name || "Hariom";
+    const adminName = profile.full_name || "Hariom Shakhya";
+    document.getElementById("dashUserName").textContent = adminName;
+    const pmName = document.getElementById("admPmName");
+    if (pmName) pmName.textContent = adminName;
+    const avSrc = safeLogoSrc(profile.avatar_url) || "./assets/founder-avatar.jpg";
+    ["admDockAvatarInner", "admPmAvatar"].forEach((id) => {
+      const box = document.getElementById(id);
+      if (!box) return;
+      const img = box.querySelector("img");
+      if (img) img.src = avSrc;
+    });
     loadingView.hidden = true; authView.hidden = true; dashboardView.hidden = false; signOutBtn.hidden = false;
+    if (admDockBar) admDockBar.hidden = false;
+    document.body.classList.add("has-ca-dock");
     await loadAll();
   }
 
@@ -1273,6 +1477,10 @@
 
   signOutBtn.addEventListener("click", async () => {
     await sb.auth.signOut();
+    if (admDockBar) admDockBar.hidden = true;
+    document.body.classList.remove("has-ca-dock");
+    closeAdmSheet(admSearchModal);
+    closeAdmSheet(admProfileModal);
     dashboardView.hidden = true; signOutBtn.hidden = true; authView.hidden = false;
     toast("Signed out.");
   });
