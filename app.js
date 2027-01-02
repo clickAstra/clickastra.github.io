@@ -1155,8 +1155,10 @@
     const heroSidebarPortal = document.getElementById("heroSidebarPortal");
     const heroSidebarPortalLabel = document.getElementById("heroSidebarPortalLabel");
     const footerPortalLink = document.getElementById("footerPortalLink");
+    const drawerLogoutBtn = document.getElementById("drawerLogoutBtn");
 
     if (!profile) {
+      if (drawerLogoutBtn) drawerLogoutBtn.hidden = true;
       if (drawerLink) drawerLink.href = "./portal.html";
       if (drawerIcon) drawerIcon.innerHTML = DEFAULT_PERSON_SVG;
       setFreshText(drawerName, "Sign In / Sign Up");
@@ -1181,6 +1183,7 @@
       return;
     }
 
+    if (drawerLogoutBtn) drawerLogoutBtn.hidden = false;
     const isAdmin = profile.role === "admin";
     const dest = isAdmin ? "./admin.html" : "./portal.html";
     const fullName = String(profile.fullName || "My Profile").trim();
@@ -1314,6 +1317,30 @@
   });
   document.getElementById("menuToggle")?.addEventListener("click", () => {
     renderAuthNavState(latestResolvedAuthProfile || readCachedAuthProfile());
+  });
+  document.getElementById("desktopExploreBtn")?.addEventListener("click", () => {
+    renderAuthNavState(latestResolvedAuthProfile || readCachedAuthProfile());
+  });
+  document.getElementById("drawerLogoutBtn")?.addEventListener("click", async () => {
+    const btn = document.getElementById("drawerLogoutBtn");
+    if (btn) btn.disabled = true;
+    try {
+      const sb = getSupabaseClient();
+      if (sb) {
+        await sb.auth.signOut();
+      }
+      try {
+        window.localStorage.removeItem("clickastra_portal_session_id");
+      } catch {
+        /* ignore */
+      }
+      renderAuthNavState(null);
+      showToast("Signed out.");
+    } catch {
+      showToast("Could not sign out — try again.");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   });
 
   syncAuthNavState();

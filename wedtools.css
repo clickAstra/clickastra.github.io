@@ -382,6 +382,20 @@
   text-transform: uppercase;
 }
 
+.wt-drawer-logout {
+  width: 100%;
+  margin-top: 0.55rem;
+  border-color: rgba(242, 118, 118, 0.36);
+  background: rgba(242, 118, 118, 0.08);
+  color: #ffb2b2;
+}
+
+.wt-drawer-logout:hover {
+  border-color: rgba(242, 118, 118, 0.72);
+  background: rgba(242, 118, 118, 0.16);
+  color: #ffd5d5;
+}
+
 .wt-drawer-legal {
   display: flex;
   flex-wrap: wrap;

@@ -374,6 +374,7 @@ window.CLICKASTRA_I18N_DATA.ml = {
       "About Hariom Shakhya": "हरिओम शाक्य के बारे में",
       "Sign In / Sign Up": "साइन इन / नया खाता",
       "My Bookings / Sign In": "मेरी बुकिंग / लॉगिन",
+      "Log Out": "लॉग आउट",
       "Account Portal": "अकाउंट पोर्टल",
       "My Profile": "मेरी प्रोफ़ाइल",
       "Admin Profile": "एडमिन प्रोफ़ाइल",
