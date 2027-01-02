@@ -52,6 +52,47 @@
     return safeUrl(s);
   }
 
+  function makeHandle(rawName, rawEmail) {
+    const candidate = String(rawName || "").trim() || String(rawEmail || "").split("@")[0] || "member";
+    const cleaned = candidate.toLowerCase().replace(/[^a-z0-9._]/g, "").replace(/^[._]+|[._]+$/g, "");
+    return cleaned ? cleaned.slice(0, 28) : "member";
+  }
+
+  function makeInitials(name) {
+    const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+    return (parts[0] || "CA").slice(0, 2).toUpperCase();
+  }
+
+  function compressAvatarFile(file, dim = 240, quality = 0.8) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Could not read selected image."));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("Unsupported image file."));
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = dim;
+          canvas.height = dim;
+          const ctx = canvas.getContext("2d");
+          const side = Math.min(img.width, img.height);
+          const sx = (img.width - side) / 2;
+          const sy = (img.height - side) / 2;
+          ctx.drawImage(img, sx, sy, side, side, 0, 0, dim, dim);
+          const dataUrl = canvas.toDataURL("image/jpeg", quality);
+          canvas.toBlob(
+            (blob) => resolve({ blob, dataUrl }),
+            "image/jpeg",
+            quality
+          );
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
   function formatINR(num) {
     const n = Number(num) || 0;
     return "₹" + new Intl.NumberFormat("en-IN").format(n);
@@ -144,28 +185,30 @@
         .select("*")
         .eq("id", user.id)
         .single();
+      const meta = user.user_metadata || {};
       const emailStr = user.email || data?.email || "";
-      const phoneStr = user.phone || user.user_metadata?.phone || data?.phone || "";
+      const phoneStr = user.phone || meta.phone || data?.phone || "";
       const fallbackName =
-        user.user_metadata?.full_name ||
-        user.user_metadata?.name ||
+        meta.full_name ||
+        meta.name ||
         (emailStr ? emailStr.split("@")[0] : "") ||
         phoneStr ||
         "Guest";
-      if (error || !data) {
-        return {
-          id: user.id,
-          full_name: fallbackName,
-          phone: phoneStr,
-          email: emailStr,
-          role: "client"
-        };
-      }
+      const fullName = (!error && data?.full_name) || fallbackName;
+      const username = (!error && data?.username) || meta.username || makeHandle(fullName, emailStr);
+      const avatarUrl = (!error && data?.avatar_url) || meta.avatar_url || meta.picture || "";
       return {
-        ...data,
-        full_name: data.full_name || fallbackName,
-        email: data.email || emailStr,
-        phone: data.phone || phoneStr
+        ...(error || !data ? { id: user.id, role: "client" } : data),
+        full_name: fullName,
+        phone: phoneStr,
+        email: emailStr,
+        username,
+        bio: (!error && data?.bio) || meta.bio || "",
+        pronouns: (!error && data?.pronouns) || meta.pronouns || "",
+        gender: (!error && data?.gender) || meta.gender || "Prefer not to say",
+        city: (!error && data?.city) || meta.city || "",
+        avatar_url: avatarUrl,
+        profile_type: (!error && data?.profile_type) || meta.profile_type || "personal"
       };
     }
 
@@ -330,15 +373,81 @@
       async signOut() {
         await sb.auth.signOut();
       },
-      async updateProfile({ id, fullName, phone }) {
+      async getFeatureFlags() {
+        try {
+          const { data, error } = await sb
+            .from("site_settings")
+            .select("value")
+            .eq("key", "professional_studio_mode")
+            .maybeSingle();
+          if (!error && data?.value) {
+            return { professionalStudioEnabled: Boolean(data.value.enabled) };
+          }
+        } catch {
+          /* Default safely to OFF until Admin creates & enables setting */
+        }
+        return { professionalStudioEnabled: false };
+      },
+      async uploadProfileAvatar(userId, file) {
+        const big = await compressAvatarFile(file, 260, 0.82);
+        const path = `avatars/${userId}/avatar.jpg`;
+        if (big.blob) {
+          const { error: upErr } = await sb.storage
+            .from("clickastra-media")
+            .upload(path, big.blob, { upsert: true, contentType: "image/jpeg" });
+          if (!upErr) {
+            const { data: pub } = sb.storage.from("clickastra-media").getPublicUrl(path);
+            if (pub?.publicUrl) return `${pub.publicUrl}?t=${Date.now()}`;
+          }
+        }
+        /* Compact metadata fallback if storage avatar policy SQL hasn't been executed yet */
+        const compact = await compressAvatarFile(file, 144, 0.68);
+        return compact.dataUrl;
+      },
+      async updateProfile(patch) {
+        const metaUpdate = {
+          full_name: patch.fullName,
+          phone: patch.phone,
+          username: patch.username,
+          bio: patch.bio,
+          pronouns: patch.pronouns,
+          gender: patch.gender,
+          city: patch.city,
+          avatar_url: patch.avatarUrl,
+          profile_type: patch.profileType
+        };
+        await sb.auth.updateUser({ data: metaUpdate });
+
         const { data, error } = await sb
           .from("profiles")
-          .update({ full_name: fullName, phone })
-          .eq("id", id)
+          .update({ full_name: patch.fullName, phone: patch.phone })
+          .eq("id", patch.id)
           .select("*")
           .single();
         if (error) throw error;
-        return data;
+
+        /* Best-effort sync of extended Instagram columns if upgrade SQL was applied */
+        try {
+          await sb
+            .from("profiles")
+            .update({
+              username: patch.username || "",
+              bio: patch.bio || "",
+              pronouns: patch.pronouns || "",
+              gender: patch.gender || "Prefer not to say",
+              city: patch.city || "",
+              avatar_url: patch.avatarUrl || "",
+              profile_type: patch.profileType || "personal"
+            })
+            .eq("id", patch.id);
+        } catch {
+          /* Base profile + user_metadata already saved cleanly */
+        }
+
+        return {
+          ...data,
+          ...metaUpdate
+        };
       },
       async listBookings() {
         const { data, error } = await sb
@@ -550,12 +659,27 @@
       async signOut() {
         localStorage.removeItem(LOCAL_KEYS.SESSION);
       },
-      async updateProfile({ id, fullName, phone }) {
+      async getFeatureFlags() {
+        return { professionalStudioEnabled: false };
+      },
+      async uploadProfileAvatar(_userId, file) {
+        const prep = await compressAvatarFile(file, 180, 0.76);
+        return prep.dataUrl;
+      },
+      async updateProfile(patch) {
+        const id = patch.id;
         if (id === "__demo_admin__") {
           const updated = {
             id,
-            full_name: fullName,
-            phone,
+            full_name: patch.fullName,
+            phone: patch.phone,
+            username: patch.username || "clickastra.in",
+            bio: patch.bio || "",
+            pronouns: patch.pronouns || "",
+            gender: patch.gender || "Prefer not to say",
+            city: patch.city || "Rath, Hamirpur",
+            avatar_url: patch.avatarUrl || "",
+            profile_type: patch.profileType || "personal",
             email: "admin-preview@clickastra.local",
             role: "admin"
           };
@@ -565,10 +689,22 @@
         const users = readJSON(LOCAL_KEYS.USERS, []);
         const idx = users.findIndex((u) => u.id === id);
         if (idx === -1) throw new Error("Account not found.");
-        users[idx].full_name = fullName;
-        users[idx].phone = phone;
+        Object.assign(users[idx], {
+          full_name: patch.fullName,
+          phone: patch.phone,
+          username: patch.username || "",
+          bio: patch.bio || "",
+          pronouns: patch.pronouns || "",
+          gender: patch.gender || "Prefer not to say",
+          city: patch.city || "",
+          avatar_url: patch.avatarUrl || "",
+          profile_type: patch.profileType || "personal"
+        });
         writeJSON(LOCAL_KEYS.USERS, users);
-        return { id, full_name: fullName, phone, email: users[idx].email, role: "client" };
+        return {
+          ...users[idx],
+          role: "client"
+        };
       },
       async listBookings(currentProfile) {
         const all = readJSON(LOCAL_KEYS.BOOKINGS, []);
@@ -660,6 +796,12 @@
   const profileModal = document.getElementById("profileModal");
   const profileForm = document.getElementById("profileForm");
   const profileError = document.getElementById("profileError");
+  const settingsModal = document.getElementById("settingsModal");
+  const profileTypeModal = document.getElementById("profileTypeModal");
+
+  let featureFlags = { professionalStudioEnabled: false };
+  let activeIgTab = "bookings";
+  let draftAvatarDataUrl = "";
 
   /* Mode Indicators */
   if (api.isDemo) {
@@ -694,8 +836,9 @@
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      if (!bookingModal.hidden) closeModal(bookingModal);
-      if (!profileModal.hidden) closeModal(profileModal);
+      [bookingModal, profileModal, settingsModal, profileTypeModal].forEach((m) => {
+        if (m && !m.hidden) closeModal(m);
+      });
     }
   });
 
@@ -848,14 +991,159 @@
       ? "Studio Admin Dashboard"
       : targetStudio && targetStudio.slug !== "clickastra"
       ? `${activeStudioName} · Booking Portal`
-      : "Personal Booking Diary";
-    dashUserName.textContent = currentProfile.full_name || (currentProfile.email ? currentProfile.email.split("@")[0] : "") || currentProfile.phone || "Guest";
-    const contactLabel = currentProfile.email || currentProfile.phone || "your account";
+      : "My Account";
+    if (api.getFeatureFlags) {
+      featureFlags = await api.getFeatureFlags();
+    }
+    renderProfileHeader();
+    await refreshBookings();
+  }
+
+  function paintAvatarContainer(boxEl, avatarUrl, fullName, initialsCls = "igp-avatar-initials") {
+    if (!boxEl) return;
+    boxEl.textContent = "";
+    const initials = makeInitials(fullName);
+    const addInitials = () => {
+      const sp = document.createElement("span");
+      sp.className = initialsCls;
+      sp.textContent = initials;
+      boxEl.appendChild(sp);
+    };
+    const safeImg = safeLogoSrc(avatarUrl);
+    if (safeImg) {
+      const img = document.createElement("img");
+      img.alt = `${fullName || "Profile"} avatar`;
+      img.referrerPolicy = "no-referrer";
+      img.src = safeImg;
+      img.addEventListener("error", () => {
+        img.remove();
+        addInitials();
+      }, { once: true });
+      boxEl.appendChild(img);
+    } else {
+      addInitials();
+    }
+  }
+
+  function renderProfileHeader() {
+    if (!currentProfile) return;
+    const isAdmin = currentProfile.role === "admin";
+    const fullName = currentProfile.full_name || (currentProfile.email ? currentProfile.email.split("@")[0] : "") || currentProfile.phone || "Guest";
+    const handle = makeHandle(currentProfile.username || fullName, currentProfile.email);
+    const effType = featureFlags.professionalStudioEnabled && currentProfile.profile_type === "professional"
+      ? "professional"
+      : "personal";
+    const typeLabel = effType === "professional" ? "Studio Pro" : "Personal";
+
+    dashUserName.textContent = fullName;
+    const igHandleText = document.getElementById("igHandleText");
+    if (igHandleText) igHandleText.textContent = `@${handle}`;
+    const igTypeBadge = document.getElementById("igTypeBadge");
+    if (igTypeBadge) igTypeBadge.textContent = typeLabel;
+    const settingsTypeTag = document.getElementById("settingsTypeTag");
+    if (settingsTypeTag) settingsTypeTag.textContent = typeLabel;
+    const editTypeLbl = document.getElementById("editProfileTypeLabel");
+    if (editTypeLbl) editTypeLbl.textContent = effType === "professional" ? "Professional (Studio)" : "Personal (Client)";
+
+    const pronounsEl = document.getElementById("igPronounsBadge");
+    if (pronounsEl) {
+      if (currentProfile.pronouns) {
+        pronounsEl.textContent = currentProfile.pronouns;
+        pronounsEl.hidden = false;
+      } else {
+        pronounsEl.hidden = true;
+      }
+    }
+    const cityEl = document.getElementById("igCityBadge");
+    if (cityEl) {
+      if (currentProfile.city) {
+        cityEl.textContent = `📍 ${currentProfile.city}`;
+        cityEl.hidden = false;
+      } else {
+        cityEl.hidden = true;
+      }
+    }
+    const bioEl = document.getElementById("igBioText");
+    if (bioEl) {
+      bioEl.textContent = currentProfile.bio || "ClickAstra Wedding Diary · Capturing Haldi, Mehndi, Pheras & 4K Films.";
+    }
+    const contactLabel = [currentProfile.email, currentProfile.phone].filter(Boolean).join(" · ") || "your account";
     dashSubtitle.textContent = isAdmin
       ? "Manage all ClickAstra weddings, confirmation status, advance payments & gallery delivery links."
-      : `Signed in as ${contactLabel} — track all your booked weddings & updates with ${activeStudioName}.`;
+      : `Signed in as ${contactLabel}`;
 
-    await refreshBookings();
+    paintAvatarContainer(document.getElementById("igProfileAvatarBox"), currentProfile.avatar_url, fullName, "igp-avatar-initials");
+    paintAvatarContainer(document.getElementById("dockAvatarBox"), currentProfile.avatar_url, fullName, "igp-dock__initials");
+  }
+
+  function switchIgTab(tabName) {
+    activeIgTab = tabName;
+    document.querySelectorAll("[data-ig-tab]").forEach((btn) => {
+      const on = btn.dataset.igTab === tabName;
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-selected", String(on));
+    });
+    const pBookings = document.getElementById("igPaneBookings");
+    const pGalleries = document.getElementById("igPaneGalleries");
+    const pAccount = document.getElementById("igPaneAccount");
+    if (pBookings) pBookings.hidden = tabName !== "bookings";
+    if (pGalleries) pGalleries.hidden = tabName !== "galleries";
+    if (pAccount) pAccount.hidden = tabName !== "account";
+    if (tabName === "galleries") renderGalleriesTab();
+    if (tabName === "account") renderAccountCardTab();
+  }
+
+  function renderGalleriesTab() {
+    const el = document.getElementById("igGalleriesList");
+    if (!el) return;
+    const delivered = bookings.filter((b) => safeUrl(b.gallery_url));
+    const cards = delivered.map((b) => `
+      <article class="igp-gallery-tile">
+        <span class="booking-item__date">${esc(formatDate(b.event_date))}</span>
+        <h3 class="booking-item__title">${esc(b.client_name)}</h3>
+        <p class="booking-item__sub">${esc(b.event_type)} &middot; ${esc(b.event_city)}</p>
+        <a href="${esc(safeUrl(b.gallery_url))}" target="_blank" rel="noopener noreferrer" class="btn btn--gold btn--sm">Open Delivered Gallery &nearr;</a>
+      </article>`).join("");
+
+    el.innerHTML = cards + `
+      <article class="igp-gallery-tile">
+        <span class="booking-item__date">ClickAstra Showcase</span>
+        <h3 class="booking-item__title">3D Glass Gallery</h3>
+        <p class="booking-item__sub">Interactive 3D photo gallery &amp; studio highlights</p>
+        <a href="./glass-gallery.html" class="btn btn--ghost btn--sm">Open 3D Gallery &nearr;</a>
+      </article>
+      <article class="igp-gallery-tile">
+        <span class="booking-item__date">4K Wedding Films</span>
+        <h3 class="booking-item__title">Reels &amp; Portfolio</h3>
+        <p class="booking-item__sub">Explore Haldi, Mehndi, Jaymaala &amp; Kanyadaan albums</p>
+        <a href="./index.html#portfolio" class="btn btn--ghost btn--sm">Browse Portfolio &nearr;</a>
+      </article>`;
+  }
+
+  function renderAccountCardTab() {
+    const el = document.getElementById("igProfileCardSummary");
+    if (!el || !currentProfile) return;
+    const fullName = currentProfile.full_name || "Guest";
+    const handle = makeHandle(currentProfile.username || fullName, currentProfile.email);
+    const effType = featureFlags.professionalStudioEnabled && currentProfile.profile_type === "professional"
+      ? "Professional (Studio)"
+      : "Personal (Wedding Client)";
+    el.innerHTML = `
+      <div class="panel-card__head">
+        <div>
+          <h2 class="panel-card__title">${esc(fullName)}</h2>
+          <p class="booking-item__sub" style="margin:0.2rem 0 0;">@${esc(handle)} &middot; ${esc(effType)}</p>
+        </div>
+        <span class="status-pill status-pill--confirmed">Active</span>
+      </div>
+      <p class="booking-item__note"><strong>Bio:</strong> ${esc(currentProfile.bio || "Capturing weddings & celebrations with ClickAstra Studio & Films.")}</p>
+      <p class="booking-item__note"><strong>Email:</strong> ${esc(currentProfile.email || "—")} &middot; <strong>WhatsApp:</strong> ${esc(currentProfile.phone || "Not added yet")}</p>
+      <div class="quick-actions" style="margin-top:0.85rem;">
+        <button type="button" class="btn btn--gold btn--sm" id="cardEditProfileBtn">Edit Profile &amp; Photo</button>
+        <a href="./index.html#wedding-suite" class="btn btn--ghost btn--sm">Digital E-Invite Maker &nearr;</a>
+        <a href="https://wa.me/${esc(activeStudioWa)}" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--sm">WhatsApp Studio</a>
+      </div>`;
+    document.getElementById("cardEditProfileBtn")?.addEventListener("click", openEditProfileModal);
   }
 
   async function refreshBookings() {
@@ -879,6 +1167,14 @@
       (s, b) => s + Math.max(0, (Number(b.package_price) || 0) - (Number(b.advance_paid) || 0)),
       0
     );
+
+    const galleriesCount = bookings.filter((b) => safeUrl(b.gallery_url) || b.status === "completed").length;
+    const stTotal = document.getElementById("igStatTotal");
+    const stConf = document.getElementById("igStatConfirmed");
+    const stGal = document.getElementById("igStatGalleries");
+    if (stTotal) stTotal.textContent = String(bookings.length);
+    if (stConf) stConf.textContent = String(confirmed.length);
+    if (stGal) stGal.textContent = String(galleriesCount);
 
     kpiGrid.className = `kpi-grid ${isAdmin ? "kpi-grid--admin" : "kpi-grid--client"}`;
     const kpis = isAdmin
@@ -1211,13 +1507,145 @@
     }
   });
 
-  /* ---------- Profile Edit Modal ---------- */
-  document.getElementById("editProfileBtn").addEventListener("click", () => {
+  /* ---------- Instagram Profile Modals, Settings & Profile Type Switch ---------- */
+  function openEditProfileModal() {
+    if (!currentProfile) return;
     profileError.hidden = true;
+    draftAvatarDataUrl = currentProfile.avatar_url || "";
+    const fullName = currentProfile.full_name || "";
     document.getElementById("pEmail").value = currentProfile.email || "";
-    document.getElementById("pName").value = currentProfile.full_name || "";
+    document.getElementById("pName").value = fullName;
+    document.getElementById("pUsername").value = currentProfile.username || makeHandle(fullName, currentProfile.email);
+    document.getElementById("pPronouns").value = currentProfile.pronouns || "";
+    document.getElementById("pBio").value = currentProfile.bio || "";
+    document.getElementById("pCity").value = currentProfile.city || "";
+    document.getElementById("pGender").value = currentProfile.gender || "Prefer not to say";
     document.getElementById("pPhone").value = currentProfile.phone || "";
+    const pRemove = document.getElementById("pRemoveAvatarBtn");
+    if (pRemove) pRemove.hidden = !draftAvatarDataUrl;
+    paintAvatarContainer(document.getElementById("editAvatarPreviewBox"), draftAvatarDataUrl, fullName, "igp-avatar-initials");
     openModal(profileModal);
+  }
+
+  function renderProfileTypeModal() {
+    const proOn = Boolean(featureFlags.professionalStudioEnabled);
+    const curType = proOn && currentProfile?.profile_type === "professional" ? "professional" : "personal";
+    const personalBadge = document.getElementById("ptPersonalBadge");
+    const switchPersonalBtn = document.getElementById("switchToPersonalBtn");
+    const proBadge = document.getElementById("ptProBadge");
+    const switchProBtn = document.getElementById("switchToProBtn");
+    const proDesc = document.getElementById("ptProDesc");
+    const infoEl = document.getElementById("ptStatusInfo");
+    if (infoEl) infoEl.hidden = true;
+
+    if (personalBadge && switchPersonalBtn) {
+      personalBadge.textContent = curType === "personal" ? "Active" : "Client Mode";
+      personalBadge.className = `status-pill ${curType === "personal" ? "status-pill--confirmed" : "status-pill--pending"}`;
+      switchPersonalBtn.hidden = curType === "personal";
+    }
+    if (proBadge && switchProBtn && proDesc) {
+      if (!proOn) {
+        proBadge.textContent = "Admin Locked";
+        proBadge.className = "status-pill status-pill--cancelled";
+        proDesc.textContent = "Studio Business profiles abhi ClickAstra Admin ne sabke liye OFF rakhe hain. Jab Admin panel se ON karenge tab aap yahan se switch kar sakenge.";
+        switchProBtn.disabled = true;
+        switchProBtn.textContent = "Coming Soon (Admin Controlled)";
+      } else {
+        proBadge.textContent = curType === "professional" ? "Active" : "Available";
+        proBadge.className = `status-pill ${curType === "professional" ? "status-pill--confirmed" : "status-pill--pending"}`;
+        proDesc.textContent = "Switch to Professional Studio mode to showcase studio credentials alongside your bookings.";
+        switchProBtn.disabled = false;
+        switchProBtn.hidden = curType === "professional";
+        switchProBtn.textContent = "Switch to Professional Studio";
+      }
+    }
+  }
+
+  async function openProfileTypeModal() {
+    if (api.getFeatureFlags) {
+      featureFlags = await api.getFeatureFlags();
+    }
+    renderProfileTypeModal();
+    openModal(profileTypeModal);
+  }
+
+  document.getElementById("editProfileBtn")?.addEventListener("click", openEditProfileModal);
+  document.getElementById("igProfileAvatarBtn")?.addEventListener("click", openEditProfileModal);
+  document.getElementById("newBookingBtnTop")?.addEventListener("click", openCreateBooking);
+  document.getElementById("dockNewBookBtn")?.addEventListener("click", openCreateBooking);
+  document.getElementById("dockProfileBtn")?.addEventListener("click", () => {
+    switchIgTab("bookings");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  document.querySelectorAll("[data-ig-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => switchIgTab(btn.dataset.igTab));
+  });
+
+  document.getElementById("openSettingsBtn")?.addEventListener("click", () => {
+    if (settingsModal) openModal(settingsModal);
+  });
+  document.getElementById("igTopHandleBtn")?.addEventListener("click", () => {
+    if (settingsModal) openModal(settingsModal);
+  });
+  document.getElementById("settingsEditProfileBtn")?.addEventListener("click", () => {
+    closeModal(settingsModal);
+    openEditProfileModal();
+  });
+  document.getElementById("settingsProfileTypeBtn")?.addEventListener("click", () => {
+    closeModal(settingsModal);
+    openProfileTypeModal();
+  });
+  document.getElementById("openProfileTypeFromEditBtn")?.addEventListener("click", () => {
+    closeModal(profileModal);
+    openProfileTypeModal();
+  });
+
+  document.getElementById("shareProfileBtn")?.addEventListener("click", async () => {
+    const handle = makeHandle(currentProfile?.username || currentProfile?.full_name, currentProfile?.email);
+    const shareUrl = `${window.location.origin}/?member=${encodeURIComponent(handle)}`;
+    const shareText = `${currentProfile?.full_name || "My"} ClickAstra Wedding Diary (@${handle})`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: shareText, text: shareText, url: shareUrl });
+        return;
+      }
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(shareUrl);
+        showToast("Profile link copied!");
+        return;
+      }
+    } catch { /* ignore cancel */ }
+    showToast(`Profile handle: @${handle}`);
+  });
+
+  document.getElementById("pAvatarFile")?.addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    profileError.hidden = true;
+    const saveBtn = document.getElementById("saveProfileBtn");
+    if (saveBtn) saveBtn.disabled = true;
+    try {
+      const url = api.uploadProfileAvatar
+        ? await api.uploadProfileAvatar(currentProfile.id, file)
+        : (await compressAvatarFile(file, 160, 0.72)).dataUrl;
+      draftAvatarDataUrl = url;
+      document.getElementById("pRemoveAvatarBtn").hidden = false;
+      paintAvatarContainer(document.getElementById("editAvatarPreviewBox"), url, document.getElementById("pName").value || currentProfile.full_name, "igp-avatar-initials");
+      showToast("Photo ready — click Save Profile!");
+    } catch (err) {
+      profileError.textContent = err?.message || "Could not process photo.";
+      profileError.hidden = false;
+    } finally {
+      if (saveBtn) saveBtn.disabled = false;
+      e.target.value = "";
+    }
+  });
+
+  document.getElementById("pRemoveAvatarBtn")?.addEventListener("click", () => {
+    draftAvatarDataUrl = "";
+    document.getElementById("pRemoveAvatarBtn").hidden = true;
+    paintAvatarContainer(document.getElementById("editAvatarPreviewBox"), "", document.getElementById("pName").value || currentProfile.full_name, "igp-avatar-initials");
   });
 
   profileForm.addEventListener("submit", async (e) => {
@@ -1225,20 +1653,93 @@
     profileError.hidden = true;
     const fullName = document.getElementById("pName").value.trim();
     const phone = document.getElementById("pPhone").value.replace(/[^\d+]/g, "").trim();
+    const username = makeHandle(document.getElementById("pUsername").value.trim() || fullName, currentProfile.email);
+    const bio = document.getElementById("pBio").value.trim();
+    const pronouns = document.getElementById("pPronouns").value.trim();
+    const city = document.getElementById("pCity").value.trim();
+    const gender = document.getElementById("pGender").value;
     if (!fullName) {
       profileError.textContent = "Please enter your name.";
       profileError.hidden = false;
       return;
     }
     try {
-      currentProfile = await api.updateProfile({ id: currentProfile.id, fullName, phone });
-      dashUserName.textContent = currentProfile.full_name;
+      currentProfile = await api.updateProfile({
+        id: currentProfile.id,
+        fullName,
+        phone,
+        username,
+        bio,
+        pronouns,
+        gender,
+        city,
+        avatarUrl: draftAvatarDataUrl,
+        profileType: currentProfile.profile_type || "personal"
+      });
+      renderProfileHeader();
+      if (activeIgTab === "account") renderAccountCardTab();
       closeModal(profileModal);
-      showToast("Profile updated.");
+      showToast("Profile updated!");
     } catch (err) {
       profileError.textContent = err.message || "Could not update profile.";
       profileError.hidden = false;
     }
+  });
+
+  async function applyProfileTypeSwitch(nextType) {
+    const infoEl = document.getElementById("ptStatusInfo");
+    if (nextType === "professional" && !featureFlags.professionalStudioEnabled) {
+      if (infoEl) {
+        infoEl.textContent = "Professional Studio switch abhi ClickAstra Admin ne OFF rakha hua hai.";
+        infoEl.hidden = false;
+      }
+      return;
+    }
+    try {
+      currentProfile = await api.updateProfile({
+        id: currentProfile.id,
+        fullName: currentProfile.full_name,
+        phone: currentProfile.phone || "",
+        username: currentProfile.username || makeHandle(currentProfile.full_name, currentProfile.email),
+        bio: currentProfile.bio || "",
+        pronouns: currentProfile.pronouns || "",
+        gender: currentProfile.gender || "Prefer not to say",
+        city: currentProfile.city || "",
+        avatarUrl: currentProfile.avatar_url || "",
+        profileType: nextType
+      });
+      renderProfileHeader();
+      renderProfileTypeModal();
+      showToast(nextType === "professional" ? "Switched to Professional Studio profile!" : "Switched to Personal profile.");
+    } catch (err) {
+      if (infoEl) {
+        infoEl.textContent = err?.message || "Could not switch profile type.";
+        infoEl.hidden = false;
+      }
+    }
+  }
+
+  document.getElementById("switchToPersonalBtn")?.addEventListener("click", () => applyProfileTypeSwitch("personal"));
+  document.getElementById("switchToProBtn")?.addEventListener("click", () => applyProfileTypeSwitch("professional"));
+
+  document.getElementById("settingsAddAccountBtn")?.addEventListener("click", async () => {
+    closeModal(settingsModal);
+    await api.signOut();
+    currentUser = null;
+    currentProfile = null;
+    bookings = [];
+    showAuth();
+    showToast("Sign in or create another account.");
+  });
+
+  document.getElementById("settingsLogoutBtn")?.addEventListener("click", async () => {
+    closeModal(settingsModal);
+    await api.signOut();
+    currentUser = null;
+    currentProfile = null;
+    bookings = [];
+    showAuth();
+    showToast("Signed out.");
   });
 
   /* ---------- CSV Export (Admin) ---------- */

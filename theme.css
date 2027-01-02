@@ -290,6 +290,10 @@ html[data-theme="glacier"],
 [data-theme="glacier"] .social-circle-btn,
 [data-theme="glacier"] .wt-vid-stage,
 [data-theme="glacier"] .verify-step,
+[data-theme="glacier"] .igp-hero,
+[data-theme="glacier"] .igp-settings-group,
+[data-theme="glacier"] .igp-type-card,
+[data-theme="glacier"] .igp-gallery-tile,
 [data-theme="glacier"] .sub-banner {
   background: linear-gradient(160deg, rgba(17, 38, 96, 0.94) 0%, rgba(10, 22, 58, 0.97) 100%);
   border-color: rgba(98, 167, 234, 0.34);
@@ -374,6 +378,18 @@ html[data-theme="glacier"],
 [data-theme="glacier"] .wt-invite-canvas {
   border-color: rgba(98, 167, 234, 0.56);
   box-shadow: 0 28px 64px rgba(3, 8, 26, 0.78), 0 0 38px rgba(98, 167, 234, 0.24);
+}
+
+[data-theme="glacier"] .igp-dock {
+  background: rgba(8, 20, 56, 0.92);
+  border-color: rgba(98, 167, 234, 0.56);
+  box-shadow: 0 18px 44px rgba(3, 8, 26, 0.78), inset 0 1px 0 rgba(166, 213, 255, 0.24);
+}
+
+[data-theme="glacier"] .igp-icon-btn,
+[data-theme="glacier"] .igp-handle-btn {
+  background: rgba(12, 29, 76, 0.84);
+  border-color: rgba(98, 167, 234, 0.42);
 }
 
 [data-theme="glacier"] .s3d-ripple {

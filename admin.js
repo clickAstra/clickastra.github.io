@@ -212,6 +212,8 @@
   let workTableReady = false;
   let allStudios = [];
   let allPayments = [];
+  let proStudioSwitchEnabled = false;
+  let siteSettingsReady = false;
   let activeTab = "bookings";
   let delBookingArmed = false;
   let delPkgArmed = false;
@@ -257,15 +259,23 @@
 
   /* Load Admin Data (Bookings + Live Packages + Portfolio Media + Partner Studios SaaS) */
   async function loadAll() {
-    const [bRes, pkgRes, workRes, stRes, payRes] = await Promise.all([
+    const [bRes, pkgRes, workRes, stRes, payRes, setRes] = await Promise.all([
       sb.from("bookings").select("*").order("event_date", { ascending: true }),
       sb.from("packages").select("*").order("sort_order", { ascending: true }),
       sb.from("portfolio_media").select("*").order("sort_order", { ascending: true }).order("created_at", { ascending: false }),
       sb.from("studios").select("*").order("created_at", { ascending: false }),
-      sb.from("subscription_payments").select("*").order("created_at", { ascending: false })
+      sb.from("subscription_payments").select("*").order("created_at", { ascending: false }),
+      sb.from("site_settings").select("*").eq("key", "professional_studio_mode").maybeSingle()
     ]);
     if (bRes.error) {
       toast("Bookings load error: " + bRes.error.message);
+    }
+    if (setRes && !setRes.error) {
+      siteSettingsReady = true;
+      proStudioSwitchEnabled = Boolean(setRes.data?.value?.enabled);
+    } else {
+      siteSettingsReady = false;
+      proStudioSwitchEnabled = false;
     }
     allBookings = bRes.data || [];
     allStudios = !stRes.error && Array.isArray(stRes.data) ? stRes.data : [];
@@ -1059,6 +1069,22 @@
   }
 
   function renderStudios() {
+    const proBadge = document.getElementById("proModeBadge");
+    const proHint = document.getElementById("proModeHint");
+    const proBtn = document.getElementById("toggleProModeBtn");
+    if (proBadge && proHint && proBtn) {
+      proBadge.textContent = proStudioSwitchEnabled ? "ON (Studios Active)" : "OFF (Personal Only)";
+      proBadge.className = `status-pill ${proStudioSwitchEnabled ? "status-pill--confirmed" : "status-pill--cancelled"}`;
+      proBtn.textContent = proStudioSwitchEnabled ? "Turn OFF (Keep Personal Only)" : "Turn ON Professional Studio Switch";
+      if (!siteSettingsReady) {
+        proHint.innerHTML = `Admin cloud toggle chalu karne ke liye ek baar Supabase SQL Editor me <code>supabase-profile-upgrade.sql</code> Run karein. Abhi safety ke liye sabhi users ko <strong>Personal</strong> mode hi dikhta hai.`;
+      } else {
+        proHint.textContent = proStudioSwitchEnabled
+          ? "Ab logged-in users apni Profile me Personal ya Professional Studio account switch kar sakte hain."
+          : "Abhi sabhi customers ke liye sirf Personal Profile open hai; Professional Studio switch lock hai.";
+      }
+    }
+
     const partners = allStudios.filter((s) => s.slug !== "clickastra");
     const activeBasic = partners.filter((s) => isActivePaidStudio(s) && s.plan === "basic");
     const activePro = partners.filter((s) => isActivePaidStudio(s) && s.plan === "pro");
@@ -1162,6 +1188,31 @@
       });
     });
   }
+
+  document.getElementById("toggleProModeBtn")?.addEventListener("click", async () => {
+    const btn = document.getElementById("toggleProModeBtn");
+    if (btn) btn.disabled = true;
+    try {
+      const nextVal = !proStudioSwitchEnabled;
+      const { error } = await sb.from("site_settings").upsert(
+        {
+          key: "professional_studio_mode",
+          value: { enabled: nextVal },
+          updated_at: new Date().toISOString()
+        },
+        { onConflict: "key" }
+      );
+      if (error) throw error;
+      proStudioSwitchEnabled = nextVal;
+      siteSettingsReady = true;
+      renderStudios();
+      toast(nextVal ? "Professional Studio Switch TURNED ON!" : "Professional Studio Switch TURNED OFF (Personal Only).");
+    } catch (err) {
+      toast("Pehle Supabase SQL Editor me supabase-profile-upgrade.sql Run karein (" + (err?.message || "table missing") + ").");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  });
 
   document.getElementById("add30DaysBtn").addEventListener("click", () => {
     const inp = document.getElementById("stValidUntil");
