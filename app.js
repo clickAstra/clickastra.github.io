@@ -182,23 +182,38 @@
     revealEls.forEach((el) => el.classList.add("is-visible"));
   }
 
-  /* ---------- Portfolio Filtering ---------- */
+  /* ---------- Portfolio Filtering & Category Cards ---------- */
   const filterButtons = document.querySelectorAll(".filter-btn");
+  const catCards = Array.from(document.querySelectorAll(".cat-card[data-cat-jump]"));
   const galleryCards = Array.from(document.querySelectorAll(".gallery-card"));
+
+  function applyPortfolioFilter(filter) {
+    filterButtons.forEach((b) => {
+      const active = b.dataset.filter === filter;
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-selected", String(active));
+    });
+    catCards.forEach((c) => c.classList.toggle("is-active", c.dataset.catJump === filter));
+    galleryCards.forEach((card) => {
+      const match = filter === "all" || card.dataset.category === filter;
+      card.classList.toggle("is-hidden", !match);
+      if (match) card.classList.add("is-visible");
+    });
+  }
 
   filterButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
-      const filter = btn.dataset.filter;
-      filterButtons.forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle("is-active", active);
-        b.setAttribute("aria-selected", String(active));
-      });
-      galleryCards.forEach((card) => {
-        const match = filter === "all" || card.dataset.category === filter;
-        card.classList.toggle("is-hidden", !match);
-        if (match) card.classList.add("is-visible");
-      });
+      if (!btn.dataset.filter) return;
+      applyPortfolioFilter(btn.dataset.filter);
+    });
+  });
+
+  catCards.forEach((card) => {
+    card.addEventListener("click", () => {
+      const cat = card.dataset.catJump;
+      if (!cat) return;
+      applyPortfolioFilter(cat);
+      document.getElementById("galleryGrid")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
   });
 

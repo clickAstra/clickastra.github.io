@@ -16,6 +16,8 @@
   const CARD_RULES = [
     { sel: ".section-head", max: 0, rx: 12, ry: 0, z: 48, preserve: false, glare: false },
     { sel: ".gallery-card", max: 6.5, rx: 17, ry: 5.5, z: 92, preserve: false, glare: true },
+    { sel: ".cat-card", max: 6.0, rx: 13, ry: 4.0, z: 74, preserve: true, glare: true },
+    { sel: ".vid-card", max: 6.0, rx: 13, ry: 4.0, z: 74, preserve: true, glare: true },
     { sel: ".service-card", max: 7.0, rx: 18, ry: 6.0, z: 105, preserve: true, glare: true },
     { sel: ".chapter__media", max: 5.5, rx: 14, ry: 7.5, z: 95, preserve: false, glare: true },
     { sel: ".chapter__body", max: 0, rx: 10, ry: -4.5, z: 54, preserve: false, glare: false },
@@ -25,6 +27,8 @@
     { sel: ".process-step", max: 6.5, rx: 16, ry: 4.5, z: 85, preserve: true, glare: true },
     { sel: ".faq-item", max: 0, rx: 11, ry: 2.0, z: 58, preserve: false, glare: true },
     { sel: ".contact-card", max: 4.5, rx: 12, ry: 4.0, z: 70, preserve: true, glare: true },
+    { sel: ".map-card", max: 2.2, rx: 7, ry: 2.0, z: 42, preserve: true, glare: true },
+    { sel: ".review-banner-card", max: 3.5, rx: 9, ry: 3.0, z: 54, preserve: true, glare: true },
     { sel: ".booking-panel", max: 2.0, rx: 7, ry: 0, z: 45, preserve: true, glare: false },
     { sel: ".auth-card", max: 2.2, rx: 6, ry: 0, z: 36, preserve: true, glare: false },
     { sel: ".kpi-card", max: 5.5, rx: 13, ry: 4.0, z: 68, preserve: true, glare: true },
@@ -447,7 +451,8 @@
       ".ca-theme-btn", ".ca-theme-drawer-btn",
       ".nav-explore-btn", ".wt-drawer-item", ".wt-cat__head", ".wt-sub-link",
       ".wt-tile", ".wt-tab-btn", ".wt-chip", ".wt-star-btn", ".btn-google",
-      ".ig-action-btn", ".btn-follow", ".exp-story-btn", ".exp-mosaic-tile", ".exp-user-pill"
+      ".ig-action-btn", ".btn-follow", ".exp-story-btn", ".exp-mosaic-tile", ".exp-user-pill",
+      ".cat-card", ".vid-card", ".vid-filter-btn", ".social-circle-btn"
     ].join(",");
 
     const TACTILE_SEL = SELF_HOST_SEL + ", .nav-link, .mobile-drawer__link, .link-arrow, .contact-card, .gh-news a, .gh-chapters a, .brand, .header-avatar";

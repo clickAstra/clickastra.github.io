@@ -92,6 +92,75 @@
     }
   ];
 
+  const BEST_VIDEOS = [
+    {
+      id: "vid_orchha",
+      platform: "youtube",
+      tag: "YouTube Film · 4K Highlight",
+      duration: "03:45",
+      title: "Orchha Fort Pre-Wedding Cinema",
+      img: "./assets/hero-wedding.jpg",
+      gear: "Sony FX3 + 50mm f/1.2 + FPV Drone",
+      desc: "Golden-hour sandstone arches, slow-motion veil choreography, and aerial sweeps shot for modern couples across Bundelkhand.",
+      pkg: "Pre-Wedding Shoot"
+    },
+    {
+      id: "vid_pheras",
+      platform: "youtube",
+      tag: "YouTube Film · 4K Wedding",
+      duration: "04:20",
+      title: "Sacred Kanyadaan & Midnight Pheras",
+      img: "./assets/kanyadaan-ritual.jpg",
+      gear: "Multi-Cam 4K + Lapel Mantra Audio",
+      desc: "Real sacred mantra audio layered over warm firelight flames — capturing genuine family blessings with zero harsh studio flash.",
+      pkg: "Elite Wedding Package (₹95,000)"
+    },
+    {
+      id: "vid_baraat",
+      platform: "instagram",
+      tag: "Instagram Reel · Baraat & DJ",
+      duration: "00:52",
+      title: "Royal Night Baraat & Fireworks",
+      img: "./assets/baraat-night.jpg",
+      gear: "Gimbal 60fps + 30ft Cinema Crane",
+      desc: "High-energy dhol beats, sparkles, and dancing family cut cleanly to trending wedding audio for instant Instagram Reels delivery.",
+      pkg: "Super Elite Wedding Package (₹1,20,000)"
+    },
+    {
+      id: "vid_haldi",
+      platform: "instagram",
+      tag: "Instagram Reel · Beat-Synced",
+      duration: "00:44",
+      title: "Marigolds, Haldi & Sangeet Energy",
+      img: "./assets/haldi-moment.jpg",
+      gear: "4K 120fps Slow-Mo + Prime Optics",
+      desc: "Turmeric showers, flower petals, and candid bridesmaids laughter graded in luminous filmic warmth.",
+      pkg: "Premium Wedding Package (₹75,000)"
+    },
+    {
+      id: "vid_bridal",
+      platform: "instagram",
+      tag: "Instagram Reel · Editorial",
+      duration: "00:38",
+      title: "Crimson Bridal Getting-Ready Motion",
+      img: "./assets/bridal-mirror.jpg",
+      gear: "Macro Detail + Soft Diffused Lighting",
+      desc: "Intricate kalire, vintage mirror reflections, and calm bridal portraits crafted like a luxury cinema opening frame.",
+      pkg: "Premium Wedding Package (₹75,000)"
+    },
+    {
+      id: "vid_mandap",
+      platform: "youtube",
+      tag: "YouTube Teaser · Rath, UP",
+      duration: "02:30",
+      title: "Twilight Mandap & Jaimala Teaser",
+      img: "./assets/mandap-decor.jpg",
+      gear: "LED Wall Live Feed + Drone + Crane",
+      desc: "Grand open-lawn Jaimala fireworks synced to orchestral Indian scores and clean aerial establishing views.",
+      pkg: "Super Elite Wedding Package (₹1,20,000)"
+    }
+  ];
+
   const REAL_WEDDINGS = [
     {
       img: "./assets/kanyadaan-ritual.jpg",
@@ -229,6 +298,7 @@
 
   const TITLES = {
     genie: "Smart Wedding <em>Genie</em>",
+    videos: "Best <em>Videos &amp; Reels</em>",
     invites: "Digital <em>E-Invite</em> Maker",
     weddings: "Real <em>Weddings</em>",
     blogs: "Wedding <em>Blogs & Guides</em>",
@@ -747,7 +817,115 @@
 
   renderInvitePreview();
 
-  /* ---------- 5. Real Weddings & Blogs Renderer ---------- */
+  /* ---------- 5. Real Weddings, Best Videos (IG & YouTube) & Blogs ---------- */
+  let vidFilter = "all";
+  let activeVidId = BEST_VIDEOS[0].id;
+
+  function renderVideosBar() {
+    const grid = document.getElementById("wtVideosBarGrid");
+    if (!grid) return;
+    const list = BEST_VIDEOS.filter((v) => vidFilter === "all" || v.platform === vidFilter);
+    grid.innerHTML = list.map((v) => `
+      <button type="button" class="vid-card" data-play-vid="${esc(v.id)}" aria-label="Preview ${esc(v.title)}">
+        <div class="vid-card__thumb">
+          <img src="${esc(v.img)}" alt="${esc(v.title)}" loading="lazy" />
+          <span class="vid-play-badge" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          </span>
+          <span class="vid-card__dur">${esc(v.duration)}</span>
+        </div>
+        <div class="vid-card__body">
+          <span class="vid-card__plat">${esc(v.tag)}</span>
+          <h4 class="vid-card__title">${esc(v.title)}</h4>
+        </div>
+      </button>`).join("");
+    grid.querySelectorAll("[data-play-vid]").forEach((b) => {
+      b.addEventListener("click", () => {
+        activeVidId = b.dataset.playVid || BEST_VIDEOS[0].id;
+        renderVideoModalStage();
+        openTool("videos");
+      });
+    });
+  }
+
+  document.querySelectorAll("[data-vid-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      vidFilter = btn.dataset.vidFilter || "all";
+      document.querySelectorAll("[data-vid-filter]").forEach((b) => {
+        b.classList.toggle("is-active", b.dataset.vidFilter === vidFilter);
+      });
+      renderVideosBar();
+      renderVideoModalStage();
+    });
+  });
+
+  function renderVideoModalStage() {
+    const stage = document.getElementById("wtVidStage");
+    const listEl = document.getElementById("wtVidModalList");
+    if (!stage || !listEl) return;
+    const cfg = window.CLICKASTRA_CONFIG || {};
+    const cur = BEST_VIDEOS.find((v) => v.id === activeVidId) || BEST_VIDEOS[0];
+    const ytHref = cfg.YOUTUBE_URL && /^https?:\/\//i.test(cfg.YOUTUBE_URL) ? cfg.YOUTUBE_URL : "";
+    const waSample = `https://wa.me/${WA_NUM}?text=${encodeURIComponent(`Namaste ClickAstra! Please send full 4K sample of "${cur.title}" (${cur.pkg}).`)}`;
+
+    stage.innerHTML = `
+      <div class="wt-vid-player">
+        <img src="${esc(cur.img)}" alt="${esc(cur.title)}" />
+        <div class="wt-vid-player__hud">
+          <span class="wt-tile__badge">${esc(cur.tag)} &middot; ${esc(cur.duration)}</span>
+          <span style="font-size:0.72rem;color:#fff;opacity:0.9;">${esc(cur.gear)}</span>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:0.55rem;justify-content:center;">
+        <span class="booking-item__date">${esc(cur.tag)}</span>
+        <h3 style="margin:0;font-family:var(--font-serif);font-size:1.55rem;font-weight:500;">${esc(cur.title)}</h3>
+        <p style="margin:0;font-size:0.84rem;color:var(--text-muted);line-height:1.55;">${esc(cur.desc)}</p>
+        <p style="margin:0;font-size:0.78rem;color:var(--gold-light);">Suggested Collection: <strong>${esc(cur.pkg)}</strong></p>
+        <div class="quick-actions" style="margin-top:0.35rem;">
+          <button type="button" class="btn btn--gold btn--sm" id="wtVidBookBtn">Book Similar Film &rarr;</button>
+          <a href="${waSample}" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--sm">Ask Sample on WhatsApp</a>
+          <a href="https://instagram.com/clickastra.in" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--sm">Reels @clickastra.in</a>
+          ${ytHref ? `<a href="${esc(ytHref)}" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--sm">YouTube Channel &nearr;</a>` : ""}
+        </div>
+      </div>`;
+
+    document.getElementById("wtVidBookBtn")?.addEventListener("click", () => {
+      const notes = `Liked "${cur.title}" (${cur.tag}) in Best Videos Showcase.`;
+      if (window.ClickAstraOpenBooking) {
+        window.ClickAstraOpenBooking({
+          pkg: /Pre-Wedding/i.test(cur.pkg) ? "Custom / Pre-Wedding Package" : cur.pkg,
+          eventType: /Pre-Wedding/i.test(cur.pkg) ? "Pre-Wedding Shoot" : "Full Wedding Coverage",
+          notes
+        });
+      }
+    });
+
+    const filtered = BEST_VIDEOS.filter((v) => vidFilter === "all" || v.platform === vidFilter);
+    listEl.innerHTML = filtered.map((v) => `
+      <button type="button" class="vid-card${v.id === cur.id ? " is-active" : ""}" data-modal-vid="${esc(v.id)}">
+        <div class="vid-card__thumb">
+          <img src="${esc(v.img)}" alt="${esc(v.title)}" loading="lazy" />
+          <span class="vid-play-badge" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          </span>
+          <span class="vid-card__dur">${esc(v.duration)}</span>
+        </div>
+        <div class="vid-card__body">
+          <span class="vid-card__plat">${esc(v.tag)}</span>
+          <h4 class="vid-card__title">${esc(v.title)}</h4>
+        </div>
+      </button>`).join("");
+    listEl.querySelectorAll("[data-modal-vid]").forEach((b) => {
+      b.addEventListener("click", () => {
+        activeVidId = b.dataset.modalVid || BEST_VIDEOS[0].id;
+        renderVideoModalStage();
+      });
+    });
+  }
+
+  renderVideosBar();
+  renderVideoModalStage();
+
   const weddingsGrid = document.getElementById("wtWeddingsGrid");
   if (weddingsGrid) {
     weddingsGrid.innerHTML = REAL_WEDDINGS.map((w) => `
@@ -811,9 +989,13 @@
     const avgEl = document.getElementById("wtRevAvg");
     const cntEl = document.getElementById("wtRevCount");
     const tileBadge = document.getElementById("wtTileReviewBadge");
+    const cardAvg = document.getElementById("wtReviewCardAvg");
+    const cardCnt = document.getElementById("wtReviewCardCount");
     if (avgEl) avgEl.textContent = `${avg.toFixed(1)} ★`;
     if (cntEl) cntEl.textContent = `${list.length} Client Reviews`;
     if (tileBadge) tileBadge.textContent = `${avg.toFixed(1)} ★ Verified`;
+    if (cardAvg) cardAvg.textContent = `${avg.toFixed(1)} ★★★★★`;
+    if (cardCnt) cardCnt.textContent = `${list.length} Verified Couple Reviews · Rath, Hamirpur`;
 
     const grid = document.getElementById("wtReviewsGrid");
     if (!grid) return;

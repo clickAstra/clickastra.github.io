@@ -15,6 +15,8 @@ window.CLICKASTRA_CONFIG = {
   STUDIO_INSTAGRAM: "@clickastra.in",
   OWNER_NAME: "Hariom Shakhya",
   OWNER_UPI_ID: "",
+  YOUTUBE_URL: "",
+  FACEBOOK_URL: "",
   PLANS: {
     basic: { name: "Basic Studio", price: 50, monthlyBookingLimit: 10 },
     pro: { name: "Pro Studio", price: 100, monthlyBookingLimit: null }

@@ -29,16 +29,16 @@
     href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=20270102d" />
+  <link rel="stylesheet" href="./styles.css?v=20270102f" />
   <link rel="stylesheet" href="./gold-hero.css" />
   <link rel="stylesheet" href="./lens-carousel.css" />
   <link rel="stylesheet" href="./package-spotlight.css" />
   <link rel="stylesheet" href="./atrium-hall.css" />
   <link rel="stylesheet" href="./spatial-decks.css" />
   <link rel="stylesheet" href="./spatial-3d.css" />
-  <link rel="stylesheet" href="./wedtools.css?v=20270102c" />
+  <link rel="stylesheet" href="./wedtools.css?v=20270102f" />
   <link rel="stylesheet" href="./i18n.css?v=20270102c" />
-  <link rel="stylesheet" href="./theme.css?v=20270102d" />
+  <link rel="stylesheet" href="./theme.css?v=20270102f" />
   <noscript>
     <style>
       .reveal { opacity: 1 !important; transform: none !important; }
@@ -225,6 +225,9 @@
         <a href="#portfolio" class="wt-drawer-item">
           <span class="wt-drawer-item__left">Photos &amp; Portfolio</span><span>&rarr;</span>
         </a>
+        <button type="button" class="wt-drawer-item" data-open-wt="videos">
+          <span class="wt-drawer-item__left">Best Videos &amp; Reels <span class="wt-pill-tag">4K Films</span></span><span>&#9654;</span>
+        </button>
         <button type="button" class="wt-drawer-item" data-open-wt="weddings">
           <span class="wt-drawer-item__left">Real Weddings</span><span>&rarr;</span>
         </button>
@@ -557,6 +560,53 @@
           <button class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="haldi">Haldi &amp; Mehndi</button>
           <button class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="bridal">Bridal</button>
           <button class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="bts">Behind the Lens</button>
+          <button class="filter-btn" type="button" data-open-wt="videos">Best Videos &rarr;</button>
+        </div>
+
+        <!-- Category Thumbnail Cards (Click Now to Filter or Open Videos) -->
+        <div class="cat-strip reveal" aria-label="Explore portfolio categories">
+          <button type="button" class="cat-card" data-cat-jump="haldi">
+            <span class="cat-card__thumb">
+              <img src="./assets/haldi-moment.jpg" alt="Haldi Ceremony gallery" loading="lazy" />
+            </span>
+            <h3 class="cat-card__title">Haldi Ceremony</h3>
+            <span class="cat-card__cta">Click Now &rarr;</span>
+          </button>
+          <button type="button" class="cat-card" data-cat-jump="prewedding">
+            <span class="cat-card__thumb">
+              <img src="./assets/hero-wedding.jpg" alt="Pre-Wedding shoots" loading="lazy" />
+            </span>
+            <h3 class="cat-card__title">Pre-Wedding</h3>
+            <span class="cat-card__cta">Click Now &rarr;</span>
+          </button>
+          <button type="button" class="cat-card" data-cat-jump="wedding">
+            <span class="cat-card__thumb">
+              <img src="./assets/kanyadaan-ritual.jpg" alt="Wedding moments" loading="lazy" />
+            </span>
+            <h3 class="cat-card__title">Wedding</h3>
+            <span class="cat-card__cta">Click Now &rarr;</span>
+          </button>
+          <button type="button" class="cat-card" data-cat-jump="bridal">
+            <span class="cat-card__thumb">
+              <img src="./assets/bridal-portrait.jpg" alt="Portrait sessions" loading="lazy" />
+            </span>
+            <h3 class="cat-card__title">Portrait Sessions</h3>
+            <span class="cat-card__cta">Click Now &rarr;</span>
+          </button>
+          <button type="button" class="cat-card" data-cat-jump="bts">
+            <span class="cat-card__thumb">
+              <img src="./assets/behind-the-lens.jpg" alt="Behind the lens cinema crew" loading="lazy" />
+            </span>
+            <h3 class="cat-card__title">Behind the Lens</h3>
+            <span class="cat-card__cta">Click Now &rarr;</span>
+          </button>
+          <button type="button" class="cat-card" data-open-wt="videos">
+            <span class="cat-card__thumb">
+              <img src="./assets/baraat-night.jpg" alt="Wedding cinema reels and best videos" loading="lazy" />
+            </span>
+            <h3 class="cat-card__title">Best Videos</h3>
+            <span class="cat-card__cta">Watch Films &rarr;</span>
+          </button>
         </div>
 
         <div class="gallery-grid" id="galleryGrid">
@@ -679,11 +729,15 @@
               </svg>
             </div>
             <span class="service-card__num">01</span>
-            <h3 class="service-card__title">Cinematic Wedding Films</h3>
+            <h3 class="service-card__title">Wedding Photography &amp; Films</h3>
             <p class="service-card__text">
-              4K multi-camera highlights, emotional vows audio design, full ceremony documentary
-              edits, and rich filmic color grading.
+              4K multi-camera highlights, emotional vows audio design, Haldi to midnight pheras,
+              drone coverage, and luxury archival albums.
             </p>
+            <div class="service-card__footer">
+              <span class="service-card__rate">Starting at &#8377;35,000</span>
+              <a href="#packages" class="service-card__cta" data-open-packages="photo">View Packages &rarr;</a>
+            </div>
           </article>
 
           <article class="service-card reveal">
@@ -695,11 +749,35 @@
               </svg>
             </div>
             <span class="service-card__num">02</span>
-            <h3 class="service-card__title">Candid &amp; Editorial Stills</h3>
+            <h3 class="service-card__title">Portrait Sessions</h3>
             <p class="service-card__text">
-              Sharp unscripted moments alongside magazine-worthy bridal, groom, and family
-              portraits crafted under dramatic lighting.
+              Bridal &amp; groom editorials, pre-wedding storytelling, family &amp; maternity
+              sessions crafted with refined low-light prime optics.
             </p>
+            <div class="service-card__footer">
+              <span class="service-card__rate">Custom Package</span>
+              <a href="#contact" class="service-card__cta" data-prefill="Pre-Wedding Shoot">Book Session &rarr;</a>
+            </div>
+          </article>
+
+          <article class="service-card reveal">
+            <div class="service-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+                <path d="M9 18V5l12-2v13" />
+                <circle cx="6" cy="18" r="3" />
+                <circle cx="18" cy="16" r="3" />
+              </svg>
+            </div>
+            <span class="service-card__num">03</span>
+            <h3 class="service-card__title">Event Coverage &amp; Music DJ</h3>
+            <p class="service-card__text">
+              Engagements, Sangeet nights, receptions &amp; celebrations — paired with high-power
+              Baraat DJ sound, truss lights &amp; LED walls.
+            </p>
+            <div class="service-card__footer">
+              <span class="service-card__rate">Event + DJ Booking</span>
+              <a href="#packages" class="service-card__cta" data-open-packages="dj">Explore DJ &amp; Events &rarr;</a>
+            </div>
           </article>
 
           <article class="service-card reveal">
@@ -708,27 +786,16 @@
                 <path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3z" stroke-linejoin="round" />
               </svg>
             </div>
-            <span class="service-card__num">03</span>
-            <h3 class="service-card__title">Pre-Wedding &amp; Reels</h3>
-            <p class="service-card__text">
-              Concept-driven shoots at Orchha, Charkhari, Jhansi, Rath &amp; destination locales,
-              paired with beat-synced vertical reels for Instagram.
-            </p>
-          </article>
-
-          <article class="service-card reveal">
-            <div class="service-card__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
-                <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5a2.5 2.5 0 0 1-2.5 2.5H6.5A2.5 2.5 0 0 1 4 18.5v-13z" />
-                <path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20" />
-              </svg>
-            </div>
             <span class="service-card__num">04</span>
-            <h3 class="service-card__title">Heirloom Albums &amp; Drone</h3>
+            <h3 class="service-card__title">Commercial Projects &amp; Reels</h3>
             <p class="service-card__text">
-              Sweeping aerial drone sequences, curated online photo galleries, and archival
-              Italian-finish layflat wedding albums built for generations.
+              Jewellery showcases, brand films, venue highlights, aerial drone sequences &amp;
+              beat-synced vertical reels for social growth.
             </p>
+            <div class="service-card__footer">
+              <span class="service-card__rate">Custom Requirement</span>
+              <a href="#contact" class="service-card__cta" data-prefill="Full Wedding Coverage">Inquire Quote &rarr;</a>
+            </div>
           </article>
         </div>
       </div>
@@ -1047,6 +1114,22 @@
             <span class="wt-tile__cta">View &amp; Rate &rarr;</span>
           </button>
         </div>
+
+        <!-- Compact Best Videos / Wedding Films Shelf (Instagram Reels + YouTube Films) -->
+        <div class="vid-shelf reveal" id="videos" aria-label="ClickAstra Best Videos Showcase">
+          <div class="vid-shelf__head">
+            <div>
+              <p class="eyebrow" style="margin-bottom:0.15rem;">Our Videos &middot; 4K Wedding Cinema</p>
+              <h3 class="vid-shelf__title">Best <em>Videos &amp; Reels</em></h3>
+            </div>
+            <div class="vid-filter-group" role="tablist" aria-label="Filter showcase films">
+              <button type="button" class="vid-filter-btn is-active" data-vid-filter="all">All</button>
+              <button type="button" class="vid-filter-btn" data-vid-filter="instagram">Instagram Reels</button>
+              <button type="button" class="vid-filter-btn" data-vid-filter="youtube">YouTube Films</button>
+            </div>
+          </div>
+          <div class="vid-strip" id="wtVideosBarGrid"></div>
+        </div>
       </div>
     </section>
 
@@ -1272,6 +1355,65 @@
                 </div>
                 <span class="contact-card__pill">Pan-India</span>
               </div>
+            </div>
+
+            <!-- Social Channels & Direct Connect Icons -->
+            <div class="social-circles" aria-label="ClickAstra social channels">
+              <a href="https://instagram.com/clickastra.in" target="_blank" rel="noopener noreferrer" class="social-circle-btn" title="Studio Instagram @clickastra.in" aria-label="ClickAstra Instagram">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+              </a>
+              <a href="https://wa.me/917651841247" target="_blank" rel="noopener noreferrer" class="social-circle-btn" title="WhatsApp +91 7651841247" aria-label="Chat on WhatsApp">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg>
+              </a>
+              <button type="button" class="social-circle-btn" data-open-wt="videos" title="Best Videos & Wedding Reels" aria-label="Watch Best Videos">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5l5 2.5-5 2.5z" fill="currentColor" stroke="none"/></svg>
+              </button>
+              <a href="mailto:hariomshakya9936@gmail.com" class="social-circle-btn" title="Email hariomshakya9936@gmail.com" aria-label="Send Email">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+              </a>
+              <a href="https://instagram.com/Hariomkori_" target="_blank" rel="noopener noreferrer" class="social-circle-btn" title="Founder @Hariomkori_" aria-label="Founder Hariom Shakhya Instagram">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></svg>
+              </a>
+              <a href="https://www.google.com/maps/search/?api=1&query=Rath,Hamirpur,Uttar+Pradesh+210431" target="_blank" rel="noopener noreferrer" class="social-circle-btn" title="Google Maps — Rath, Hamirpur" aria-label="Open Studio in Google Maps">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21s-6.5-6.2-6.5-11.5a6.5 6.5 0 1 1 13 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.2"/></svg>
+              </a>
+            </div>
+
+            <!-- Google Maps Location Preview (Rath, Hamirpur, UP) -->
+            <div class="map-card">
+              <div class="map-card__frame">
+                <iframe
+                  title="ClickAstra Studio &amp; Films — Rath, Hamirpur, Uttar Pradesh"
+                  src="https://maps.google.com/maps?q=Rath%2C%20Hamirpur%2C%20Uttar%20Pradesh&amp;t=&amp;z=13&amp;ie=UTF8&amp;iwloc=&amp;output=embed"
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                ></iframe>
+              </div>
+              <div class="map-card__foot">
+                <div class="map-card__meta">
+                  <strong>ClickAstra Studio &amp; Films</strong>
+                  <span>Rath, Hamirpur, Uttar Pradesh 210431</span>
+                </div>
+                <a
+                  href="https://www.google.com/maps/search/?api=1&query=Rath,Hamirpur,Uttar+Pradesh+210431"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn--ghost btn--sm"
+                >
+                  Open in Google Maps &nearr;
+                </a>
+              </div>
+            </div>
+
+            <!-- Verified Couple Reviews Banner Card -->
+            <div class="review-banner-card">
+              <div>
+                <div class="review-banner-card__rating" id="wtReviewCardAvg">5.0 &#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                <span class="review-banner-card__sub" id="wtReviewCardCount">3 Verified Couple Reviews &middot; Rath, Hamirpur</span>
+              </div>
+              <button type="button" class="btn btn--gold btn--sm" data-open-wt="reviews">
+                Read &amp; Rate &star;
+              </button>
             </div>
           </div>
 
@@ -1581,29 +1723,49 @@
         <p class="footer-brand__tag">Studio &amp; Films &middot; Capture &middot; Create &middot; Inspire &middot; Rath, Hamirpur</p>
       </div>
 
-      <div class="footer-links">
-        <a href="#top">Home</a>
-        <a href="#portfolio">Portfolio</a>
-        <a href="./glass-gallery.html">3D Glass</a>
-        <a href="#hall">Exhibition Hall</a>
-        <a href="#packages" data-open-packages>Packages</a>
-        <button type="button" class="btn-link" style="font-size:inherit;color:inherit;text-decoration:none;padding:0;" data-open-wt="genie">Wedding Genie</button>
-        <button type="button" class="btn-link" style="font-size:inherit;color:inherit;text-decoration:none;padding:0;" data-open-wt="invites">E-Invites</button>
-        <button type="button" class="btn-link" style="font-size:inherit;color:inherit;text-decoration:none;padding:0;" data-open-wt="reviews">Reviews</button>
-        <a href="./portal.html">Client Login</a>
-        <button type="button" class="btn-link" style="font-size:inherit;color:inherit;text-decoration:none;padding:0;" data-open-wt="legal" data-wt-sub="terms">Terms &amp; Privacy</button>
-        <a href="#contact">Contact</a>
+      <div class="footer-cols">
+        <div>
+          <h3 class="footer-col__title">About Hariom Shakhya</h3>
+          <p class="footer-col__text">
+            Founder &amp; Lead Cinematographer at <strong>ClickAstra Studio &amp; Films</strong>,
+            based in <strong>Rath, Hamirpur (Uttar Pradesh)</strong>. Blending calm direction,
+            prime low-light optics, and timeless 4K wedding storytelling.
+          </p>
+          <p class="footer-col__text">
+            Every ritual — from Haldi laughter to midnight pheras and grand baraat processions —
+            is preserved with emotion and precision.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="footer-col__title">Services &amp; Quick Explore</h3>
+          <ul class="footer-col__list">
+            <li><a href="#packages" data-open-packages="photo">Wedding Photography &amp; Cinema Packages</a></li>
+            <li><a href="#experience">Portrait Sessions &amp; Commercial Reels</a></li>
+            <li><a href="#packages" data-open-packages="dj">Music &amp; DJ Booking Packages</a></li>
+            <li><button type="button" class="btn-link" style="font-size:inherit;color:inherit;text-decoration:none;padding:0;" data-open-wt="videos">Best Videos &amp; Wedding Films</button></li>
+            <li><a href="./glass-gallery.html">3D Glass Gallery</a> &middot; <a href="#hall">Exhibition Hall</a></li>
+            <li><a href="./portal.html">Client Login</a> &middot; <button type="button" class="btn-link" style="font-size:inherit;color:inherit;text-decoration:none;padding:0;" data-open-wt="legal" data-wt-sub="terms">Terms &amp; Privacy</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-col__title">Studio Address &amp; Contact</h3>
+          <ul class="footer-col__list">
+            <li><strong>Phone / WhatsApp:</strong> <a href="https://wa.me/917651841247" target="_blank" rel="noopener noreferrer">+91 7651841247</a></li>
+            <li><strong>Email:</strong> <a href="mailto:hariomshakya9936@gmail.com">hariomshakya9936@gmail.com</a></li>
+            <li><strong>Base Studio:</strong> Rath, Hamirpur, Uttar Pradesh</li>
+            <li><strong>Instagram:</strong> <a href="https://instagram.com/clickastra.in" target="_blank" rel="noopener noreferrer">@clickastra.in</a> &middot; <a href="https://instagram.com/Hariomkori_" target="_blank" rel="noopener noreferrer">@Hariomkori_</a></li>
+            <li><a href="https://www.google.com/maps/search/?api=1&query=Rath,Hamirpur,Uttar+Pradesh+210431" target="_blank" rel="noopener noreferrer">Open Rath Studio in Google Maps &nearr;</a></li>
+          </ul>
+        </div>
       </div>
 
-      <div class="footer-socials">
-        <a href="https://instagram.com/clickastra.in" target="_blank" rel="noopener noreferrer">@clickastra.in</a>
-        <span aria-hidden="true">&middot;</span>
-        <a href="https://instagram.com/Hariomkori_" target="_blank" rel="noopener noreferrer">@Hariomkori_</a>
-        <span aria-hidden="true">&middot;</span>
-        <a href="https://wa.me/917651841247" target="_blank" rel="noopener noreferrer">+91 7651841247</a>
-      </div>
+      <p class="footer-areas">
+        Serving Rath &middot; Hamirpur &middot; Orchha &middot; Jhansi &middot; Mahoba &middot; Charkhari &middot; Kanpur &middot; Lucknow &middot; Pan-India Destination Weddings
+      </p>
 
-      <p class="footer-copy">&copy; 2026 ClickAstra Studio &amp; Films by Hariom Shakhya. All rights reserved.</p>
+      <p class="footer-copy">&copy; 2027 ClickAstra Studio &amp; Films by Hariom Shakhya. All rights reserved.</p>
     </div>
   </footer>
 
@@ -2045,11 +2207,23 @@
 
       <div class="wt-modal__tabs" role="tablist">
         <button type="button" class="wt-tab-btn is-active" data-wt-tab="genie">Wedding Genie</button>
+        <button type="button" class="wt-tab-btn" data-wt-tab="videos">Best Videos</button>
         <button type="button" class="wt-tab-btn" data-wt-tab="invites">E-Invites</button>
         <button type="button" class="wt-tab-btn" data-wt-tab="weddings">Real Weddings</button>
         <button type="button" class="wt-tab-btn" data-wt-tab="blogs">Blogs &amp; Guides</button>
         <button type="button" class="wt-tab-btn" data-wt-tab="reviews">Reviews</button>
         <button type="button" class="wt-tab-btn" data-wt-tab="legal">Terms &amp; Privacy</button>
+      </div>
+
+      <!-- Pane 0: Best Videos Cinema Stage -->
+      <div data-wt-pane="videos" hidden>
+        <div class="vid-filter-group" style="margin-bottom:0.85rem;">
+          <button type="button" class="vid-filter-btn is-active" data-vid-filter="all">All Films</button>
+          <button type="button" class="vid-filter-btn" data-vid-filter="instagram">Instagram Reels</button>
+          <button type="button" class="vid-filter-btn" data-vid-filter="youtube">YouTube Films</button>
+        </div>
+        <div class="wt-vid-stage" id="wtVidStage"></div>
+        <div class="wt-vid-list" id="wtVidModalList"></div>
       </div>
 
       <!-- Pane 1: Wedding Genie -->
@@ -2231,18 +2405,18 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
-  <script src="./config.js"></script>
+  <script src="./config.js?v=20270102f"></script>
   <script src="./gold-hero.js" defer></script>
   <script src="./lens-carousel.js" defer></script>
   <script src="./package-spotlight.js" defer></script>
   <script src="./atrium-hall.js" defer></script>
-  <script src="./spatial-decks.js" defer></script>
+  <script src="./spatial-decks.js?v=20270102f" defer></script>
   <script src="./i18n-data-a.js" defer></script>
-  <script src="./i18n-data-b.js?v=20270102e" defer></script>
+  <script src="./i18n-data-b.js?v=20270102f" defer></script>
   <script src="./i18n.js" defer></script>
   <script src="./theme.js" defer></script>
-  <script src="./spatial-3d.js" defer></script>
-  <script src="./wedtools.js" defer></script>
-  <script src="./app.js?v=20270102e" defer></script>
+  <script src="./spatial-3d.js?v=20270102f" defer></script>
+  <script src="./wedtools.js?v=20270102f" defer></script>
+  <script src="./app.js?v=20270102f" defer></script>
 </body>
 </html>

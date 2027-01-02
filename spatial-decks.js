@@ -416,7 +416,7 @@
     tabBar.className = "dk-tabs";
     tabBar.setAttribute("role", "tablist");
     tabBar.setAttribute("aria-label", "Choose ClickAstra capability");
-    const SHORT_LABELS = ["01 Cinema Films", "02 Candid Stills", "03 Pre-Wedding", "04 Albums & Drone"];
+    const SHORT_LABELS = ["01 Wedding", "02 Portraits", "03 Events & DJ", "04 Commercial"];
     const buttons = cards.map((card, i) => {
       const b = document.createElement("button");
       b.type = "button";

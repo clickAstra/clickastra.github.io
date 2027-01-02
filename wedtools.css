@@ -930,3 +930,230 @@
 .wt-legal-box h4:first-child {
   margin-top: 0;
 }
+
+/* ---------- Best Videos Showcase Strip & Cinema Modal ---------- */
+.vid-shelf {
+  margin-top: 1.5rem;
+  padding-top: 1.35rem;
+  border-top: 1px solid rgba(214, 177, 106, 0.16);
+}
+
+.vid-shelf__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.vid-shelf__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.35rem, 2.8vw, 1.85rem);
+  font-weight: 500;
+}
+
+.vid-shelf__title em {
+  font-style: italic;
+  color: var(--gold-light);
+}
+
+.vid-filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+}
+
+.vid-filter-btn {
+  padding: 0.42rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 177, 106, 0.3);
+  background: rgba(20, 18, 16, 0.86);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.vid-filter-btn.is-active {
+  background: linear-gradient(135deg, #f3dcab, #d6b16a 55%, #a3742d);
+  color: #141008;
+  border-color: transparent;
+}
+
+.vid-strip {
+  display: flex;
+  gap: 0.85rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 0.35rem;
+}
+
+.vid-strip::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .vid-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow-x: visible;
+  }
+}
+
+.vid-card {
+  position: relative;
+  flex: 0 0 245px;
+  scroll-snap-align: start;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(214, 177, 106, 0.24);
+  background: rgba(15, 14, 18, 0.95);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+@media (min-width: 960px) {
+  .vid-card {
+    flex: initial;
+  }
+}
+
+.vid-card:hover,
+.vid-card.is-active {
+  transform: translateY(-3px);
+  border-color: var(--gold-light);
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.52), 0 0 22px rgba(214, 177, 106, 0.22);
+}
+
+.vid-card__thumb {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #08080b;
+}
+
+.vid-card__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.84);
+  transition: transform 0.5s ease;
+}
+
+.vid-card:hover .vid-card__thumb img {
+  transform: scale(1.06);
+}
+
+.vid-play-badge {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: rgba(14, 12, 10, 0.78);
+  border: 1.5px solid var(--gold-light);
+  color: var(--gold-light);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.58), 0 0 18px rgba(214, 177, 106, 0.34);
+}
+
+.vid-card__dur {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(9, 9, 12, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #fff;
+}
+
+.vid-card__body {
+  padding: 0.78rem 0.9rem;
+}
+
+.vid-card__plat {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+}
+
+.vid-card__title {
+  margin: 0.18rem 0 0;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+/* Modal Video Stage */
+.wt-vid-stage {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 1.15rem;
+  padding: 0.95rem;
+  border-radius: 16px;
+  border: 1px solid rgba(214, 177, 106, 0.28);
+  background: rgba(16, 15, 19, 0.92);
+  margin-bottom: 1rem;
+}
+
+@media (max-width: 760px) {
+  .wt-vid-stage {
+    grid-template-columns: 1fr;
+  }
+}
+
+.wt-vid-player {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: #08080b;
+  border: 1px solid rgba(214, 177, 106, 0.34);
+}
+
+.wt-vid-player img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: wtCinemaPan 14s ease-in-out infinite alternate;
+}
+
+@keyframes wtCinemaPan {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  100% { transform: scale(1.09) translate3d(-1.5%, -1%, 0); }
+}
+
+.wt-vid-player__hud {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 0.75rem 0.95rem;
+  background: linear-gradient(180deg, transparent, rgba(8, 8, 11, 0.9));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.wt-vid-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.85rem;
+}
