@@ -1,0 +1,335 @@
+/* ==========================================================================
+   ClickAstra Studio & Films — Dual Luxury Theme Engine
+   1. Default: Royal Obsidian Gold (#09090B + #D6B16A)
+   2. Glacier Navy: Glacier Blue (#62A7EA) + Navy (#0C1B48) + Lemon (#F2EA1E)
+   ========================================================================== */
+
+/* ---------- 1-Tap Theme Switcher Pill ---------- */
+.ca-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  height: 36px;
+  padding: 0 0.72rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong, rgba(214, 177, 106, 0.38));
+  background: linear-gradient(155deg, rgba(28, 24, 19, 0.9), rgba(14, 13, 15, 0.95));
+  color: var(--gold-light, #ecd29b);
+  font-family: var(--font-sans, sans-serif);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.2), 0 6px 18px rgba(0, 0, 0, 0.38);
+  transition: border-color 0.24s ease, background 0.24s ease, box-shadow 0.24s ease, transform 0.24s ease;
+}
+
+.ca-theme-btn:hover {
+  border-color: var(--gold-light, #ecd29b);
+  box-shadow: 0 0 22px var(--gold-glow, rgba(214, 177, 106, 0.28));
+}
+
+.ca-theme-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: conic-gradient(from 135deg, #d6b16a 0 50%, #62a7ea 50% 82%, #f2ea1e 82% 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.72);
+  box-shadow: 0 0 8px rgba(214, 177, 106, 0.35);
+}
+
+.ca-theme-drawer-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  padding: 0.5rem 0.88rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong, rgba(214, 177, 106, 0.36));
+  background: rgba(214, 177, 106, 0.1);
+  color: var(--gold-light, #ecd29b);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  .ca-theme-btn {
+    height: 34px;
+    padding: 0 0.52rem;
+    gap: 0;
+  }
+
+  .ca-theme-btn__label {
+    display: none;
+  }
+}
+
+.gg-top__right .ca-theme-btn {
+  height: 40px;
+  padding: 0 11px;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* ==========================================================================
+   Glacier Blue (#62A7EA) + Navy (#0C1B48) + Lemon (#F2EA1E) Theme
+   ========================================================================== */
+html[data-theme="glacier"],
+[data-theme="glacier"] {
+  --bg: #071130;
+  --bg-soft: #0c1b48;
+  --surface: #0f2156;
+  --surface-elevated: #162e6e;
+  --border: rgba(98, 167, 234, 0.24);
+  --border-strong: rgba(98, 167, 234, 0.54);
+
+  --gold: #62a7ea;
+  --gold-light: #a6d5ff;
+  --gold-deep: #2a6bb0;
+  --gold-glow: rgba(98, 167, 234, 0.34);
+  --lemon: #f2ea1e;
+
+  --text: #f3f8ff;
+  --text-muted: #b8cff0;
+  --text-dim: #819bc7;
+}
+
+[data-theme="glacier"] body {
+  background:
+    radial-gradient(ellipse 80% 42% at 50% 0%, rgba(98, 167, 234, 0.22), transparent 68%),
+    #071130;
+  color: #f3f8ff;
+}
+
+/* Shift warm-gold ambient & hero WebGL canvases neatly into Glacier Blue (#62A7EA) */
+[data-theme="glacier"] #s3dBgCanvas,
+[data-theme="glacier"] .gh-canvas {
+  filter: hue-rotate(172deg) saturate(1.25) brightness(1.08);
+}
+
+/* Hero WebGL2 Track & Stage */
+[data-theme="glacier"] .gh-track {
+  background: #071130;
+  --gh-bg: #0c1b48;
+  --gh-hi: #f2ea1e;
+  --gh-gold: #62a7ea;
+  --gh-deep: #0c1b48;
+  --gh-ink: #f3f8ff;
+  --gh-grey: rgba(215, 233, 255, 0.8);
+}
+
+[data-theme="glacier"] .gh-stage {
+  background:
+    radial-gradient(ellipse 70% 55% at 65% 24%, rgba(98, 167, 234, 0.24), transparent 65%),
+    linear-gradient(180deg, #09163d 0%, #0c1b48 65%, #071130 100%);
+}
+
+[data-theme="glacier"] .gh-stage::after {
+  background: linear-gradient(180deg, rgba(7, 17, 48, 0) 0%, #071130 100%);
+}
+
+[data-theme="glacier"] .gh-founder,
+[data-theme="glacier"] .gh-side,
+[data-theme="glacier"] .gh-chip {
+  background: rgba(12, 27, 72, 0.78);
+  border-color: rgba(98, 167, 234, 0.42);
+}
+
+[data-theme="glacier"] #ghDash {
+  background: rgba(9, 21, 56, 0.94);
+  border-color: rgba(98, 167, 234, 0.45);
+  box-shadow: 0 34px 86px rgba(2, 8, 28, 0.82), 0 0 42px rgba(98, 167, 234, 0.22);
+}
+
+[data-theme="glacier"] .gh-card,
+[data-theme="glacier"] .gh-kpi {
+  background: rgba(16, 36, 94, 0.82);
+  border-color: rgba(98, 167, 234, 0.28);
+}
+
+[data-theme="glacier"] .gh-banner {
+  background: linear-gradient(135deg, rgba(98, 167, 234, 0.26), rgba(12, 27, 72, 0.95));
+  border-color: rgba(242, 234, 30, 0.42);
+}
+
+[data-theme="glacier"] .gh-bars i {
+  background: linear-gradient(180deg, #f2ea1e 0%, #62a7ea 55%, #1d4d91 100%);
+}
+
+/* Header, Buttons, Badges & Lemon Accents */
+[data-theme="glacier"] .site-header.is-scrolled {
+  background: rgba(12, 27, 72, 0.9);
+  border-bottom-color: rgba(98, 167, 234, 0.34);
+  box-shadow: 0 16px 38px rgba(3, 9, 28, 0.62);
+}
+
+[data-theme="glacier"] .brand__mark,
+[data-theme="glacier"] .header-avatar {
+  border-color: rgba(98, 167, 234, 0.72);
+  background: linear-gradient(135deg, #62a7ea, #f2ea1e);
+  box-shadow: 0 0 18px rgba(98, 167, 234, 0.38);
+}
+
+[data-theme="glacier"] .eyebrow__dot,
+[data-theme="glacier"] .wt-star-btn.is-lit,
+[data-theme="glacier"] .wt-rev-stars {
+  color: #f2ea1e;
+}
+
+[data-theme="glacier"] .eyebrow__dot {
+  background: #f2ea1e;
+  box-shadow: 0 0 10px rgba(242, 234, 30, 0.85);
+}
+
+[data-theme="glacier"] .btn--gold,
+[data-theme="glacier"] .gh-btn.pri,
+[data-theme="glacier"] .gh-banner__btn,
+[data-theme="glacier"] .s3d-tab-btn.is-active,
+[data-theme="glacier"] .rate-chip.is-active,
+[data-theme="glacier"] .wt-tab-btn.is-active,
+[data-theme="glacier"] .dash-tab.is-active,
+[data-theme="glacier"] .btn-follow {
+  background: linear-gradient(135deg, #b8e1ff 0%, #62a7ea 58%, #347bc7 100%);
+  color: #091538;
+  border-color: rgba(242, 234, 30, 0.45);
+  box-shadow:
+    inset 0 1.5px 0 rgba(242, 234, 30, 0.62),
+    0 12px 28px rgba(98, 167, 234, 0.34),
+    0 4px 0 #153674;
+}
+
+[data-theme="glacier"] .package-card__badge,
+[data-theme="glacier"] .wt-pill-tag {
+  background: linear-gradient(135deg, #f2ea1e 0%, #ffd93b 100%);
+  color: #0c1b48;
+  box-shadow: 0 8px 20px rgba(242, 234, 30, 0.3);
+}
+
+[data-theme="glacier"] .ca-theme-btn,
+[data-theme="glacier"] .i18n-btn,
+[data-theme="glacier"] .nav-explore-btn,
+[data-theme="glacier"] .ca-theme-drawer-btn,
+[data-theme="glacier"] .i18n-drawer-btn {
+  background: linear-gradient(155deg, rgba(16, 36, 94, 0.94), rgba(10, 22, 60, 0.96));
+  border-color: rgba(98, 167, 234, 0.5);
+  color: #b7deff;
+}
+
+/* Sections, 3D Cards, Modals & Footers */
+[data-theme="glacier"] .section--tinted {
+  background:
+    radial-gradient(ellipse 68% 48% at 50% 0%, rgba(98, 167, 234, 0.16), transparent 72%),
+    rgba(12, 27, 72, 0.58);
+}
+
+[data-theme="glacier"] .section--tinted::before {
+  background-image:
+    linear-gradient(rgba(98, 167, 234, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(98, 167, 234, 0.12) 1px, transparent 1px);
+}
+
+[data-theme="glacier"] .gallery-card,
+[data-theme="glacier"] .service-card,
+[data-theme="glacier"] .chapter.dk-item,
+[data-theme="glacier"] .package-card,
+[data-theme="glacier"] .wt-tile,
+[data-theme="glacier"] .process-step,
+[data-theme="glacier"] .faq-item,
+[data-theme="glacier"] .contact-card,
+[data-theme="glacier"] .booking-panel,
+[data-theme="glacier"] .auth-card,
+[data-theme="glacier"] .panel-card,
+[data-theme="glacier"] .kpi-card,
+[data-theme="glacier"] .pkg-mgr-card,
+[data-theme="glacier"] .booking-item,
+[data-theme="glacier"] .studio-row-card,
+[data-theme="glacier"] .wt-genie-result,
+[data-theme="glacier"] .ig-post-card,
+[data-theme="glacier"] .ig-profile,
+[data-theme="glacier"] .sub-banner {
+  background: linear-gradient(160deg, rgba(17, 38, 96, 0.94) 0%, rgba(10, 22, 58, 0.97) 100%);
+  border-color: rgba(98, 167, 234, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(166, 213, 255, 0.2),
+    0 24px 56px rgba(3, 8, 26, 0.62);
+}
+
+[data-theme="glacier"] .package-card--featured,
+[data-theme="glacier"] .package-card--super,
+[data-theme="glacier"] .saas-plan--pro,
+[data-theme="glacier"] .kpi-card--gold {
+  background: linear-gradient(160deg, rgba(25, 62, 138, 0.96) 0%, rgba(12, 27, 72, 0.98) 100%);
+  border-color: rgba(242, 234, 30, 0.52);
+  box-shadow:
+    inset 0 1.5px 0 rgba(242, 234, 30, 0.32),
+    0 28px 66px rgba(3, 8, 26, 0.72),
+    0 0 36px rgba(98, 167, 234, 0.24);
+}
+
+[data-theme="glacier"] .mobile-drawer,
+[data-theme="glacier"] .modal__card,
+[data-theme="glacier"] .wt-modal__card,
+[data-theme="glacier"] .pkg-modal__card,
+[data-theme="glacier"] .book-modal__card,
+[data-theme="glacier"] .i18n-modal__card {
+  background:
+    radial-gradient(ellipse 80% 42% at 50% 0%, rgba(98, 167, 234, 0.22), transparent 72%),
+    linear-gradient(165deg, #0e2156 0%, #071130 100%);
+  border-color: rgba(98, 167, 234, 0.44);
+}
+
+[data-theme="glacier"] .dk-beam {
+  background: radial-gradient(
+    ellipse 66% 90% at 50% 6%,
+    rgba(98, 167, 234, 0.34) 0%,
+    rgba(242, 234, 30, 0.1) 48%,
+    transparent 82%
+  );
+}
+
+[data-theme="glacier"] .dk-halo {
+  background: radial-gradient(
+    ellipse 60% 56% at 50% 50%,
+    rgba(98, 167, 234, 0.3) 0%,
+    rgba(166, 213, 255, 0.1) 54%,
+    transparent 82%
+  );
+}
+
+[data-theme="glacier"] .site-footer {
+  background: rgba(6, 15, 42, 0.92);
+  border-top-color: rgba(98, 167, 234, 0.34);
+  box-shadow: inset 0 28px 68px rgba(98, 167, 234, 0.12);
+}
+
+[data-theme="glacier"] .footer-watermark {
+  background: linear-gradient(180deg, rgba(98, 167, 234, 0.24) 0%, rgba(242, 234, 30, 0.04) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+[data-theme="glacier"] .portal-body,
+[data-theme="glacier"] .portal-body--admin,
+[data-theme="glacier"] .exp-body {
+  background:
+    radial-gradient(ellipse 75% 40% at 50% 0%, rgba(98, 167, 234, 0.22), transparent 70%),
+    #071130;
+}
+
+[data-theme="glacier"] .ah-stage {
+  background: radial-gradient(circle at 50% 50%, #0f2561 0%, #071130 100%);
+}
+
+[data-theme="glacier"] .s3d-ripple {
+  background: radial-gradient(
+    circle,
+    rgba(242, 234, 30, 0.85) 0%,
+    rgba(98, 167, 234, 0.56) 42%,
+    rgba(12, 27, 72, 0.14) 72%,
+    transparent 84%
+  );
+}

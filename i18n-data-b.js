@@ -379,7 +379,12 @@ window.CLICKASTRA_I18N_DATA.ml = {
       "Following": "फॉलोइंग",
       "Followers": "फॉलोअर्स",
       "Saved": "सेव्ड",
-      "Book Studio": "स्टूडियो बुक करें"
+      "Book Studio": "स्टूडियो बुक करें",
+      "Gold": "गोल्ड",
+      "Glacier": "ग्लेशियर",
+      "Royal Gold": "रॉयल गोल्ड",
+      "Glacier Navy": "ग्लेशियर नेवी",
+      "Theme:": "थीम:"
     },
     bns: {
       "Feed": "फीड",

@@ -444,6 +444,7 @@
       ".s3d-deck-pill", ".dk-toggle", ".menu-toggle",
       ".pkg-modal__tab", ".pkg-modal__nav", ".pkg-modal__compare",
       ".i18n-btn", ".i18n-choice", ".i18n-drawer-btn",
+      ".ca-theme-btn", ".ca-theme-drawer-btn",
       ".nav-explore-btn", ".wt-drawer-item", ".wt-cat__head", ".wt-sub-link",
       ".wt-tile", ".wt-tab-btn", ".wt-chip", ".wt-star-btn", ".btn-google",
       ".ig-action-btn", ".btn-follow", ".exp-story-btn", ".exp-mosaic-tile", ".exp-user-pill"
