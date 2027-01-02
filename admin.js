@@ -217,6 +217,7 @@
   let allStudios = [];
   let allPayments = [];
   let proStudioSwitchEnabled = false;
+  let communityChatEnabled = false;
   let siteSettingsReady = false;
   let activeTab = "bookings";
   let delBookingArmed = false;
@@ -273,17 +274,21 @@
       sb.from("portfolio_media").select("*").order("sort_order", { ascending: true }).order("created_at", { ascending: false }),
       sb.from("studios").select("*").order("created_at", { ascending: false }),
       sb.from("subscription_payments").select("*").order("created_at", { ascending: false }),
-      sb.from("site_settings").select("*").eq("key", "professional_studio_mode").maybeSingle()
+      sb.from("site_settings").select("*").in("key", ["professional_studio_mode", "community_chat_mode"])
     ]);
     if (bRes.error) {
       toast("Bookings load error: " + bRes.error.message);
     }
-    if (setRes && !setRes.error) {
+    if (setRes && !setRes.error && Array.isArray(setRes.data)) {
       siteSettingsReady = true;
-      proStudioSwitchEnabled = Boolean(setRes.data?.value?.enabled);
+      const proRow = setRes.data.find((r) => r.key === "professional_studio_mode");
+      const commRow = setRes.data.find((r) => r.key === "community_chat_mode");
+      proStudioSwitchEnabled = Boolean(proRow?.value?.enabled);
+      communityChatEnabled = Boolean(commRow?.value?.enabled);
     } else {
       siteSettingsReady = false;
       proStudioSwitchEnabled = false;
+      communityChatEnabled = false;
     }
     allBookings = bRes.data || [];
     allStudios = !stRes.error && Array.isArray(stRes.data) ? stRes.data : [];
@@ -1094,6 +1099,20 @@
       }
     }
 
+    const commBadge = document.getElementById("commChatBadge");
+    const commHint = document.getElementById("commChatHint");
+    const commBtn = document.getElementById("toggleCommChatBtn");
+    if (commBadge && commHint && commBtn) {
+      commBadge.textContent = communityChatEnabled ? "ON (All Members)" : "OFF (Studio Only)";
+      commBadge.className = `status-pill ${communityChatEnabled ? "status-pill--confirmed" : "status-pill--cancelled"}`;
+      commBtn.textContent = communityChatEnabled
+        ? "Turn OFF (Keep Customer ↔ Studio Only)"
+        : "Turn ON Community Chat (All Members)";
+      commHint.textContent = communityChatEnabled
+        ? "Ab website par sabhi customers aur studios ek doosre se direct chat kar sakte hain."
+        : "Abhi sirf Customer ↔ ClickAstra / Studio Pro chat active hai; Customer ↔ Customer chat lock hai.";
+    }
+
     const partners = allStudios.filter((s) => s.slug !== "clickastra");
     const activeBasic = partners.filter((s) => isActivePaidStudio(s) && s.plan === "basic");
     const activePro = partners.filter((s) => isActivePaidStudio(s) && s.plan === "pro");
@@ -1218,6 +1237,32 @@
       toast(nextVal ? "Professional Studio Switch TURNED ON!" : "Professional Studio Switch TURNED OFF (Personal Only).");
     } catch (err) {
       toast("Pehle Supabase SQL Editor me supabase-profile-upgrade.sql Run karein (" + (err?.message || "table missing") + ").");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  });
+
+  document.getElementById("toggleCommChatBtn")?.addEventListener("click", async () => {
+    const btn = document.getElementById("toggleCommChatBtn");
+    if (btn) btn.disabled = true;
+    try {
+      const nextVal = !communityChatEnabled;
+      const { error } = await sb.from("site_settings").upsert(
+        {
+          key: "community_chat_mode",
+          value: { enabled: nextVal },
+          updated_at: new Date().toISOString()
+        },
+        { onConflict: "key" }
+      );
+      if (error) throw error;
+      communityChatEnabled = nextVal;
+      siteSettingsReady = true;
+      renderStudios();
+      window.ClickAstraDM?.refreshUnread?.();
+      toast(nextVal ? "Community Chat TURNED ON (All members can DM)!" : "Community Chat OFF (Customer ↔ Studio only).");
+    } catch (err) {
+      toast("Pehle Supabase SQL Editor me supabase-messages-setup.sql Run karein (" + (err?.message || "setup missing") + ").");
     } finally {
       if (btn) btn.disabled = false;
     }

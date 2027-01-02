@@ -36,6 +36,21 @@
     { key: "album", title: "Wedding Album PDFs", sub: "Sample printed album layouts" }
   ];
 
+  const FALLBACK_EXPLORE = [
+    { title: "Royal Mandap Cinema", tag: "Wedding", src: "./assets/hero-wedding.jpg" },
+    { title: "Golden Haldi Glow", tag: "Haldi", src: "./assets/haldi-moment.jpg" },
+    { title: "Bridal Couture Portrait", tag: "Bridal", src: "./assets/bridal-portrait.jpg" },
+    { title: "Mehndi Details", tag: "Mehndi", src: "./assets/mehndi-details.jpg" },
+    { title: "Sacred Pheras Fire", tag: "Pheras", src: "./assets/pheras-fire.jpg" },
+    { title: "Kanyadaan Emotion", tag: "Kanyadaan", src: "./assets/kanyadaan-ritual.jpg" },
+    { title: "Vidai & Griha Pravesh", tag: "Vidai", src: "./assets/grihapravesh-ritual.jpg" },
+    { title: "Mirror Bridal Frame", tag: "Bridal", src: "./assets/bridal-mirror.jpg" },
+    { title: "Royal Mandap Decor", tag: "Mandap", src: "./assets/mandap-decor.jpg" },
+    { title: "Behind the Lens", tag: "BTS", src: "./assets/behind-the-lens.jpg" },
+    { title: "Founder Hariom Shakhya", tag: "Studio", src: "./assets/founder-hariom.jpg" },
+    { title: "ClickAstra Films", tag: "ClickAstra", src: "./assets/founder-avatar.jpg" }
+  ];
+
   const TOOL_ITEMS = [
     { title: "My Profile & Photo", sub: "Edit name, @username, bio & photo", href: "./portal.html#edit-profile", action: "editProfile" },
     { title: "My Bookings Diary", sub: "View dates, status & advance balance", href: "./portal.html#bookings", action: "bookings" },
@@ -66,6 +81,7 @@
 
   function safeImgSrc(raw) {
     const s = String(raw || "").trim();
+    if (/^\.\/assets\/[a-zA-Z0-9._-]+$/.test(s)) return s;
     if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s)) return s;
     return safeUrl(s);
   }
@@ -144,13 +160,13 @@
       </button>
     </nav>
 
-    <!-- Live Search Sheet -->
-    <div class="ca-sheet" id="caDockSearchModal" role="dialog" aria-modal="true" aria-label="Search ClickAstra" hidden>
+    <!-- Live Search & Instagram Explore Sheet -->
+    <div class="ca-sheet" id="caDockSearchModal" role="dialog" aria-modal="true" aria-label="Search & Explore ClickAstra" hidden>
       <div class="ca-sheet__backdrop" data-ca-close="caDockSearchModal"></div>
-      <div class="ca-sheet__card">
+      <div class="ca-sheet__card ca-explore-card">
         <div class="ca-sheet__handle" aria-hidden="true"></div>
         <div class="ca-sheet__head">
-          <h2 class="ca-sheet__title">Search ClickAstra</h2>
+          <h2 class="ca-sheet__title">Explore &amp; Search</h2>
           <button type="button" class="ca-sheet__close" data-ca-close="caDockSearchModal" aria-label="Close search">&times;</button>
         </div>
 
@@ -158,19 +174,34 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/>
           </svg>
-          <input type="search" id="caSearchInput" placeholder="Search bookings, Haldi, DJ, packages, tools&hellip;" autocomplete="off" />
+          <input type="search" id="caSearchInput" placeholder="Search studios, people, photos, packages&hellip;" autocomplete="off" />
           <button type="button" class="ca-search-clear" id="caSearchClear" aria-label="Clear search" hidden>&times;</button>
         </div>
 
         <div class="ca-search-chips" role="tablist" aria-label="Search filter">
-          <button type="button" class="ca-chip is-active" data-ca-filter="all">All</button>
+          <button type="button" class="ca-chip is-active" data-ca-filter="all">Explore</button>
+          <button type="button" class="ca-chip" data-ca-filter="people">People &amp; Studios</button>
           <button type="button" class="ca-chip" data-ca-filter="bookings">My Bookings</button>
           <button type="button" class="ca-chip" data-ca-filter="packages">Packages</button>
-          <button type="button" class="ca-chip" data-ca-filter="gallery">Photos &amp; Albums</button>
+          <button type="button" class="ca-chip" data-ca-filter="gallery">Albums</button>
           <button type="button" class="ca-chip" data-ca-filter="tools">Tools</button>
         </div>
 
         <div class="ca-results" id="caSearchResults"></div>
+
+        <!-- Lightbox Preview for Explore Grid Tile -->
+        <div class="ca-exp-lightbox" id="caExpLightbox" hidden>
+          <button type="button" class="ca-sheet__close ca-exp-lb-close" id="caExpLbClose" aria-label="Close preview">&times;</button>
+          <img id="caExpLbImg" src="" alt="" />
+          <div class="ca-exp-lb-meta">
+            <span class="ca-result-item__tag" id="caExpLbTag">Photo</span>
+            <strong id="caExpLbTitle">ClickAstra Frame</strong>
+            <div class="ca-exp-lb-actions">
+              <button type="button" class="btn btn--gold btn--sm" id="caExpLbBookBtn">Book Similar Shoot</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="caExpLbChatBtn">Message Studio</button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -602,15 +633,91 @@
   }
 
   function renderSearch() {
-    const q = searchInput.value;
+    const q = (searchInput.value || "").trim();
+    const ql = q.toLowerCase();
     searchClear.hidden = !q;
-    const rows = buildSearchResults(q, searchFilter);
-    if (!rows.length) {
-      searchResults.innerHTML = `<div class="ca-empty">Koi match nahi mila — try searching "Haldi", "DJ", "Premium", or "Profile".</div>`;
+
+    const lb = document.getElementById("caExpLightbox");
+    if (lb) lb.hidden = true;
+
+    /* Default Instagram-Style 3-Column Explore Photo Grid when query empty & Explore tab active */
+    if (!q && searchFilter === "all") {
+      const livePhotos = statePortfolio
+        .filter((m) => m.media_type === "photo" && safeUrl(m.file_url))
+        .map((m) => ({
+          title: m.title || "ClickAstra Frame",
+          tag: m.ceremony_tag || m.category || "Photo",
+          src: safeUrl(m.file_url)
+        }));
+      const tiles = [...livePhotos, ...FALLBACK_EXPLORE].slice(0, 18);
+      searchResults.innerHTML = `
+        <div class="ca-explore-grid">
+          ${tiles.map((t, i) => `
+            <button type="button" class="ca-explore-tile" data-exp-idx="${i}" aria-label="${esc(t.title)}">
+              <img src="${esc(t.src)}" alt="${esc(t.title)}" loading="lazy" />
+              <span class="ca-explore-tile__tag">${esc(t.tag)}</span>
+            </button>`).join("")}
+        </div>`;
+      searchResults.querySelectorAll("[data-exp-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = tiles[Number(btn.dataset.expIdx)];
+          if (!item || !lb) return;
+          document.getElementById("caExpLbImg").src = item.src;
+          document.getElementById("caExpLbImg").alt = item.title;
+          document.getElementById("caExpLbTag").textContent = item.tag;
+          document.getElementById("caExpLbTitle").textContent = item.title;
+          lb.hidden = false;
+        });
+      });
       return;
     }
 
-    searchResults.innerHTML = rows.map((r, i) => `
+    /* People & Studios Directory (with live Follow + Message buttons) */
+    const dir = window.ClickAstraDM?.getDirectory?.() || [];
+    if (searchFilter === "people") {
+      const people = dir.filter((p) =>
+        !ql || `${p.full_name} ${p.username} ${p.city} ${p.bio}`.toLowerCase().includes(ql)
+      );
+      if (!people.length) {
+        searchResults.innerHTML = `<div class="ca-empty">No studios or people found. (Supabase SQL setup pending ho to <code>supabase-messages-setup.sql</code> Run karein.)</div>`;
+        return;
+      }
+      renderPeopleListInSearch(people);
+      return;
+    }
+
+    /* When searching under Explore ("all"), show matching People right at the top! */
+    const matchingPeople = (searchFilter === "all" && q)
+      ? dir.filter((p) => `${p.full_name} ${p.username} ${p.city} ${p.bio}`.toLowerCase().includes(ql)).slice(0, 6)
+      : [];
+
+    const rows = buildSearchResults(q, searchFilter);
+    if (!rows.length && !matchingPeople.length) {
+      searchResults.innerHTML = `<div class="ca-empty">Koi match nahi mila — try searching "ClickAstra", "Haldi", "DJ", "Premium", or "Profile".</div>`;
+      return;
+    }
+
+    const peopleHtml = matchingPeople.length
+      ? `<div class="ca-search-subhead">People &amp; Studios</div>
+         <div class="ca-people-mini">
+           ${matchingPeople.map((p, i) => `
+             <div class="ca-dm-dir-row">
+               <button type="button" class="ca-dm-dir-main" data-sp-chat="${i}">
+                 <span class="ca-dm-avatar ca-dm-avatar--sm${p.is_studio ? " is-studio-ring" : ""}" data-sp-av="${i}"></span>
+                 <span class="ca-dm-row__meta">
+                   <strong class="ca-dm-row__name">${esc(p.full_name)}${p.is_official ? ' <span class="ca-dm-verified">&#10003;</span>' : (p.is_studio ? ' <span class="ca-dm-verified ca-dm-verified--gold">&#10003;</span>' : "")}</strong>
+                   <span class="ca-dm-row__preview">@${esc(p.username)} · ${p.followers_count || 0} followers</span>
+                 </span>
+               </button>
+               <div class="ca-dm-dir-actions">
+                 ${p.user_id ? `<button type="button" class="ca-dm-follow-btn${p.is_following ? " is-following" : ""}" data-sp-fol="${i}">${p.is_following ? "Following" : "Follow"}</button>` : ""}
+                 <button type="button" class="ca-dm-chat-btn${p.can_dm ? "" : " is-locked"}" data-sp-msg="${i}">${p.can_dm ? "Chat" : "🔒"}</button>
+               </div>
+             </div>`).join("")}
+         </div>`
+      : "";
+
+    const itemsHtml = rows.map((r, i) => `
       <button type="button" class="ca-result-item" data-ca-idx="${i}">
         ${r.thumb ? `<img src="${esc(r.thumb)}" alt="" class="ca-result-item__thumb" loading="lazy" />` : ""}
         <span class="ca-result-item__meta">
@@ -620,6 +727,28 @@
         </span>
         <span aria-hidden="true">${r.external ? "&#8599;" : "&rsaquo;"}</span>
       </button>`).join("");
+
+    searchResults.innerHTML = peopleHtml + itemsHtml;
+
+    matchingPeople.forEach((p, i) => {
+      const avEl = searchResults.querySelector(`[data-sp-av="${i}"]`);
+      paintAvatar(avEl, p.is_official ? "./assets/logo.jpg" : p.avatar_url, p.full_name, "ca-dm-avatar__init");
+    });
+    searchResults.querySelectorAll("[data-sp-fol]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = matchingPeople[Number(btn.dataset.spFol)];
+        if (p?.user_id) window.ClickAstraDM?.toggleFollow?.(p.user_id, btn);
+      });
+    });
+    searchResults.querySelectorAll("[data-sp-chat], [data-sp-msg]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = matchingPeople[Number(btn.dataset.spChat ?? btn.dataset.spMsg)];
+        if (!p) return;
+        if (!p.can_dm) return showToast("Abhi chat sirf Customer ↔ Studio chalu hai. Aap Follow kar sakte hain!");
+        closeSheet(searchModal);
+        window.ClickAstraDM?.openChatWithPerson?.(p);
+      });
+    });
 
     searchResults.querySelectorAll("[data-ca-idx]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -652,6 +781,64 @@
       });
     });
   }
+
+  function renderPeopleListInSearch(list) {
+    searchResults.innerHTML = `<div class="ca-people-mini">
+      ${list.map((p, i) => `
+        <div class="ca-dm-dir-row">
+          <button type="button" class="ca-dm-dir-main" data-pl-chat="${i}">
+            <span class="ca-dm-avatar${p.is_studio ? " is-studio-ring" : ""}" data-pl-av="${i}"></span>
+            <span class="ca-dm-row__meta">
+              <strong class="ca-dm-row__name">${esc(p.full_name)}${p.is_official ? ' <span class="ca-dm-verified">&#10003;</span>' : (p.is_studio ? ' <span class="ca-dm-verified ca-dm-verified--gold">&#10003;</span>' : "")}</strong>
+              <span class="ca-dm-row__preview">@${esc(p.username)}${p.city ? ` · ${esc(p.city)}` : ""} · ${p.followers_count || 0} followers</span>
+            </span>
+          </button>
+          <div class="ca-dm-dir-actions">
+            ${p.user_id ? `<button type="button" class="ca-dm-follow-btn${p.is_following ? " is-following" : ""}" data-pl-fol="${i}">${p.is_following ? "Following" : "Follow"}</button>` : ""}
+            <button type="button" class="ca-dm-chat-btn${p.can_dm ? "" : " is-locked"}" data-pl-msg="${i}">${p.can_dm ? "Chat" : "🔒"}</button>
+          </div>
+        </div>`).join("")}
+    </div>`;
+    list.forEach((p, i) => {
+      paintAvatar(searchResults.querySelector(`[data-pl-av="${i}"]`), p.is_official ? "./assets/logo.jpg" : p.avatar_url, p.full_name, "ca-dm-avatar__init");
+    });
+    searchResults.querySelectorAll("[data-pl-fol]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = list[Number(btn.dataset.plFol)];
+        if (p?.user_id) window.ClickAstraDM?.toggleFollow?.(p.user_id, btn);
+      });
+    });
+    searchResults.querySelectorAll("[data-pl-chat], [data-pl-msg]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = list[Number(btn.dataset.plChat ?? btn.dataset.plMsg)];
+        if (!p) return;
+        if (!p.can_dm) return showToast("Abhi chat sirf Customer ↔ Studio chalu hai. Aap Follow kar sakte hain!");
+        closeSheet(searchModal);
+        window.ClickAstraDM?.openChatWithPerson?.(p);
+      });
+    });
+  }
+
+  document.getElementById("caExpLbClose")?.addEventListener("click", () => {
+    const lb = document.getElementById("caExpLightbox");
+    if (lb) lb.hidden = true;
+  });
+  document.getElementById("caExpLbBookBtn")?.addEventListener("click", () => {
+    const title = document.getElementById("caExpLbTitle")?.textContent || "Wedding Shoot";
+    closeSheet(searchModal);
+    if (IS_HOME && window.ClickAstraOpenBooking) window.ClickAstraOpenBooking({ pkg: title });
+    else if (IS_PORTAL && window.ClickAstraPortal?.openNewBooking) window.ClickAstraPortal.openNewBooking();
+    else window.location.href = "./portal.html?action=book";
+  });
+  document.getElementById("caExpLbChatBtn")?.addEventListener("click", () => {
+    closeSheet(searchModal);
+    window.ClickAstraDM?.openInbox?.();
+  });
+  window.addEventListener("clickastra:dm-directory", () => {
+    if (!searchModal.hidden && (searchFilter === "people" || (searchInput.value || "").trim())) {
+      renderSearch();
+    }
+  });
 
   /* ---------- Dock Button Handlers ---------- */
   document.getElementById("caDockHome")?.addEventListener("click", (e) => {

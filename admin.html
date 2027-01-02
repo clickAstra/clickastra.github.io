@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="./receipt-printer.css" />
   <link rel="stylesheet" href="./i18n.css?v=20270102g" />
   <link rel="stylesheet" href="./theme.css?v=20270102i" />
-  <link rel="stylesheet" href="./ca-dock.css?v=20270102v" />
+  <link rel="stylesheet" href="./ca-dock.css?v=20270102x" />
 </head>
 <body class="portal-body portal-body--admin">
   <header class="site-header is-scrolled portal-header">
@@ -198,6 +198,25 @@
             </p>
             <div class="quick-actions" style="margin-top:0.7rem;">
               <button type="button" class="btn btn--gold btn--sm" id="toggleProModeBtn">Turn ON Professional Studio Switch</button>
+            </div>
+          </div>
+
+          <!-- Admin-Controlled Feature Switch: Community Chat (Customer <-> Customer) -->
+          <div class="panel-card" id="communityChatToggleCard" style="margin-bottom:1.2rem;">
+            <div class="panel-card__head">
+              <div>
+                <h2 class="panel-card__title">Community Chat (Customer &harr; Customer)</h2>
+                <p class="booking-item__sub" style="margin:0.2rem 0 0;">
+                  Abhi <strong>Customer &harr; Studio</strong> direct chat active hai. Jab aap chahein yahan se sabhi website members ke beech mutual chat ON kar sakte hain.
+                </p>
+              </div>
+              <span class="status-pill status-pill--cancelled" id="commChatBadge">OFF (Studio Only)</span>
+            </div>
+            <p class="booking-item__note" id="commChatHint" style="margin-top:0.55rem;">
+              Abhi sirf Customer &harr; ClickAstra / Studio Pro chat chalu hai. Follow &amp; Search sabke liye active rahega.
+            </p>
+            <div class="quick-actions" style="margin-top:0.7rem;">
+              <button type="button" class="btn btn--gold btn--sm" id="toggleCommChatBtn">Turn ON Community Chat (All Members)</button>
             </div>
           </div>
 
@@ -591,8 +610,8 @@
   <script src="./config.js"></script>
   <script src="./ca-session-guard.js?v=20270102w" defer></script>
   <script src="./receipt-printer.js" defer></script>
-  <script src="./admin.js?v=20270102w" defer></script>
-  <script src="./ca-dm.js?v=20270102v" defer></script>
+  <script src="./admin.js?v=20270102x" defer></script>
+  <script src="./ca-dm.js?v=20270102x" defer></script>
   <script src="./i18n-data-a.js" defer></script>
   <script src="./i18n-data-b.js?v=20270102r" defer></script>
   <script src="./i18n.js" defer></script>
