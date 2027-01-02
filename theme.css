@@ -289,6 +289,7 @@ html[data-theme="glacier"],
 [data-theme="glacier"] .review-banner-card,
 [data-theme="glacier"] .social-circle-btn,
 [data-theme="glacier"] .wt-vid-stage,
+[data-theme="glacier"] .verify-step,
 [data-theme="glacier"] .sub-banner {
   background: linear-gradient(160deg, rgba(17, 38, 96, 0.94) 0%, rgba(10, 22, 58, 0.97) 100%);
   border-color: rgba(98, 167, 234, 0.34);

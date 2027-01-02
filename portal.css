@@ -291,6 +291,76 @@
   color: #14110b;
 }
 
+.auth-mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+  margin-bottom: 1.05rem;
+}
+
+.auth-mode-btn {
+  padding: 0.48rem 0.7rem;
+  border-radius: 10px;
+  border: 1px solid rgba(214, 177, 106, 0.24);
+  background: rgba(16, 15, 20, 0.75);
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.auth-mode-btn.is-active {
+  border-color: var(--gold-light);
+  background: rgba(214, 177, 106, 0.16);
+  color: var(--gold-light);
+}
+
+.auth-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-top: 0.65rem;
+}
+
+.verify-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.verify-box__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+  font-weight: 500;
+  color: var(--gold-light);
+}
+
+.verify-box__sub {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.verify-step {
+  padding: 0.9rem;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(14, 14, 18, 0.76);
+}
+
+.verify-step__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+  font-size: 0.84rem;
+}
+
 .form-info {
   margin: 0 0 1rem;
   padding: 0.72rem 0.95rem;
