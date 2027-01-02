@@ -324,6 +324,11 @@ html[data-theme="glacier"],
   background: radial-gradient(circle at 50% 50%, #0f2561 0%, #071130 100%);
 }
 
+[data-theme="glacier"] .wt-invite-canvas {
+  border-color: rgba(98, 167, 234, 0.56);
+  box-shadow: 0 28px 64px rgba(3, 8, 26, 0.78), 0 0 38px rgba(98, 167, 234, 0.24);
+}
+
 [data-theme="glacier"] .s3d-ripple {
   background: radial-gradient(
     circle,

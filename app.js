@@ -318,6 +318,7 @@
     if (!bookModal) return;
     closeDrawer();
     closePackagesModal();
+    window.ClickAstraWedTools?.closeTool?.();
     if (mFormError) mFormError.hidden = true;
     if (bookModalSuccess) bookModalSuccess.hidden = true;
     if (bookModalFormWrap) bookModalFormWrap.hidden = false;
@@ -793,10 +794,13 @@
 
       window.ClickAstraDecks?.refreshPackages?.();
       window.ClickAstraPackagesModal?.sync?.();
+      window.CLICKASTRA_LIVE_PACKAGES = pkgs;
+      window.ClickAstraWedTools?.refreshGenie?.();
     } catch {
       /* Gracefully retain static fallback packages if offline */
     }
   }
 
   syncLivePackages();
+  window.ClickAstraOpenBooking = openBookModal;
 })();

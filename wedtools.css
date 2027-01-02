@@ -684,24 +684,30 @@
   }
 }
 
-.wt-invite-preview {
-  position: relative;
-  aspect-ratio: 4 / 5;
-  max-width: 360px;
-  width: 100%;
-  margin: 0 auto;
-  border-radius: 18px;
-  padding: 1.65rem 1.3rem;
+.wt-invite-canvas-wrap {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 0.5rem;
-  border: 1.5px solid rgba(236, 210, 155, 0.55);
-  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.72), 0 0 36px rgba(214, 177, 106, 0.18);
-  transition: background 0.35s ease;
-  overflow: hidden;
+}
+
+.wt-invite-canvas {
+  width: 100%;
+  max-width: 370px;
+  aspect-ratio: 4 / 5;
+  height: auto;
+  border-radius: 18px;
+  border: 1.5px solid rgba(236, 210, 155, 0.5);
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.72), 0 0 38px rgba(214, 177, 106, 0.2);
+  background: #09090b;
+  display: block;
+}
+
+.wt-inv-photo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.2rem;
 }
 
 .wt-invite-preview::before {

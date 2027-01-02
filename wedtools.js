@@ -275,43 +275,73 @@
     if (e.key === "Escape" && wtModal && !wtModal.hidden) closeTool();
   });
 
-  /* ---------- 3. Smart Wedding Genie Engine ---------- */
+  /* ---------- 3. Smart Wedding Genie Engine (Live-Synced with Supabase Packages) ---------- */
   const gBudget = document.getElementById("wtGenieBudget");
   const gBudgetVal = document.getElementById("wtGenieBudgetVal");
   const gCity = document.getElementById("wtGenieCity");
   const gEvents = new Set(["Haldi", "Mehndi", "Wedding"]);
   let lastGenieResult = PACKAGES[2];
 
+  function getActiveGenieCatalog() {
+    const live = window.CLICKASTRA_LIVE_PACKAGES;
+    if (Array.isArray(live) && live.length) {
+      return live
+        .map((p) => {
+          const price = Number(p.price) || 0;
+          const svcs = Array.isArray(p.services) ? p.services : [];
+          const gfts = Array.isArray(p.gifts) ? p.gifts : [];
+          return {
+            name: p.name,
+            price,
+            crew: p.functions_text || "Haldi · Mehndi · Wedding",
+            album: svcs.find((s) => /album|sheet/i.test(s)) || svcs[0] || "Signature Wedding Album",
+            reels: svcs.find((s) => /reel|4k|video/i.test(s)) || "4K Film & Highlight",
+            label: `${p.name} Wedding Package (${inr(price)})`,
+            perks: [
+              ...svcs.slice(0, 3),
+              ...(gfts.length ? [`Gifts: ${gfts.join(", ")}`] : [])
+            ]
+          };
+        })
+        .sort((a, b) => a.price - b.price);
+    }
+    return PACKAGES;
+  }
+
   function updateGenie() {
+    const catalog = getActiveGenieCatalog();
+    const minP = Math.max(20000, catalog[0]?.price || 35000);
+    const maxP = Math.max(minP + 20000, (catalog[catalog.length - 1]?.price || 120000) + 15000);
+    if (gBudget) {
+      gBudget.min = String(minP - 5000);
+      gBudget.max = String(maxP);
+    }
+
     const budget = Number(gBudget?.value) || 75000;
     const cityType = gCity?.value || "local";
     if (gBudgetVal) gBudgetVal.textContent = inr(budget);
 
-    const hasCinemaAddon = gEvents.has("Pre-Wedding") || gEvents.has("Reception") || gEvents.has("Sangeet");
-    let recIdx = 0;
-    if (budget >= 112000 || (gEvents.size >= 5 && budget >= 100000)) recIdx = 4;
-    else if (budget >= 90000 || (cityType === "destination" && budget >= 82000)) recIdx = 3;
-    else if (budget >= 70000 || (hasCinemaAddon && budget >= 66000)) recIdx = 2;
-    else if (budget >= 52000 || gEvents.size >= 4) recIdx = 1;
-    else recIdx = 0;
-
-    const pkg = PACKAGES[recIdx];
-    lastGenieResult = pkg;
+    const effective = budget + (cityType === "destination" ? 10000 : 0) + (gEvents.has("Pre-Wedding") ? 5000 : 0);
+    let best = catalog[0];
+    for (let i = 0; i < catalog.length; i++) {
+      if (catalog[i].price <= effective + 4000) best = catalog[i];
+    }
+    lastGenieResult = best;
 
     const nameEl = document.getElementById("wtGeniePkgName");
     const priceEl = document.getElementById("wtGeniePkgPrice");
     const metaEl = document.getElementById("wtGeniePkgMeta");
     const listEl = document.getElementById("wtGenieList");
 
-    if (nameEl) nameEl.textContent = `${pkg.name} Collection`;
-    if (priceEl) priceEl.textContent = inr(pkg.price);
-    if (metaEl) metaEl.textContent = `${pkg.crew} · ${pkg.album}`;
+    if (nameEl) nameEl.textContent = `${best.name} Collection`;
+    if (priceEl) priceEl.textContent = inr(best.price);
+    if (metaEl) metaEl.textContent = `${best.crew} · ${best.album}`;
     if (listEl) {
       const evList = Array.from(gEvents).join(", ") || "Haldi, Wedding";
       listEl.innerHTML = [
         `Selected Events: ${esc(evList)}`,
-        `Reels & Film: ${esc(pkg.reels)}`,
-        ...pkg.perks.map((x) => esc(x))
+        `Reels & Film: ${esc(best.reels)}`,
+        ...best.perks.map((x) => esc(x))
       ].map((li) => `<li>${li}</li>`).join("");
     }
   }
@@ -334,150 +364,385 @@
   gCity?.addEventListener("change", updateGenie);
 
   document.getElementById("wtGenieBookBtn")?.addEventListener("click", () => {
-    closeTool();
     const notes = `Wedding Genie Match: ${lastGenieResult.name} (${inr(lastGenieResult.price)}) | Events: ${Array.from(gEvents).join(", ")}`;
-    if (document.getElementById("mPackageChoice")) {
-      document.getElementById("mPackageChoice").value = lastGenieResult.label;
+    if (window.ClickAstraOpenBooking) {
+      window.ClickAstraOpenBooking({ pkg: lastGenieResult.label, notes });
+    } else {
+      closeTool();
+      document.querySelector("[data-open-book]")?.click();
     }
-    if (document.getElementById("mEventNotes")) {
-      document.getElementById("mEventNotes").value = notes;
-    }
-    document.querySelector("[data-open-book]")?.click();
   });
 
   document.getElementById("wtGenieCompareBtn")?.addEventListener("click", () => {
     closeTool();
-    const idx = PACKAGES.indexOf(lastGenieResult);
-    window.ClickAstraPackagesModal?.open?.(idx >= 0 ? idx : 2);
+    const catalog = getActiveGenieCatalog();
+    const idx = catalog.indexOf(lastGenieResult);
+    window.ClickAstraPackagesModal?.open?.(idx >= 0 ? idx : 0);
   });
 
   updateGenie();
 
-  /* ---------- 4. Digital E-Invite Maker + HTML5 Canvas PNG Export ---------- */
+  /* ---------- 4. Designer Royal HD Digital E-Invite Studio (1080x1350 PNG) ---------- */
   const invBride = document.getElementById("wtInvBride");
   const invGroom = document.getElementById("wtInvGroom");
+  const invBless = document.getElementById("wtInvBlessing");
   const invEvent = document.getElementById("wtInvEvent");
+  const invTheme = document.getElementById("wtInvTheme");
+  const invHosts = document.getElementById("wtInvHosts");
   const invDate = document.getElementById("wtInvDate");
   const invVenue = document.getElementById("wtInvVenue");
-  const invTheme = document.getElementById("wtInvTheme");
-  const invPreview = document.getElementById("wtInvPreview");
+  const invCanvas = document.getElementById("wtInvCanvas");
+  const invPhotoInput = document.getElementById("wtInvPhotoFile");
+  const invPhotoClearBtn = document.getElementById("wtInvPhotoClearBtn");
+  let invCoupleImg = null;
+
+  const INV_THEMES = {
+    obsidian: {
+      c1: "#241d15", c2: "#08080b", gold: "#e6c684", goldSoft: "rgba(230,198,132,0.28)",
+      ink: "#fbf5e9", sub: "rgba(246,238,223,0.82)", pillBg: "rgba(230,198,132,0.12)"
+    },
+    ivory: {
+      c1: "#fffcf5", c2: "#efe2c8", gold: "#b5822b", goldSoft: "rgba(181,130,43,0.24)",
+      ink: "#4a121b", sub: "rgba(74,18,27,0.8)", pillBg: "rgba(181,130,43,0.11)"
+    },
+    glacier: {
+      c1: "#14317a", c2: "#071233", gold: "#62a7ea", goldSoft: "rgba(98,167,234,0.34)",
+      ink: "#f4f9ff", sub: "rgba(220,235,255,0.86)", pillBg: "rgba(242,234,30,0.14)", accent: "#f2ea1e"
+    },
+    emerald: {
+      c1: "#0f3c2b", c2: "#061811", gold: "#e6c684", goldSoft: "rgba(230,198,132,0.26)",
+      ink: "#f4faf7", sub: "rgba(229,243,237,0.82)", pillBg: "rgba(230,198,132,0.12)"
+    },
+    crimson: {
+      c1: "#49111d", c2: "#160509", gold: "#f0cc85", goldSoft: "rgba(240,204,133,0.28)",
+      ink: "#fdf3f1", sub: "rgba(250,232,229,0.84)", pillBg: "rgba(240,204,133,0.12)"
+    }
+  };
 
   function getInviteData() {
     return {
       bride: invBride?.value.trim() || "Priya",
       groom: invGroom?.value.trim() || "Rahul",
+      blessing: invBless?.value || "|| श्री गणेशाय नमः ||",
       event: invEvent?.value || "Shubh Vivah",
+      theme: invTheme?.value || "obsidian",
+      hosts: invHosts?.value.trim() || "",
       date: invDate?.value.trim() || "14 February 2027 · 7:30 PM",
-      venue: invVenue?.value.trim() || "Royal Heritage Lawn, Rath (Hamirpur)",
-      theme: invTheme?.value || "obsidian"
+      venue: invVenue?.value.trim() || "Royal Heritage Lawn, Rath (Hamirpur)"
     };
   }
 
-  function renderInvitePreview() {
-    const d = getInviteData();
-    if (invPreview) invPreview.dataset.theme = d.theme;
-    const mono = document.getElementById("wtInvMono");
-    const ev = document.getElementById("wtInvEvOut");
-    const nm = document.getElementById("wtInvNamesOut");
-    const mt = document.getElementById("wtInvMetaOut");
-    if (mono) mono.textContent = `${d.groom[0] || "R"}✦${d.bride[0] || "P"}`;
-    if (ev) ev.textContent = d.event;
-    if (nm) nm.innerHTML = `${esc(d.groom)} <span class="wt-inv-amp">&amp;</span> ${esc(d.bride)}`;
-    if (mt) mt.innerHTML = `<strong>${esc(d.date)}</strong><br/>${esc(d.venue)}`;
+  function wrapCanvasLines(ctx, text, maxWidth) {
+    const words = String(text || "").split(/\s+/);
+    const lines = [];
+    let cur = "";
+    words.forEach((w) => {
+      const test = cur ? `${cur} ${w}` : w;
+      if (ctx.measureText(test).width > maxWidth && cur) {
+        lines.push(cur);
+        cur = w;
+      } else {
+        cur = test;
+      }
+    });
+    if (cur) lines.push(cur);
+    return lines.slice(0, 3);
   }
 
-  [invBride, invGroom, invEvent, invDate, invVenue, invTheme].forEach((el) => {
+  function drawCornerBracket(ctx, x, y, dx, dy, color) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(dx, dy);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(0, 56);
+    ctx.quadraticCurveTo(0, 0, 56, 0);
+    ctx.moveTo(14, 42);
+    ctx.quadraticCurveTo(14, 14, 42, 14);
+    ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(24, 10); ctx.lineTo(31, 17); ctx.lineTo(24, 24); ctx.lineTo(17, 17);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawRoyalInviteCard(cv) {
+    if (!cv) return;
+    const d = getInviteData();
+    const T = INV_THEMES[d.theme] || INV_THEMES.obsidian;
+    const W = 1080;
+    const H = 1350;
+    cv.width = W;
+    cv.height = H;
+    const ctx = cv.getContext("2d");
+
+    // 1. Rich Atmospheric Radial Canvas
+    const gr = ctx.createRadialGradient(540, 380, 40, 540, 680, 920);
+    gr.addColorStop(0, T.c1);
+    gr.addColorStop(1, T.c2);
+    ctx.fillStyle = gr;
+    ctx.fillRect(0, 0, W, H);
+
+    // 2. Subtle Lotus Mandala Filigree Background
+    ctx.save();
+    ctx.translate(540, 540);
+    ctx.strokeStyle = T.goldSoft;
+    ctx.lineWidth = 1.4;
+    for (let r = 130; r <= 430; r += 75) {
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 0.24;
+    for (let i = 0; i < 16; i++) {
+      ctx.rotate((Math.PI * 2) / 16);
+      ctx.beginPath();
+      ctx.moveTo(0, 140);
+      ctx.quadraticCurveTo(38, 250, 0, 360);
+      ctx.quadraticCurveTo(-38, 250, 0, 140);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 3. Double Ornate Palace Border & Corner Flourishes
+    ctx.strokeStyle = T.gold;
+    ctx.lineWidth = 4;
+    ctx.strokeRect(46, 46, W - 92, H - 92);
+    ctx.strokeStyle = T.goldSoft;
+    ctx.lineWidth = 1.8;
+    ctx.strokeRect(66, 66, W - 132, H - 132);
+
+    // Delicate Mughal Dome Archway Framing
+    ctx.save();
+    ctx.strokeStyle = T.goldSoft;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(106, 1244);
+    ctx.lineTo(106, 265);
+    ctx.quadraticCurveTo(106, 140, 330, 130);
+    ctx.quadraticCurveTo(475, 125, 540, 96);
+    ctx.quadraticCurveTo(605, 125, 750, 130);
+    ctx.quadraticCurveTo(974, 140, 974, 265);
+    ctx.lineTo(974, 1244);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.restore();
+
+    drawCornerBracket(ctx, 84, 84, 1, 1, T.gold);
+    drawCornerBracket(ctx, W - 84, 84, -1, 1, T.gold);
+    drawCornerBracket(ctx, 84, H - 84, 1, -1, T.gold);
+    drawCornerBracket(ctx, W - 84, H - 84, -1, -1, T.gold);
+
+    ctx.textAlign = "center";
+
+    // 4. Sacred Blessing Header
+    ctx.fillStyle = T.accent || T.gold;
+    ctx.font = "600 28px 'Plus Jakarta Sans', sans-serif";
+    ctx.fillText(d.blessing, 540, 178);
+
+    // Subtle hairline ornament under blessing
+    ctx.strokeStyle = T.goldSoft;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(390, 200);
+    ctx.lineTo(690, 200);
+    ctx.stroke();
+
+    // 5. Couple Circular Photo OR Sculpted Monogram Crest
+    const cy = 330;
+    const rad = invCoupleImg ? 106 : 64;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(540, cy, rad + 10, 0, Math.PI * 2);
+    ctx.strokeStyle = T.goldSoft;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(540, cy, rad, 0, Math.PI * 2);
+    ctx.strokeStyle = T.gold;
+    ctx.lineWidth = 3.5;
+    ctx.stroke();
+    if (invCoupleImg) {
+      ctx.clip();
+      const s = Math.max((rad * 2) / invCoupleImg.width, (rad * 2) / invCoupleImg.height);
+      const dw = invCoupleImg.width * s;
+      const dh = invCoupleImg.height * s;
+      ctx.drawImage(invCoupleImg, 540 - dw / 2, cy - dh / 2, dw, dh);
+    } else {
+      ctx.fillStyle = T.pillBg;
+      ctx.fill();
+      ctx.fillStyle = T.gold;
+      ctx.font = "600 38px Georgia, serif";
+      ctx.fillText(`${(d.groom[0] || "R").toUpperCase()} ✦ ${(d.bride[0] || "P").toUpperCase()}`, 540, cy + 13);
+    }
+    ctx.restore();
+
+    // 6. Hosts Line & Event Title
+    const titleY = invCoupleImg ? 492 : 458;
+    if (d.hosts) {
+      ctx.fillStyle = T.sub;
+      ctx.font = "400 25px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(d.hosts.slice(0, 56), 540, titleY - 32);
+    }
+    ctx.fillStyle = T.accent || T.gold;
+    ctx.font = "700 31px 'Plus Jakarta Sans', sans-serif";
+    ctx.fillText(d.event.toUpperCase(), 540, titleY + 12);
+
+    // 7. Royal Couple Names Typographic Focal Point
+    const groomY = titleY + 132;
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.22)";
+    ctx.shadowBlur = 18;
+    ctx.fillStyle = T.ink;
+    ctx.font = `500 ${d.groom.length > 10 ? 84 : 102}px Georgia, 'Cormorant Garamond', serif`;
+    ctx.fillText(d.groom, 540, groomY);
+
+    ctx.fillStyle = T.accent || T.gold;
+    ctx.font = "italic 64px Georgia, serif";
+    ctx.fillText("&", 540, groomY + 88);
+
+    ctx.fillStyle = T.ink;
+    ctx.font = `500 ${d.bride.length > 10 ? 84 : 102}px Georgia, 'Cormorant Garamond', serif`;
+    ctx.fillText(d.bride, 540, groomY + 190);
+    ctx.restore();
+
+    // 8. Ornate Date Pill & Wrapped Venue Details
+    const pillY = groomY + 258;
+    ctx.font = "600 31px 'Plus Jakarta Sans', sans-serif";
+    const dateW = Math.min(780, Math.max(420, ctx.measureText(d.date).width + 90));
+    ctx.save();
+    ctx.fillStyle = T.pillBg;
+    ctx.strokeStyle = T.gold;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(540 - dateW / 2, pillY, dateW, 66, 33);
+    else ctx.rect(540 - dateW / 2, pillY, dateW, 66);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = T.ink;
+    ctx.fillText(d.date, 540, pillY + 44);
+    ctx.restore();
+
+    ctx.fillStyle = T.sub;
+    ctx.font = "400 29px 'Plus Jakarta Sans', sans-serif";
+    const venueLines = wrapCanvasLines(ctx, d.venue, 780);
+    venueLines.forEach((ln, idx) => {
+      ctx.fillText(ln, 540, pillY + 124 + idx * 42);
+    });
+
+    // 9. Clean Signature Studio Watermark
+    ctx.fillStyle = T.gold;
+    ctx.font = "600 21px 'Plus Jakarta Sans', sans-serif";
+    ctx.fillText("CLICKASTRA STUDIO & FILMS · @CLICKASTRA.IN", 540, 1218);
+  }
+
+  function renderInvitePreview() {
+    drawRoyalInviteCard(invCanvas);
+  }
+
+  invPhotoInput?.addEventListener("change", () => {
+    const file = invPhotoInput.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        invCoupleImg = img;
+        if (invPhotoClearBtn) invPhotoClearBtn.hidden = false;
+        renderInvitePreview();
+        showToast("Couple photo added to E-Invite!");
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+    invPhotoInput.value = "";
+  });
+
+  invPhotoClearBtn?.addEventListener("click", () => {
+    invCoupleImg = null;
+    invPhotoClearBtn.hidden = true;
+    renderInvitePreview();
+  });
+
+  [invBride, invGroom, invBless, invEvent, invTheme, invHosts, invDate, invVenue].forEach((el) => {
     el?.addEventListener("input", renderInvitePreview);
     el?.addEventListener("change", renderInvitePreview);
   });
 
+  function exportInviteBlob(cb) {
+    drawRoyalInviteCard(invCanvas);
+    if (invCanvas?.toBlob) {
+      invCanvas.toBlob((blob) => cb(blob), "image/png");
+    } else {
+      cb(null);
+    }
+  }
+
   document.getElementById("wtInvDownloadBtn")?.addEventListener("click", () => {
     const d = getInviteData();
-    const cv = document.createElement("canvas");
-    cv.width = 1080;
-    cv.height = 1350;
-    const ctx = cv.getContext("2d");
-    const bgMap = {
-      obsidian: ["#1c1712", "#09090b"],
-      emerald: ["#103125", "#07140f"],
-      crimson: ["#3a1119", "#120608"]
-    };
-    const [c1, c2] = bgMap[d.theme] || bgMap.obsidian;
-    const gr = ctx.createRadialGradient(540, 340, 40, 540, 680, 920);
-    gr.addColorStop(0, c1);
-    gr.addColorStop(1, c2);
-    ctx.fillStyle = gr;
-    ctx.fillRect(0, 0, 1080, 1350);
+    const filename = `invite-${d.groom.toLowerCase()}-${d.bride.toLowerCase()}.png`.replace(/[^a-z0-9.-]+/g, "-");
+    exportInviteBlob((blob) => {
+      const a = document.createElement("a");
+      if (blob) {
+        const url = URL.createObjectURL(blob);
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+      } else {
+        a.href = invCanvas.toDataURL("image/png");
+        a.download = filename;
+        a.click();
+      }
+      showToast("HD Royal E-Invite PNG downloaded!");
+    });
+  });
 
-    // Ornate double gold frame
-    ctx.strokeStyle = "#d6b16a";
-    ctx.lineWidth = 4;
-    ctx.strokeRect(48, 48, 984, 1254);
-    ctx.strokeStyle = "rgba(236, 210, 155, 0.45)";
-    ctx.lineWidth = 1.8;
-    ctx.strokeRect(70, 70, 940, 1210);
-
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#d6b16a";
-    ctx.font = "600 28px sans-serif";
-    ctx.fillText(d.event.toUpperCase(), 540, 260);
-
-    ctx.strokeStyle = "rgba(214, 177, 106, 0.65)";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(540, 360, 54, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.fillStyle = "#f3dcab";
-    ctx.font = "600 34px serif";
-    ctx.fillText(`${d.groom[0] || "R"} ✦ ${d.bride[0] || "P"}`, 540, 372);
-
-    ctx.fillStyle = "#fbf6ec";
-    ctx.font = "500 94px Georgia, serif";
-    ctx.fillText(d.groom, 540, 550);
-    ctx.fillStyle = "#d6b16a";
-    ctx.font = "italic 62px Georgia, serif";
-    ctx.fillText("&", 540, 645);
-    ctx.fillStyle = "#fbf6ec";
-    ctx.font = "500 94px Georgia, serif";
-    ctx.fillText(d.bride, 540, 755);
-
-    ctx.fillStyle = "#ecd29b";
-    ctx.font = "600 34px sans-serif";
-    ctx.fillText(d.date, 540, 910);
-
-    ctx.fillStyle = "rgba(246, 241, 231, 0.86)";
-    ctx.font = "400 30px sans-serif";
-    ctx.fillText(d.venue.slice(0, 48), 540, 975);
-    if (d.venue.length > 48) ctx.fillText(d.venue.slice(48, 96), 540, 1020);
-
-    ctx.fillStyle = "rgba(214, 177, 106, 0.72)";
-    ctx.font = "600 22px sans-serif";
-    ctx.fillText("CRAFTED WITH CLICKASTRA STUDIO & FILMS · @CLICKASTRA.IN", 540, 1210);
-
-    const a = document.createElement("a");
-    a.href = cv.toDataURL("image/png");
-    a.download = `invite-${d.groom.toLowerCase()}-${d.bride.toLowerCase()}.png`.replace(/\s+/g, "-");
-    a.click();
-    showToast("HD Wedding E-Invite downloaded!");
+  document.getElementById("wtInvShareImgBtn")?.addEventListener("click", () => {
+    const d = getInviteData();
+    const filename = `invite-${d.groom.toLowerCase()}-${d.bride.toLowerCase()}.png`.replace(/[^a-z0-9.-]+/g, "-");
+    exportInviteBlob(async (blob) => {
+      if (blob && typeof File === "function" && navigator.canShare) {
+        const file = new File([blob], filename, { type: "image/png" });
+        try {
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: `${d.groom} & ${d.bride} — ${d.event}`,
+              text: `${d.event}: ${d.groom} weds ${d.bride} (${d.date}, ${d.venue})`
+            });
+            return;
+          }
+        } catch (err) {
+          if (err?.name === "AbortError") return;
+        }
+      }
+      document.getElementById("wtInvDownloadBtn")?.click();
+      showToast("PNG saved! Attach from gallery to send in WhatsApp.");
+    });
   });
 
   const invWaBtn = document.getElementById("wtInvWaBtn");
   invWaBtn?.addEventListener("click", () => {
     const d = getInviteData();
-    const txt = `✦ ${d.event} Invitation ✦\n\nWith blessings of family & elders, you are warmly invited to celebrate:\n*${d.groom} weds ${d.bride}*\n\n📅 Date & Time: ${d.date}\n📍 Venue: ${d.venue}\n\nCreated with ClickAstra Studio & Films (@clickastra.in)`;
+    const txt = `${d.blessing}\n✦ ${d.event} Invitation ✦\n\n${d.hosts ? d.hosts + " warmly invite you to celebrate:\n" : "You are warmly invited to celebrate:\n"}*${d.groom} weds ${d.bride}*\n\n📅 Date & Time: ${d.date}\n📍 Venue: ${d.venue}\n\nCreated with ClickAstra Studio & Films (@clickastra.in)`;
     invWaBtn.href = `https://wa.me/?text=${encodeURIComponent(txt)}`;
   });
 
   document.getElementById("wtInvOrderBtn")?.addEventListener("click", () => {
     const d = getInviteData();
-    closeTool();
-    if (document.getElementById("mPackageChoice")) {
-      document.getElementById("mPackageChoice").value = "Elite Wedding Package (₹95,000)";
+    const notes = `Need Animated Invitation Video + Designer E-Invite Card for ${d.groom} & ${d.bride} (${d.date}, ${d.venue})`;
+    if (window.ClickAstraOpenBooking) {
+      window.ClickAstraOpenBooking({ pkg: "Elite Wedding Package (₹95,000)", notes });
+    } else {
+      closeTool();
+      document.querySelector("[data-open-book]")?.click();
     }
-    if (document.getElementById("mEventNotes")) {
-      document.getElementById("mEventNotes").value = `Need Animated Invitation Video + Wedding Invite Card for ${d.groom} & ${d.bride} (${d.date}, ${d.venue})`;
-    }
-    document.querySelector("[data-open-book]")?.click();
   });
 
   renderInvitePreview();
@@ -497,11 +762,13 @@
       </article>`).join("");
     weddingsGrid.querySelectorAll("[data-wt-book-style]").forEach((b) => {
       b.addEventListener("click", () => {
-        closeTool();
-        if (document.getElementById("mEventNotes")) {
-          document.getElementById("mEventNotes").value = `Loved the ${b.dataset.wtBookStyle} showcase from Real Weddings.`;
+        const notes = `Loved the ${b.dataset.wtBookStyle} showcase from Real Weddings.`;
+        if (window.ClickAstraOpenBooking) {
+          window.ClickAstraOpenBooking({ pkg: b.dataset.wtBookStyle, notes });
+        } else {
+          closeTool();
+          document.querySelector("[data-open-book]")?.click();
         }
-        document.querySelector("[data-open-book]")?.click();
       });
     });
   }
@@ -517,11 +784,13 @@
       </article>`).join("");
     blogsGrid.querySelectorAll("[data-open-book-from-blog]").forEach((b) => {
       b.addEventListener("click", () => {
-        closeTool();
-        if (document.getElementById("mEventNotes")) {
-          document.getElementById("mEventNotes").value = `Question about guide: ${b.dataset.openBookFromBlog}`;
+        const notes = `Question about guide: ${b.dataset.openBookFromBlog}`;
+        if (window.ClickAstraOpenBooking) {
+          window.ClickAstraOpenBooking({ notes });
+        } else {
+          closeTool();
+          document.querySelector("[data-open-book]")?.click();
         }
-        document.querySelector("[data-open-book]")?.click();
       });
     });
   }
@@ -613,5 +882,5 @@
     b.addEventListener("click", () => switchLegalDoc(b.dataset.wtLegalDoc));
   });
 
-  window.ClickAstraWedTools = { openTool, closeTool };
+  window.ClickAstraWedTools = { openTool, closeTool, refreshGenie: updateGenie };
 })();

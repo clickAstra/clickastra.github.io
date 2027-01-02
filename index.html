@@ -2043,38 +2043,59 @@
             </div>
             <div class="form-row">
               <div class="field">
+                <label for="wtInvBlessing">Top Header / Blessing</label>
+                <select id="wtInvBlessing">
+                  <option value="|| श्री गणेशाय नमः ||">|| श्री गणेशाय नमः ||</option>
+                  <option value="With Heavenly Blessings">With Heavenly Blessings</option>
+                  <option value="Together With Their Families">Together With Their Families</option>
+                  <option value="Save The Sacred Date">Save The Sacred Date</option>
+                </select>
+              </div>
+              <div class="field">
                 <label for="wtInvEvent">Ceremony Title</label>
                 <select id="wtInvEvent">
                   <option value="Shubh Vivah">Shubh Vivah</option>
                   <option value="Save The Date">Save The Date</option>
                   <option value="Haldi &amp; Mehndi">Haldi &amp; Mehndi</option>
                   <option value="Ring Ceremony">Ring Ceremony</option>
+                  <option value="Grand Reception">Grand Reception</option>
                 </select>
               </div>
+            </div>
+            <div class="form-row">
               <div class="field">
                 <label for="wtInvTheme">Card Theme</label>
                 <select id="wtInvTheme">
                   <option value="obsidian">Royal Obsidian Gold</option>
+                  <option value="ivory">Ivory Heritage Cream</option>
+                  <option value="glacier">Glacier Navy &amp; Gold</option>
                   <option value="emerald">Emerald Velvet</option>
-                  <option value="crimson">Crimson Palace</option>
+                  <option value="crimson">Crimson Sindoor Palace</option>
                 </select>
+              </div>
+              <div class="field">
+                <label for="wtInvHosts">Hosted By (Optional)</label>
+                <input id="wtInvHosts" type="text" placeholder="e.g., Shakhya &amp; Verma Family" />
               </div>
             </div>
             <div class="field"><label for="wtInvDate">Date &amp; Muhurat Time</label><input id="wtInvDate" type="text" value="14 February 2027 · 7:30 PM" /></div>
             <div class="field"><label for="wtInvVenue">Venue &amp; City</label><input id="wtInvVenue" type="text" value="Royal Heritage Lawn, Rath (Hamirpur)" /></div>
-            <div class="quick-actions" style="margin-top:0.5rem;">
+            <div class="wt-inv-photo-row">
+              <label class="btn btn--ghost btn--sm" for="wtInvPhotoFile" style="cursor:pointer;">+ Add Couple Photo</label>
+              <input id="wtInvPhotoFile" type="file" accept="image/*" hidden />
+              <button type="button" class="btn-link" id="wtInvPhotoClearBtn" hidden>Use Monogram Instead</button>
+            </div>
+            <div class="quick-actions" style="margin-top:0.65rem;">
               <button type="button" class="btn btn--gold btn--sm" id="wtInvDownloadBtn">Download HD PNG</button>
-              <a href="https://wa.me/" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--sm" id="wtInvWaBtn">Share WhatsApp Invite</a>
-              <button type="button" class="btn btn--ghost btn--sm" id="wtInvOrderBtn">Order Animated Video</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="wtInvShareImgBtn">Share PNG</button>
+              <a href="https://wa.me/" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--sm" id="wtInvWaBtn">WhatsApp Text</a>
+              <button type="button" class="btn btn--ghost btn--sm" id="wtInvOrderBtn">Order Video Invite</button>
             </div>
           </div>
 
-          <div class="wt-invite-preview" id="wtInvPreview" data-theme="obsidian">
-            <span class="wt-inv-event" id="wtInvEvOut">Shubh Vivah</span>
-            <span class="wt-inv-monogram" id="wtInvMono">R&#10022;P</span>
-            <h3 class="wt-inv-names" id="wtInvNamesOut">Rahul <span class="wt-inv-amp">&amp;</span> Priya</h3>
-            <p class="wt-inv-meta" id="wtInvMetaOut"><strong>14 February 2027 &middot; 7:30 PM</strong><br/>Royal Heritage Lawn, Rath (Hamirpur)</p>
-            <span class="wt-inv-foot">ClickAstra Studio &amp; Films</span>
+          <div class="wt-invite-canvas-wrap">
+            <canvas id="wtInvCanvas" width="1080" height="1350" class="wt-invite-canvas" aria-label="Live HD Wedding E-Invite Card Preview"></canvas>
+            <p class="booking-item__sub" style="margin:0.45rem 0 0;text-align:center;">Exact 1080&times;1350 HD Print Preview</p>
           </div>
         </div>
       </div>

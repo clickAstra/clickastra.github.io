@@ -384,7 +384,15 @@ window.CLICKASTRA_I18N_DATA.ml = {
       "Glacier": "ग्लेशियर",
       "Royal Gold": "रॉयल गोल्ड",
       "Glacier Navy": "ग्लेशियर नेवी",
-      "Theme:": "थीम:"
+      "Theme:": "थीम:",
+      "Top Header / Blessing": "शीर्ष आशीर्वाद / मंत्र",
+      "Hosted By (Optional)": "निमंत्रक परिवार (वैकल्पिक)",
+      "+ Add Couple Photo": "+ जोड़े की फोटो जोड़ें",
+      "Use Monogram Instead": "मोनोग्राम वापस लगाएं",
+      "Download HD PNG": "HD PNG डाउनलोड करें",
+      "Share PNG": "PNG फोटो शेयर करें",
+      "WhatsApp Text": "व्हाट्सएप संदेश",
+      "Order Video Invite": "वीडियो आमंत्रण बनवाएं"
     },
     bns: {
       "Feed": "फीड",
