@@ -749,6 +749,8 @@
   }
 
   async function showDashboard(session) {
+    if (!session?.user) return;
+    if (currentUser && currentUser.id === session.user.id && !dashboardView.hidden) return;
     const role = session.profile?.role || "client";
 
     /* Strict separation between Client Login (portal.html) & Admin Login (admin.html) */
@@ -781,6 +783,17 @@
     dashboardView.hidden = false;
     signOutBtn.hidden = false;
     exportCsvBtn.hidden = !isAdmin;
+
+    if (
+      window.history?.replaceState &&
+      (/(^|[?&])(code|error_description)=/.test(window.location.search || "") ||
+        /(^|[#&])(access_token|refresh_token|error_description)=/.test(window.location.hash || ""))
+    ) {
+      const cleanUrl =
+        window.location.pathname +
+        (requestedStudioSlug ? `?studio=${encodeURIComponent(requestedStudioSlug)}` : "");
+      window.history.replaceState(null, "", cleanUrl);
+    }
 
     dashRoleEyebrow.textContent = isAdmin
       ? "Studio Admin Dashboard"
