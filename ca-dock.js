@@ -119,7 +119,7 @@
         <span class="ca-dock__badge ca-dock__badge--gold" id="caDockBookCount" hidden>0</span>
       </button>
 
-      <button type="button" class="ca-dock__btn" id="caDockBook" aria-label="New Booking / Inquiry" title="Book Date / Inquiry">
+      <button type="button" class="ca-dock__btn" id="caDockBook" aria-label="Direct Messages" title="Messages">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
           <path d="M22 2L11 13"/>
           <polygon points="22 2 15 22 11 13 2 9 22 2"/>
@@ -202,6 +202,9 @@
         </div>
 
         <div class="ca-pm-list">
+          <button type="button" class="ca-pm-row" data-pm-act="messages">
+            <span>Messages (Studio DM Chat)</span><span class="ca-pm-pill" id="caPmDmPill">0</span>
+          </button>
           <button type="button" class="ca-pm-row" data-pm-act="full">
             <span>Open Full Profile &amp; Diary</span><span>&rsaquo;</span>
           </button>
@@ -393,10 +396,11 @@
       bBadge.textContent = String(activeCount);
       bBadge.hidden = activeCount <= 0;
     }
+    const dmUnread = window.ClickAstraDM?.getUnreadCount?.() || 0;
     const pBadge = document.getElementById("caDockPendingCount");
     if (pBadge) {
-      pBadge.textContent = String(pendingCount);
-      pBadge.hidden = pendingCount <= 0;
+      pBadge.textContent = String(dmUnread);
+      pBadge.hidden = dmUnread <= 0;
     }
 
     document.getElementById("caPmTitle").textContent = `@${handle}`;
@@ -408,6 +412,8 @@
     document.getElementById("caPmConf").textContent = String(confirmedCount);
     document.getElementById("caPmGal").textContent = String(galleriesCount);
     document.getElementById("caPmBookPill").textContent = String(stateBookings.length);
+    const dmPill = document.getElementById("caPmDmPill");
+    if (dmPill) dmPill.textContent = String(dmUnread);
     document.getElementById("caPmTypePill").textContent =
       stateProfile.profile_type === "professional" ? "Studio Pro" : "Personal";
     document.getElementById("caPmAdminBtn").hidden = stateProfile.role !== "admin";
@@ -664,15 +670,26 @@
   });
 
   document.getElementById("caDockBook")?.addEventListener("click", () => {
-    if (IS_PORTAL && window.ClickAstraPortal?.openNewBooking) {
+    if (window.ClickAstraDM?.openInbox) {
+      window.ClickAstraDM.openInbox();
+    } else if (IS_PORTAL && window.ClickAstraPortal?.openNewBooking) {
       window.ClickAstraPortal.openNewBooking();
     } else if (IS_HOME && window.ClickAstraOpenBooking) {
       window.ClickAstraOpenBooking();
-    } else if (IS_HOME) {
-      document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
     } else {
       window.location.href = "./portal.html?action=book";
     }
+  });
+
+  window.addEventListener("clickastra:dm-unread", (e) => {
+    const count = Number(e?.detail?.count) || 0;
+    const pBadge = document.getElementById("caDockPendingCount");
+    if (pBadge) {
+      pBadge.textContent = String(count);
+      pBadge.hidden = count <= 0;
+    }
+    const dmPill = document.getElementById("caPmDmPill");
+    if (dmPill) dmPill.textContent = String(count);
   });
 
   document.getElementById("caDockSearch")?.addEventListener("click", async () => {
@@ -706,7 +723,9 @@
     btn.addEventListener("click", async () => {
       const act = btn.dataset.pmAct;
       closeSheet(profileModal);
-      if (act === "full") {
+      if (act === "messages") {
+        window.ClickAstraDM?.openInbox?.();
+      } else if (act === "full") {
         if (IS_PORTAL && window.ClickAstraPortal?.scrollTop) window.ClickAstraPortal.scrollTop();
         else window.location.href = "./portal.html";
       } else if (act === "edit") {

@@ -1404,6 +1404,16 @@
   document.querySelectorAll("[data-adm-dock]").forEach((btn) => {
     btn.addEventListener("click", () => switchTab(btn.dataset.admDock));
   });
+  document.getElementById("admDockMessagesBtn")?.addEventListener("click", () => {
+    window.ClickAstraDM?.openInbox?.();
+  });
+  window.addEventListener("clickastra:dm-unread", (e) => {
+    const count = Number(e?.detail?.count) || 0;
+    const badge = document.getElementById("admDockDmBadge");
+    if (badge) { badge.textContent = String(count); badge.hidden = count <= 0; }
+    const pill = document.getElementById("admPmDmPill");
+    if (pill) pill.textContent = String(count);
+  });
   document.getElementById("admDockSearchBtn")?.addEventListener("click", () => {
     openAdmSheet(admSearchModal);
     renderAdminSearch();
@@ -1426,7 +1436,8 @@
     btn.addEventListener("click", async () => {
       const act = btn.dataset.admAct;
       closeAdmSheet(admProfileModal);
-      if (act === "addBooking") { switchTab("bookings"); openBookingModal(null); }
+      if (act === "messages") { window.ClickAstraDM?.openInbox?.(); }
+      else if (act === "addBooking") { switchTab("bookings"); openBookingModal(null); }
       else if (act === "addPhotoPkg") { switchTab("packages"); openPackageModal(null, "photo"); }
       else if (act === "addDjPkg") { switchTab("packages"); openPackageModal(null, "dj"); }
       else if (act === "uploadWork") { switchTab("work"); openWorkModal(null, "photo"); }
