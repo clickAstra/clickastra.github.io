@@ -382,7 +382,7 @@
   const pkgModalCompareBtn = document.getElementById("pkgModalCompareBtn");
   const pkgModalViewport = document.getElementById("pkgModalViewport");
   let pkgIdx = 0;
-  let pkgCat = "photo";
+  let pkgCat = "all";
   let pkgCompareAll = false;
 
   function isDjPackage(p) {
@@ -397,14 +397,16 @@
   }
 
   function getModalCards() {
-    return getAllCards().filter((c) => (c.dataset.pkgCat || "photo") === pkgCat);
+    const all = getAllCards();
+    if (pkgCat === "all") return all;
+    return all.filter((c) => (c.dataset.pkgCat || "photo") === pkgCat);
   }
 
   function renderPackagesModal(idx) {
     const all = getAllCards();
     all.forEach((c) => {
       const cat = c.dataset.pkgCat || "photo";
-      c.classList.toggle("is-cat-hidden", cat !== pkgCat);
+      c.classList.toggle("is-cat-hidden", pkgCat !== "all" && cat !== pkgCat);
     });
     const cards = getModalCards();
     const n = cards.length;
@@ -438,11 +440,13 @@
   function syncModalHeading() {
     if (pkgModalEyebrow) {
       pkgModalEyebrow.innerHTML = `<span class="eyebrow__dot" aria-hidden="true"></span>${
-        pkgCat === "dj" ? "Music &amp; DJ Division &middot; ClickAstra" : "Official Rate List &middot; ClickAstra"
+        pkgCat === "dj" ? "Music &amp; DJ Division &middot; ClickAstra" : (pkgCat === "photo" ? "Official Rate List &middot; ClickAstra" : "Wedding &amp; Music Booking &middot; ClickAstra")
       }`;
     }
     if (pkgModalTitle) {
-      pkgModalTitle.innerHTML = pkgCat === "dj" ? "Music &amp; <em>DJ Booking</em>" : "Wedding <em>Packages</em>";
+      pkgModalTitle.innerHTML = pkgCat === "dj"
+        ? "Music &amp; <em>DJ Booking</em>"
+        : (pkgCat === "photo" ? "Wedding <em>Packages</em>" : "All <em>Packages</em>");
     }
     pkgCategorySwitch?.querySelectorAll("[data-pkg-cat]").forEach((b) => {
       const active = b.dataset.pkgCat === pkgCat;
@@ -452,7 +456,7 @@
   }
 
   function syncPackagesModal(preferredIdx, category) {
-    if (category === "dj" || category === "photo") pkgCat = category;
+    if (category === "dj" || category === "photo" || category === "all") pkgCat = category;
     syncModalHeading();
     const cards = getModalCards();
     if (!cards.length) return;
@@ -477,13 +481,13 @@
     if (!pkgModal) return;
     closeDrawer();
     let idx = null;
-    if (idxOrCat === "dj" || idxOrCat === "photo") {
+    if (idxOrCat === "dj" || idxOrCat === "photo" || idxOrCat === "all") {
       pkgCat = idxOrCat;
     } else if (typeof idxOrCat === "number") {
-      pkgCat = "photo";
+      pkgCat = "all";
       idx = idxOrCat;
     } else {
-      pkgCat = "photo";
+      pkgCat = "all";
     }
     pkgCompareAll = false;
     pkgModal.classList.remove("is-compare-all");
@@ -512,14 +516,15 @@
     trigger.addEventListener("click", (e) => {
       e.preventDefault();
       const mode = trigger.dataset.openPackages;
-      openPackagesModal(mode === "dj" ? "dj" : "photo");
+      openPackagesModal(mode === "dj" || mode === "photo" ? mode : "all");
     });
   });
 
   pkgCategorySwitch?.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-pkg-cat]");
     if (!btn) return;
-    openPackagesModal(btn.dataset.pkgCat === "dj" ? "dj" : "photo");
+    const mode = btn.dataset.pkgCat;
+    openPackagesModal(mode === "dj" || mode === "photo" ? mode : "all");
   });
 
   document.getElementById("rateStrip")?.addEventListener("click", (e) => {
@@ -797,7 +802,7 @@
           p.is_featured && !p.is_wide ? "package-card--featured" : "",
           p.is_wide ? "package-card--wide" : "",
           p.is_featured && p.is_wide ? "package-card--super" : "",
-          cat !== pkgCat ? "is-cat-hidden" : "",
+          pkgCat !== "all" && cat !== pkgCat ? "is-cat-hidden" : "",
           "reveal",
           "is-visible"
         ].filter(Boolean).join(" ");
@@ -843,14 +848,12 @@
           </article>`;
       }
 
-      /* Rebuild quick-jump strip from Wedding Photography packages */
-      if (photoPkgs.length) {
-        strip.innerHTML = photoPkgs
-          .map((p, idx) => {
-            const slug = `pkg-photo-${idx + 1}`;
-            return `<a href="#${slug}" class="rate-chip${p.is_featured ? " rate-chip--gold" : ""}">${escHtml(p.name)} <span>${escHtml(formatINR(p.price))}</span></a>`;
-          })
-          .join("");
+      /* Rebuild quick-jump strip from Wedding Photography + DJ Music packages */
+      if (photoPkgs.length || djPkgs.length) {
+        strip.innerHTML = [
+          ...photoPkgs.map((p, idx) => `<a href="#pkg-photo-${idx + 1}" class="rate-chip${p.is_featured ? " rate-chip--gold" : ""}">${escHtml(p.name)} <span>${escHtml(formatINR(p.price))}</span></a>`),
+          ...djPkgs.map((p, idx) => `<a href="#pkg-dj-${idx + 1}" class="rate-chip">${escHtml(p.name)} <span>${escHtml(formatINR(p.price))}</span></a>`)
+        ].join("");
       }
 
       /* Rebuild Wedding + DJ package cards */

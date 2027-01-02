@@ -192,9 +192,11 @@
             <svg class="wt-cat__chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6l4 4 4-4"/></svg>
           </button>
           <div class="wt-cat__body" hidden>
-            <button type="button" class="wt-sub-link" data-open-packages="photo"><span>Photography Packages (&#8377;35k&ndash;&#8377;1.2L)</span><span>&rarr;</span></button>
+            <button type="button" class="wt-sub-link" data-open-packages="all"><span>All Packages (Wedding + Music)</span><span>&rarr;</span></button>
+            <button type="button" class="wt-sub-link" data-open-packages="photo"><span>Wedding Packages (&#8377;35k&ndash;&#8377;1.2L)</span><span>&rarr;</span></button>
+            <button type="button" class="wt-sub-link" data-open-packages="dj"><span>Music &amp; DJ Booking</span><span>&rarr;</span></button>
             <button type="button" class="wt-sub-link" data-open-wt="genie"><span>Smart Wedding Genie Planner</span><span>&rarr;</span></button>
-            <button type="button" class="wt-sub-link" data-open-wt="blogs"><span>Album &amp; Film Guide</span><span>&rarr;</span></button>
+            <button type="button" class="wt-sub-link" data-open-book><span>Book Wedding / Music Event</span><span>&rarr;</span></button>
           </div>
         </div>
 
@@ -817,8 +819,8 @@
         </nav>
 
         <div class="pkg-trigger-row reveal">
-          <button type="button" class="btn btn--gold btn--lg" data-open-packages="photo">
-            Explore All 5 Packages &amp; Gifts &rarr;
+          <button type="button" class="btn btn--gold btn--lg" data-open-packages="all">
+            Explore All Packages (Wedding &amp; Music) &rarr;
           </button>
           <button type="button" class="btn btn--ghost btn--lg" data-open-packages="dj">
             Music &amp; DJ Booking &rarr;
@@ -1659,7 +1661,10 @@
       </div>
 
       <div class="pkg-cat-switch" id="pkgCategorySwitch" role="tablist" aria-label="Package category">
-        <button type="button" class="pkg-cat-pill is-active" data-pkg-cat="photo" role="tab" aria-selected="true">
+        <button type="button" class="pkg-cat-pill is-active" data-pkg-cat="all" role="tab" aria-selected="true">
+          All (Wedding + Music)
+        </button>
+        <button type="button" class="pkg-cat-pill" data-pkg-cat="photo" role="tab" aria-selected="false">
           Wedding Packages
         </button>
         <button type="button" class="pkg-cat-pill" data-pkg-cat="dj" role="tab" aria-selected="false">
@@ -2233,11 +2238,11 @@
   <script src="./atrium-hall.js" defer></script>
   <script src="./spatial-decks.js" defer></script>
   <script src="./i18n-data-a.js" defer></script>
-  <script src="./i18n-data-b.js?v=20270102d" defer></script>
+  <script src="./i18n-data-b.js?v=20270102e" defer></script>
   <script src="./i18n.js" defer></script>
   <script src="./theme.js" defer></script>
   <script src="./spatial-3d.js" defer></script>
   <script src="./wedtools.js" defer></script>
-  <script src="./app.js?v=20270102d" defer></script>
+  <script src="./app.js?v=20270102e" defer></script>
 </body>
 </html>
