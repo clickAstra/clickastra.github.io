@@ -62,15 +62,15 @@
 
 @media (max-width: 640px) {
   .i18n-btn {
-    height: 31px;
-    padding: 0 7px;
-    gap: 3px;
-    font-size: 10px;
+    height: 29px;
+    padding: 0 6px;
+    gap: 2px;
+    font-size: 9.5px;
   }
 
   .i18n-btn svg {
-    width: 12px;
-    height: 12px;
+    width: 11px;
+    height: 11px;
   }
 
   .gg-top__right .i18n-btn {
@@ -81,9 +81,9 @@
 
 @media (max-width: 359px) {
   .i18n-btn {
-    height: 30px;
-    padding: 0 6px;
-    font-size: 9.5px;
+    height: 26px;
+    padding: 0 5px;
+    font-size: 9px;
   }
 }
 

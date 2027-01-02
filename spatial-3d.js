@@ -452,7 +452,7 @@
       ".nav-explore-btn", ".wt-drawer-item", ".wt-cat__head", ".wt-sub-link",
       ".wt-tile", ".wt-tab-btn", ".wt-chip", ".wt-star-btn", ".btn-google",
       ".ig-action-btn", ".btn-follow", ".exp-story-btn", ".exp-mosaic-tile", ".exp-user-pill",
-      ".cat-card", ".vid-card", ".vid-filter-btn", ".social-circle-btn"
+      ".cat-card", ".vid-card", ".vid-filter-btn", ".social-circle-btn", ".header-home-pill"
     ].join(",");
 
     const TACTILE_SEL = SELF_HOST_SEL + ", .nav-link, .mobile-drawer__link, .link-arrow, .contact-card, .gh-news a, .gh-chapters a, .brand, .header-avatar";

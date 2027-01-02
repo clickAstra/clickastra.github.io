@@ -36,7 +36,7 @@
   font-size: 0.8rem;
 }
 
-@media (max-width: 1179px) {
+@media (max-width: 959px) {
   .nav-explore-btn {
     display: none;
   }
@@ -75,7 +75,7 @@
   }
 }
 
-@media (min-width: 1180px) {
+@media (min-width: 960px) {
   .mobile-drawer {
     display: block;
     top: 100%;

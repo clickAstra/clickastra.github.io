@@ -63,10 +63,24 @@
   backdrop-filter: blur(12px);
 }
 
+@media (min-width: 960px) and (max-width: 1119px) {
+  .ca-theme-btn {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .ca-theme-btn__label {
+    display: none;
+  }
+}
+
 @media (max-width: 640px) {
   .ca-theme-btn {
-    width: 31px;
-    height: 31px;
+    width: 29px;
+    height: 29px;
     padding: 0;
     justify-content: center;
     gap: 0;
@@ -85,8 +99,8 @@
 
 @media (max-width: 359px) {
   .ca-theme-btn {
-    width: 30px;
-    height: 30px;
+    width: 26px;
+    height: 26px;
   }
 }
 
@@ -228,6 +242,7 @@ html[data-theme="glacier"],
 [data-theme="glacier"] .ca-theme-btn,
 [data-theme="glacier"] .i18n-btn,
 [data-theme="glacier"] .nav-explore-btn,
+[data-theme="glacier"] .header-home-pill,
 [data-theme="glacier"] .ca-theme-drawer-btn,
 [data-theme="glacier"] .i18n-drawer-btn {
   background: linear-gradient(155deg, rgba(16, 36, 94, 0.94), rgba(10, 22, 60, 0.96));

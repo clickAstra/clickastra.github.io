@@ -438,6 +438,31 @@ code {
   flex-shrink: 0;
 }
 
+.header-home-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: linear-gradient(155deg, rgba(28, 24, 19, 0.9), rgba(14, 13, 15, 0.95));
+  color: var(--gold-light);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.2), 0 6px 18px rgba(0, 0, 0, 0.36);
+  transition: transform 0.22s var(--ease), border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.header-home-pill:hover {
+  border-color: var(--gold-light);
+  box-shadow: 0 0 20px rgba(214, 177, 106, 0.28);
+}
+
 .header-avatar {
   width: 38px;
   height: 38px;
@@ -508,53 +533,60 @@ code {
 
 @media (max-width: 640px) {
   .site-header {
-    padding: 10px 0;
+    padding: 9px 0;
   }
 
   .site-header .container {
-    width: calc(100% - 18px);
+    width: calc(100% - 16px);
   }
 
   .site-header__inner {
-    gap: 6px;
+    gap: 5px;
   }
 
   .brand {
-    gap: 6px;
+    gap: 5px;
     min-width: 0;
     flex: 1 1 auto;
   }
 
   .brand__mark {
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
   }
 
   .brand__name {
-    font-size: clamp(11px, 3.1vw, 15px);
-    letter-spacing: 0.1em;
+    font-size: clamp(10.5px, 2.9vw, 14px);
+    letter-spacing: 0.08em;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
   .brand__sub {
-    font-size: 8px;
-    letter-spacing: 0.1em;
+    font-size: 7.5px;
+    letter-spacing: 0.08em;
   }
 
   .site-header__actions {
-    gap: 5px;
+    gap: 4px;
     flex-shrink: 0;
   }
 
+  .header-home-pill {
+    height: 29px;
+    padding: 0 8px;
+    font-size: 9.5px;
+    letter-spacing: 0.05em;
+  }
+
   .header-avatar {
-    width: 31px;
-    height: 31px;
+    width: 29px;
+    height: 29px;
   }
 
   .menu-toggle {
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
     gap: 4px;
     flex-shrink: 0;
   }
@@ -574,17 +606,17 @@ code {
 
 @media (max-width: 359px) {
   .site-header .container {
-    width: calc(100% - 14px);
+    width: calc(100% - 12px);
   }
 
   .brand__mark {
-    width: 30px;
-    height: 30px;
+    width: 28px;
+    height: 28px;
   }
 
   .brand__name {
-    font-size: 10.5px;
-    letter-spacing: 0.06em;
+    font-size: 9.5px;
+    letter-spacing: 0.04em;
   }
 
   .brand__sub {
@@ -592,13 +624,19 @@ code {
   }
 
   .site-header__actions {
-    gap: 4px;
+    gap: 3px;
+  }
+
+  .header-home-pill {
+    height: 26px;
+    padding: 0 6px;
+    font-size: 9px;
   }
 
   .header-avatar,
   .menu-toggle {
-    width: 30px;
-    height: 30px;
+    width: 28px;
+    height: 28px;
   }
 }
 
@@ -648,14 +686,58 @@ code {
   color: var(--text-muted);
 }
 
-@media (min-width: 1180px) {
-  .nav-desktop,
-  .header-cta {
+@media (min-width: 960px) {
+  .nav-desktop {
     display: inline-flex;
+    margin-left: auto;
+    margin-right: 0.65rem;
   }
 
+  .header-home-pill,
   .menu-toggle {
     display: none !important;
+  }
+}
+
+@media (min-width: 960px) and (max-width: 1179px) {
+  .brand__mark {
+    width: 36px;
+    height: 36px;
+  }
+
+  .brand__name {
+    font-size: 0.9rem;
+    letter-spacing: 0.16em;
+  }
+
+  .brand__sub {
+    font-size: 0.54rem;
+    letter-spacing: 0.14em;
+  }
+
+  .nav-desktop {
+    gap: 0.55rem;
+    margin-right: 0.45rem;
+  }
+
+  .nav-link {
+    font-size: 0.62rem;
+    letter-spacing: 0.04em;
+  }
+
+  .site-header__actions {
+    gap: 0.45rem;
+  }
+
+  .header-avatar {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media (min-width: 1120px) {
+  .header-cta {
+    display: inline-flex;
   }
 }
 
