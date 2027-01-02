@@ -801,15 +801,23 @@
     return "₹" + new Intl.NumberFormat("en-IN").format(Number(num) || 0);
   }
 
-  async function syncLivePackages() {
+  function getSupabaseClient() {
     const cfg = window.CLICKASTRA_CONFIG || {};
-    if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY || !window.supabase?.createClient) return;
+    if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY || !window.supabase?.createClient) return null;
+    if (!window.__CLICKASTRA_SB) {
+      window.__CLICKASTRA_SB = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+    }
+    return window.__CLICKASTRA_SB;
+  }
+
+  async function syncLivePackages() {
+    const sb = getSupabaseClient();
+    if (!sb) return;
     const grid = document.getElementById("packagesGrid");
     const strip = document.getElementById("rateStrip");
     if (!grid || !strip) return;
 
     try {
-      const sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
       const { data: pkgs, error } = await sb
         .from("packages")
         .select("*")
@@ -950,12 +958,10 @@
   };
 
   async function syncPortfolioMedia() {
-    const cfg = window.CLICKASTRA_CONFIG || {};
-    if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY || !window.supabase?.createClient) return;
-    if (!galleryGrid) return;
+    const sb = getSupabaseClient();
+    if (!sb || !galleryGrid) return;
 
     try {
-      const sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
       const { data: items, error } = await sb
         .from("portfolio_media")
         .select("*")
@@ -1044,6 +1050,273 @@
     }
   }
 
+  /* ---------- Dynamic Auth State: Show Profile when Logged In, Sign In / Sign Up when Logged Out ---------- */
+  const DEFAULT_PERSON_SVG =
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4" /><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" /></svg>';
+
+  function safeAvatarUrl(raw) {
+    try {
+      const u = new URL(String(raw || ""));
+      return u.protocol === "https:" ? u.href : "";
+    } catch {
+      return "";
+    }
+  }
+
+  function makeInitials(name, fallback) {
+    const clean = String(name || "").trim();
+    if (!clean) return String(fallback || "CA").slice(0, 2).toUpperCase();
+    const parts = clean.split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+    return clean.slice(0, 2).toUpperCase();
+  }
+
+  function setFreshText(el, text) {
+    if (!el) return;
+    el.textContent = "";
+    el.appendChild(document.createTextNode(text));
+  }
+
+  function readCachedAuthProfile() {
+    const cfg = window.CLICKASTRA_CONFIG || {};
+    if (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY) {
+      try {
+        const refMatch = cfg.SUPABASE_URL.match(/^https:\/\/([a-z0-9-]+)\.supabase\.co/i);
+        const ref = refMatch ? refMatch[1] : "";
+        if (ref) {
+          const raw = window.localStorage.getItem(`sb-${ref}-auth-token`);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            const sess = parsed?.currentSession || parsed;
+            const user = sess?.user;
+            if (user && sess?.access_token) {
+              const name =
+                user.user_metadata?.full_name ||
+                user.user_metadata?.name ||
+                (user.email ? user.email.split("@")[0] : "") ||
+                user.phone ||
+                "My Account";
+              return {
+                id: user.id,
+                fullName: name,
+                email: user.email || "",
+                avatarUrl: safeAvatarUrl(user.user_metadata?.avatar_url || user.user_metadata?.picture),
+                role: "client"
+              };
+            }
+          }
+        }
+      } catch {
+        /* ignore malformed local session */
+      }
+      return null;
+    }
+
+    try {
+      const sid = window.localStorage.getItem("clickastra_portal_session_id");
+      if (!sid) return null;
+      if (sid === "__demo_admin__") {
+        const stored = JSON.parse(window.localStorage.getItem("clickastra_demo_admin_profile") || "null");
+        return {
+          id: sid,
+          fullName: stored?.full_name || "Hariom Shakhya",
+          email: "admin-preview@clickastra.local",
+          avatarUrl: "",
+          role: "admin"
+        };
+      }
+      const users = JSON.parse(window.localStorage.getItem("clickastra_portal_users") || "[]");
+      const found = Array.isArray(users) ? users.find((u) => u.id === sid) : null;
+      if (!found) return null;
+      return {
+        id: found.id,
+        fullName: found.full_name || found.email?.split("@")[0] || found.phone || "My Account",
+        email: found.email || "",
+        avatarUrl: "",
+        role: found.role || "client"
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  let latestResolvedAuthProfile = null;
+
+  function renderAuthNavState(profile) {
+    latestResolvedAuthProfile = profile || null;
+    const drawerLink = document.getElementById("drawerAuthLink");
+    const drawerIcon = document.getElementById("drawerAuthIcon");
+    const drawerName = document.getElementById("drawerAuthName");
+    const drawerSub = document.getElementById("drawerAuthSub");
+    const drawerPortalItem = document.getElementById("drawerPortalItem");
+    const drawerPortalLabel = document.getElementById("drawerPortalLabel");
+    const navPortalLink = document.getElementById("navPortalLink");
+    const heroPortalChip = document.getElementById("heroPortalChip");
+    const heroSidebarPortal = document.getElementById("heroSidebarPortal");
+    const heroSidebarPortalLabel = document.getElementById("heroSidebarPortalLabel");
+    const footerPortalLink = document.getElementById("footerPortalLink");
+
+    if (!profile) {
+      if (drawerLink) drawerLink.href = "./portal.html";
+      if (drawerIcon) drawerIcon.innerHTML = DEFAULT_PERSON_SVG;
+      setFreshText(drawerName, "Sign In / Sign Up");
+      if (drawerSub) drawerSub.hidden = true;
+      if (drawerPortalItem) drawerPortalItem.href = "./portal.html";
+      setFreshText(drawerPortalLabel, "My Bookings / Sign In");
+      if (navPortalLink) {
+        navPortalLink.href = "./portal.html";
+        navPortalLink.classList.remove("is-auth-profile");
+        setFreshText(navPortalLink, "Sign In / Sign Up");
+      }
+      if (heroPortalChip) {
+        heroPortalChip.href = "./portal.html";
+        setFreshText(heroPortalChip, "Sign In / Sign Up");
+      }
+      if (heroSidebarPortal) heroSidebarPortal.href = "./portal.html";
+      setFreshText(heroSidebarPortalLabel, "Account Portal");
+      if (footerPortalLink) {
+        footerPortalLink.href = "./portal.html";
+        setFreshText(footerPortalLink, "Sign In / Sign Up");
+      }
+      return;
+    }
+
+    const isAdmin = profile.role === "admin";
+    const dest = isAdmin ? "./admin.html" : "./portal.html";
+    const fullName = String(profile.fullName || "My Profile").trim();
+    const firstName = fullName.split(/\s+/)[0] || fullName;
+
+    if (drawerLink) drawerLink.href = dest;
+    if (drawerIcon) {
+      drawerIcon.textContent = "";
+      const initials = makeInitials(fullName, "CA");
+      const showInitials = () => {
+        const span = document.createElement("span");
+        span.className = "wt-drawer-auth__initials";
+        span.textContent = initials;
+        drawerIcon.appendChild(span);
+      };
+      if (profile.avatarUrl) {
+        const img = document.createElement("img");
+        img.className = "wt-drawer-auth__img";
+        img.alt = "";
+        img.referrerPolicy = "no-referrer";
+        img.src = profile.avatarUrl;
+        img.addEventListener("error", () => {
+          img.remove();
+          showInitials();
+        }, { once: true });
+        drawerIcon.appendChild(img);
+      } else {
+        showInitials();
+      }
+      const dot = document.createElement("span");
+      dot.className = "wt-drawer-auth__dot";
+      drawerIcon.appendChild(dot);
+    }
+
+    setFreshText(drawerName, fullName);
+    if (drawerSub) {
+      setFreshText(drawerSub, isAdmin ? "Admin Profile · Console" : "My Profile · Bookings");
+      drawerSub.hidden = false;
+    }
+    if (drawerPortalItem) drawerPortalItem.href = dest;
+    setFreshText(drawerPortalLabel, isAdmin ? `Admin Profile (${firstName})` : `My Profile (${firstName})`);
+
+    if (navPortalLink) {
+      navPortalLink.href = dest;
+      navPortalLink.classList.add("is-auth-profile");
+      setFreshText(navPortalLink, `${firstName} · Profile`);
+    }
+    if (heroPortalChip) {
+      heroPortalChip.href = dest;
+      setFreshText(heroPortalChip, `My Profile (${firstName})`);
+    }
+    if (heroSidebarPortal) heroSidebarPortal.href = dest;
+    setFreshText(heroSidebarPortalLabel, isAdmin ? "Admin Profile" : "My Profile");
+    if (footerPortalLink) {
+      footerPortalLink.href = dest;
+      setFreshText(footerPortalLink, `My Profile (${firstName})`);
+    }
+  }
+
+  let authListenerBound = false;
+
+  async function hydrateAuthProfileFromUser(sb, user) {
+    if (!user) {
+      renderAuthNavState(null);
+      return;
+    }
+    const baseName =
+      user.user_metadata?.full_name ||
+      user.user_metadata?.name ||
+      (user.email ? user.email.split("@")[0] : "") ||
+      user.phone ||
+      "My Account";
+    const baseProfile = {
+      id: user.id,
+      fullName: baseName,
+      email: user.email || "",
+      avatarUrl: safeAvatarUrl(user.user_metadata?.avatar_url || user.user_metadata?.picture),
+      role: "client"
+    };
+    renderAuthNavState(baseProfile);
+
+    try {
+      const { data: row } = await sb
+        .from("profiles")
+        .select("full_name, role, email, phone")
+        .eq("id", user.id)
+        .maybeSingle();
+      if (row) {
+        renderAuthNavState({
+          ...baseProfile,
+          fullName: row.full_name || baseProfile.fullName,
+          role: row.role || "client"
+        });
+      }
+    } catch {
+      /* retain session metadata name smoothly */
+    }
+  }
+
+  async function syncAuthNavState() {
+    renderAuthNavState(readCachedAuthProfile());
+    const sb = getSupabaseClient();
+    if (!sb) return;
+    if (!authListenerBound && sb.auth?.onAuthStateChange) {
+      authListenerBound = true;
+      sb.auth.onAuthStateChange((_event, sess) => {
+        hydrateAuthProfileFromUser(sb, sess?.user || null);
+      });
+    }
+    try {
+      const { data } = await sb.auth.getSession();
+      await hydrateAuthProfileFromUser(sb, data?.session?.user || null);
+    } catch {
+      /* preserve cached view silently */
+    }
+  }
+
+  window.addEventListener("pageshow", () => {
+    syncAuthNavState();
+  });
+  window.addEventListener("focus", () => {
+    syncAuthNavState();
+  });
+  window.addEventListener("storage", (e) => {
+    if (!e.key || e.key.includes("auth-token") || e.key.includes("clickastra_portal")) {
+      syncAuthNavState();
+    }
+  });
+  window.addEventListener("clickastra:langchange", () => {
+    if (latestResolvedAuthProfile) renderAuthNavState(latestResolvedAuthProfile);
+  });
+  document.getElementById("menuToggle")?.addEventListener("click", () => {
+    renderAuthNavState(latestResolvedAuthProfile || readCachedAuthProfile());
+  });
+
+  syncAuthNavState();
   syncLivePackages();
   syncPortfolioMedia();
   window.ClickAstraOpenBooking = openBookModal;

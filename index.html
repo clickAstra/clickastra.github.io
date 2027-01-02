@@ -45,7 +45,7 @@
   <link rel="stylesheet" href="./atrium-hall.css" />
   <link rel="stylesheet" href="./spatial-decks.css" />
   <link rel="stylesheet" href="./spatial-3d.css" />
-  <link rel="stylesheet" href="./wedtools.css?v=20270102g" />
+  <link rel="stylesheet" href="./wedtools.css?v=20270102p" />
   <link rel="stylesheet" href="./i18n.css?v=20270102g" />
   <link rel="stylesheet" href="./theme.css?v=20270102i" />
   <noscript>
@@ -80,7 +80,7 @@
         <a href="#portfolio" class="nav-link">Portfolio</a>
         <a href="#videos" class="nav-link">Videos</a>
         <a href="#packages" class="nav-link" data-open-packages="all">Packages</a>
-        <a href="./portal.html" class="nav-link">Client Login</a>
+        <a href="./portal.html" class="nav-link" id="navPortalLink">Sign In / Sign Up</a>
       </nav>
 
       <div class="site-header__actions">
@@ -118,14 +118,17 @@
     <!-- Unified WedMeGood-Style Categorized Navigation & Wedding Suite Drawer -->
     <div class="mobile-drawer" id="mobileDrawer" hidden>
       <div class="wt-drawer-top">
-        <a href="./portal.html" class="wt-drawer-auth">
-          <span class="wt-drawer-auth__ic" aria-hidden="true">
+        <a href="./portal.html" class="wt-drawer-auth" id="drawerAuthLink">
+          <span class="wt-drawer-auth__ic" id="drawerAuthIcon" aria-hidden="true">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
               <circle cx="12" cy="8" r="4" />
               <path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" />
             </svg>
           </span>
-          <span>Sign In / Sign Up</span>
+          <span class="wt-drawer-auth__meta" id="drawerAuthMeta">
+            <span class="wt-drawer-auth__name" id="drawerAuthName">Sign In / Sign Up</span>
+            <span class="wt-drawer-auth__sub" id="drawerAuthSub" hidden>My Profile</span>
+          </span>
         </a>
         <div style="display:flex;align-items:center;gap:0.45rem;">
           <a href="#contact" class="btn btn--gold btn--sm" data-open-book>Book Date</a>
@@ -178,8 +181,8 @@
         <a href="#contact" class="wt-drawer-item">
           <span class="wt-drawer-item__left">Contact Us</span><span>&rarr;</span>
         </a>
-        <a href="./portal.html" class="wt-drawer-item">
-          <span class="wt-drawer-item__left">My Bookings / Client Login</span><span>&nearr;</span>
+        <a href="./portal.html" class="wt-drawer-item" id="drawerPortalItem">
+          <span class="wt-drawer-item__left" id="drawerPortalLabel">My Bookings / Sign In</span><span>&nearr;</span>
         </a>
       </div>
 
@@ -390,9 +393,9 @@
                 <svg viewBox="0 0 16 16"><path d="M2 13.5h12v-8L8 2.5 2 5.5v8z"/><path d="M6 13.5V9h4v4.5"/></svg>
                 Exhibition Hall
               </a>
-              <a class="gh-mi" href="./portal.html">
+              <a class="gh-mi" href="./portal.html" id="heroSidebarPortal">
                 <svg viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.5"/><path d="M3 13.5c0-2.5 2.2-4 5-4s5 1.5 5 4"/></svg>
-                Client Portal
+                <span id="heroSidebarPortalLabel">Account Portal</span>
               </a>
               <a class="gh-mi" href="#contact" data-open-book>
                 <svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M5 1.5v3M11 1.5v3M2 6.5h12"/></svg>
@@ -420,7 +423,7 @@
                 </div>
                 <div class="gh-tools">
                   <span class="gh-chip"><span class="gh-chip__dot"></span>Pan-India</span>
-                  <a class="gh-chip" href="./portal.html">Client Login</a>
+                  <a class="gh-chip" href="./portal.html" id="heroPortalChip">Sign In / Sign Up</a>
                 </div>
               </div>
 
@@ -1829,7 +1832,7 @@
             <li><a href="#packages" data-open-packages="dj">Music &amp; DJ Booking Packages</a></li>
             <li><button type="button" class="btn-link" style="font-size:inherit;color:inherit;text-decoration:none;padding:0;" data-open-wt="videos">Best Videos &amp; Wedding Films</button></li>
             <li><a href="./glass-gallery.html">3D Glass Gallery</a> &middot; <a href="#hall">Exhibition Hall</a></li>
-            <li><a href="./portal.html">Client Login</a> &middot; <button type="button" class="btn-link" style="font-size:inherit;color:inherit;text-decoration:none;padding:0;" data-open-wt="legal" data-wt-sub="terms">Terms &amp; Privacy</button></li>
+            <li><a href="./portal.html" id="footerPortalLink">Sign In / Sign Up</a> &middot; <button type="button" class="btn-link" style="font-size:inherit;color:inherit;text-decoration:none;padding:0;" data-open-wt="legal" data-wt-sub="terms">Terms &amp; Privacy</button></li>
           </ul>
         </div>
 
@@ -2496,11 +2499,11 @@
   <script src="./atrium-hall.js" defer></script>
   <script src="./spatial-decks.js?v=20270102f" defer></script>
   <script src="./i18n-data-a.js" defer></script>
-  <script src="./i18n-data-b.js?v=20270102i" defer></script>
+  <script src="./i18n-data-b.js?v=20270102p" defer></script>
   <script src="./i18n.js" defer></script>
   <script src="./theme.js" defer></script>
   <script src="./spatial-3d.js?v=20270102g" defer></script>
   <script src="./wedtools.js?v=20270102f" defer></script>
-  <script src="./app.js?v=20270102i" defer></script>
+  <script src="./app.js?v=20270102p" defer></script>
 </body>
 </html>
