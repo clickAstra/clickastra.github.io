@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="./receipt-printer.css" />
   <link rel="stylesheet" href="./i18n.css?v=20270102k" />
   <link rel="stylesheet" href="./theme.css?v=20270102r" />
+  <link rel="stylesheet" href="./ca-dock.css?v=20270102s" />
 </head>
 <body class="portal-body" data-portal-mode="client">
   <!-- Header -->
@@ -417,27 +418,6 @@
         <div id="igPaneAccount" hidden>
           <div class="panel-card igp-card-summary" id="igProfileCardSummary"></div>
         </div>
-
-        <!-- Floating Instagram-Style Bottom Pill Dock (Strictly on Profile / portal.html) -->
-        <nav class="igp-dock" id="igBottomDock" aria-label="Profile quick navigation">
-          <a href="./index.html#top" class="igp-dock__item" aria-label="Home">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
-          </a>
-          <a href="./index.html#videos" class="igp-dock__item" aria-label="Wedding Videos">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="4"/><polygon points="10,9 16,12 10,15" fill="currentColor" stroke="none"/></svg>
-          </a>
-          <button type="button" class="igp-dock__item igp-dock__item--add" id="dockNewBookBtn" aria-label="New Booking">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-          </button>
-          <a href="./index.html#portfolio" class="igp-dock__item" aria-label="Portfolio Gallery">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-          </a>
-          <button type="button" class="igp-dock__item igp-dock__item--profile is-active" id="dockProfileBtn" aria-label="My Profile">
-            <span class="igp-dock__avatar" id="dockAvatarBox">
-              <span class="igp-dock__initials" id="dockAvatarInitials">CA</span>
-            </span>
-          </button>
-        </nav>
       </section>
     </div>
   </main>
@@ -744,11 +724,12 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
   <script src="./config.js"></script>
   <script src="./receipt-printer.js" defer></script>
-  <script src="./portal.js?v=20270102r" defer></script>
+  <script src="./portal.js?v=20270102s" defer></script>
   <script src="./i18n-data-a.js" defer></script>
   <script src="./i18n-data-b.js?v=20270102r" defer></script>
   <script src="./i18n.js" defer></script>
   <script src="./theme.js" defer></script>
   <script src="./spatial-3d.js" defer></script>
+  <script src="./ca-dock.js?v=20270102s" defer></script>
 </body>
 </html>

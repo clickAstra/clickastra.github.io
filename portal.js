@@ -1073,7 +1073,7 @@
       : `Signed in as ${contactLabel}`;
 
     paintAvatarContainer(document.getElementById("igProfileAvatarBox"), currentProfile.avatar_url, fullName, "igp-avatar-initials");
-    paintAvatarContainer(document.getElementById("dockAvatarBox"), currentProfile.avatar_url, fullName, "igp-dock__initials");
+    window.ClickAstraDock?.refresh?.();
   }
 
   function switchIgTab(tabName) {
@@ -1150,6 +1150,7 @@
     try {
       bookings = await api.listBookings(currentProfile);
       renderDashboard();
+      window.ClickAstraDock?.refresh?.();
     } catch (err) {
       showToast(err.message || "Could not load bookings.");
     }
@@ -1572,11 +1573,50 @@
   document.getElementById("editProfileBtn")?.addEventListener("click", openEditProfileModal);
   document.getElementById("igProfileAvatarBtn")?.addEventListener("click", openEditProfileModal);
   document.getElementById("newBookingBtnTop")?.addEventListener("click", openCreateBooking);
-  document.getElementById("dockNewBookBtn")?.addEventListener("click", openCreateBooking);
-  document.getElementById("dockProfileBtn")?.addEventListener("click", () => {
-    switchIgTab("bookings");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
+
+  function applyDeepLinkRoute() {
+    const h = (window.location.hash || "").toLowerCase();
+    const act = (params.get("action") || "").toLowerCase();
+    if (act === "book") {
+      openCreateBooking();
+    } else if (h === "#bookings") {
+      switchIgTab("bookings");
+      window.setTimeout(() => document.getElementById("igPaneBookings")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+    } else if (h === "#galleries") {
+      switchIgTab("galleries");
+    } else if (h === "#card") {
+      switchIgTab("account");
+    } else if (h === "#edit-profile") {
+      openEditProfileModal();
+    } else if (h === "#settings") {
+      if (settingsModal) openModal(settingsModal);
+    } else if (h === "#profile-type") {
+      openProfileTypeModal();
+    }
+  }
+
+  window.ClickAstraPortal = {
+    openBookings: () => {
+      switchIgTab("bookings");
+      document.getElementById("igPaneBookings")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    },
+    openGalleries: () => {
+      switchIgTab("galleries");
+      document.getElementById("igPaneGalleries")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    },
+    openCard: () => {
+      switchIgTab("account");
+      document.getElementById("igPaneAccount")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    },
+    openNewBooking: openCreateBooking,
+    openEditProfile: openEditProfileModal,
+    openSettings: () => { if (settingsModal) openModal(settingsModal); },
+    openProfileType: openProfileTypeModal,
+    scrollTop: () => {
+      switchIgTab("bookings");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
 
   document.querySelectorAll("[data-ig-tab]").forEach((btn) => {
     btn.addEventListener("click", () => switchIgTab(btn.dataset.igTab));
@@ -2241,6 +2281,7 @@
         openForgotPasswordFlow(true);
       } else if (session) {
         await showDashboard(session);
+        applyDeepLinkRoute();
       } else {
         showAuth();
       }
