@@ -43,6 +43,8 @@ html {
   background-color: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
+  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -290,6 +292,8 @@ code {
   top: 0;
   left: 0;
   right: 0;
+  width: 100%;
+  max-width: 100%;
   z-index: 90;
   padding: 1rem 0;
   transition: background 0.35s var(--ease), border-color 0.35s var(--ease), padding 0.35s var(--ease), backdrop-filter 0.35s var(--ease);
@@ -309,12 +313,16 @@ code {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 0.7rem;
+  min-width: 0;
+  flex: 0 1 auto;
 }
 
 .brand__mark {
@@ -349,6 +357,8 @@ code {
   display: flex;
   flex-direction: column;
   line-height: 1.1;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .brand__name {
@@ -357,6 +367,7 @@ code {
   font-weight: 600;
   letter-spacing: 0.24em;
   color: var(--text);
+  white-space: nowrap;
 }
 
 .brand__sub {
@@ -365,6 +376,9 @@ code {
   text-transform: uppercase;
   color: var(--gold);
   margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .nav-desktop {
@@ -421,6 +435,7 @@ code {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  flex-shrink: 0;
 }
 
 .header-avatar {
@@ -467,6 +482,7 @@ code {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   gap: 5px;
   cursor: pointer;
 }
@@ -488,6 +504,92 @@ code {
 
 .menu-toggle[aria-expanded="true"] span:nth-child(3) {
   transform: translateY(-6.5px) rotate(-45deg);
+}
+
+@media (max-width: 640px) {
+  .site-header {
+    padding: 0.72rem 0;
+  }
+
+  .site-header .container {
+    width: min(100% - 1.1rem, var(--container));
+  }
+
+  .site-header__inner {
+    gap: 0.45rem;
+  }
+
+  .brand {
+    gap: 0.48rem;
+  }
+
+  .brand__mark {
+    width: 36px;
+    height: 36px;
+  }
+
+  .brand__name {
+    font-size: clamp(0.76rem, 3.2vw, 0.94rem);
+    letter-spacing: 0.12em;
+  }
+
+  .brand__sub {
+    font-size: 0.5rem;
+    letter-spacing: 0.11em;
+  }
+
+  .site-header__actions {
+    gap: 0.34rem;
+  }
+
+  .header-avatar {
+    width: 33px;
+    height: 33px;
+  }
+
+  .menu-toggle {
+    width: 36px;
+    height: 36px;
+    gap: 4px;
+  }
+
+  .menu-toggle span {
+    width: 15px;
+  }
+
+  .menu-toggle[aria-expanded="true"] span:nth-child(1) {
+    transform: translateY(5.5px) rotate(45deg);
+  }
+
+  .menu-toggle[aria-expanded="true"] span:nth-child(3) {
+    transform: translateY(-5.5px) rotate(-45deg);
+  }
+}
+
+@media (max-width: 359px) {
+  .brand__mark {
+    width: 32px;
+    height: 32px;
+  }
+
+  .brand__name {
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+  }
+
+  .brand__sub {
+    display: none;
+  }
+
+  .site-header__actions {
+    gap: 0.26rem;
+  }
+
+  .header-avatar,
+  .menu-toggle {
+    width: 32px;
+    height: 32px;
+  }
 }
 
 .mobile-drawer {

@@ -56,23 +56,38 @@
   cursor: pointer;
 }
 
-@media (max-width: 480px) {
+.gg-top__right .ca-theme-btn {
+  height: 40px;
+  padding: 0 11px;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+@media (max-width: 640px) {
   .ca-theme-btn {
-    height: 34px;
-    padding: 0 0.52rem;
+    width: 33px;
+    height: 33px;
+    padding: 0;
+    justify-content: center;
     gap: 0;
   }
 
   .ca-theme-btn__label {
     display: none;
   }
+
+  .gg-top__right .ca-theme-btn {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+  }
 }
 
-.gg-top__right .ca-theme-btn {
-  height: 40px;
-  padding: 0 11px;
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+@media (max-width: 359px) {
+  .ca-theme-btn {
+    width: 32px;
+    height: 32px;
+  }
 }
 
 /* ==========================================================================

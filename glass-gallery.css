@@ -614,13 +614,15 @@ body.is-grid {
   }
 
   .gg-pill {
-    padding: 0 12px;
+    height: 36px;
+    padding: 0 10px;
     font-size: 10px;
     letter-spacing: 0.1em;
     gap: 6px;
   }
 
   .gg-icon-btn {
+    width: 36px;
     padding: 0;
   }
 
@@ -656,6 +658,18 @@ body.is-grid {
     top: auto;
     bottom: max(16px, env(safe-area-inset-bottom));
     transform: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .gg-hall-link {
+    width: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .gg-hall-link span {
+    display: none;
   }
 }
 
