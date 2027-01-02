@@ -65,8 +65,8 @@
 
 @media (max-width: 640px) {
   .ca-theme-btn {
-    width: 33px;
-    height: 33px;
+    width: 31px;
+    height: 31px;
     padding: 0;
     justify-content: center;
     gap: 0;
@@ -77,16 +77,16 @@
   }
 
   .gg-top__right .ca-theme-btn {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
     padding: 0;
   }
 }
 
 @media (max-width: 359px) {
   .ca-theme-btn {
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
   }
 }
 

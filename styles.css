@@ -508,53 +508,59 @@ code {
 
 @media (max-width: 640px) {
   .site-header {
-    padding: 0.72rem 0;
+    padding: 10px 0;
   }
 
   .site-header .container {
-    width: min(100% - 1.1rem, var(--container));
+    width: calc(100% - 18px);
   }
 
   .site-header__inner {
-    gap: 0.45rem;
+    gap: 6px;
   }
 
   .brand {
-    gap: 0.48rem;
+    gap: 6px;
+    min-width: 0;
+    flex: 1 1 auto;
   }
 
   .brand__mark {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
   }
 
   .brand__name {
-    font-size: clamp(0.76rem, 3.2vw, 0.94rem);
-    letter-spacing: 0.12em;
+    font-size: clamp(11px, 3.1vw, 15px);
+    letter-spacing: 0.1em;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .brand__sub {
-    font-size: 0.5rem;
-    letter-spacing: 0.11em;
+    font-size: 8px;
+    letter-spacing: 0.1em;
   }
 
   .site-header__actions {
-    gap: 0.34rem;
+    gap: 5px;
+    flex-shrink: 0;
   }
 
   .header-avatar {
-    width: 33px;
-    height: 33px;
+    width: 31px;
+    height: 31px;
   }
 
   .menu-toggle {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
     gap: 4px;
+    flex-shrink: 0;
   }
 
   .menu-toggle span {
-    width: 15px;
+    width: 14px;
   }
 
   .menu-toggle[aria-expanded="true"] span:nth-child(1) {
@@ -567,14 +573,18 @@ code {
 }
 
 @media (max-width: 359px) {
+  .site-header .container {
+    width: calc(100% - 14px);
+  }
+
   .brand__mark {
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
   }
 
   .brand__name {
-    font-size: 0.7rem;
-    letter-spacing: 0.08em;
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
   }
 
   .brand__sub {
@@ -582,13 +592,13 @@ code {
   }
 
   .site-header__actions {
-    gap: 0.26rem;
+    gap: 4px;
   }
 
   .header-avatar,
   .menu-toggle {
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
   }
 }
 
