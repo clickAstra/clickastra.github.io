@@ -385,6 +385,7 @@
      1. Signature Archive (#portfolio -> #galleryGrid)
      ------------------------------------------------------------------------ */
   const galleryGrid = document.getElementById("galleryGrid");
+  let portfolioDeck = null;
   if (galleryGrid) {
     const deck = createDeck({
       key: "portfolio",
@@ -397,6 +398,7 @@
       spreadMobile: 0.56,
       minHeight: 270
     });
+    portfolioDeck = deck;
 
     const filterBtns = document.querySelectorAll(".filter-btn");
     filterBtns.forEach((btn) => {
@@ -482,8 +484,11 @@
     buttons.forEach((b, i) => b.addEventListener("click", () => deck?.goTo(i)));
   }
 
-  /* Global hook (kept harmless for app.js compatibility) */
+  /* Global hook (syncs live uploaded portfolio items into deck) */
   window.ClickAstraDecks = {
-    refreshPackages() {}
+    refreshPackages() {},
+    refreshPortfolio() {
+      portfolioDeck?.refresh?.();
+    }
   };
 })();

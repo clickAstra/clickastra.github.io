@@ -55,17 +55,20 @@
     document.body.classList.remove("no-scroll");
     delBookingArmed = false;
     delPkgArmed = false;
+    delWorkArmed = false;
     document.getElementById("deleteBookingBtn").classList.remove("is-confirming");
     document.getElementById("deleteBookingBtn").textContent = "Delete Booking";
     document.getElementById("deletePkgBtn").classList.remove("is-confirming");
     document.getElementById("deletePkgBtn").textContent = "Remove Package";
+    const dwb = document.getElementById("deleteWorkBtn");
+    if (dwb) { dwb.classList.remove("is-confirming"); dwb.textContent = "Remove Work"; }
   }
   document.querySelectorAll("[data-close-modal]").forEach((el) => {
     el.addEventListener("click", () => closeModal(el.dataset.closeModal));
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      ["bookingModal", "packageModal", "studioModal"].forEach((id) => {
+      ["bookingModal", "packageModal", "workModal", "studioModal"].forEach((id) => {
         const el = document.getElementById(id);
         if (el && !el.hidden) closeModal(id);
       });
@@ -205,11 +208,14 @@
   let allBookings = [];
   let myPackages = [];
   let packagesTableReady = false;
+  let allWork = [];
+  let workTableReady = false;
   let allStudios = [];
   let allPayments = [];
   let activeTab = "bookings";
   let delBookingArmed = false;
   let delPkgArmed = false;
+  let delWorkArmed = false;
 
   /* DOM refs */
   const loadingView = document.getElementById("loadingView");
@@ -220,14 +226,16 @@
   const primaryActionBtn = document.getElementById("primaryActionBtn");
   const exportCsvBtn = document.getElementById("exportCsvBtn");
 
-  const tabs = document.querySelectorAll(".dash-tab");
+  const tabs = document.querySelectorAll(".dash-tabs > .dash-tab[data-tab]");
   const panes = {
     bookings: document.getElementById("paneBookings"),
     packages: document.getElementById("panePackages"),
+    work: document.getElementById("paneWork"),
     studios: document.getElementById("paneStudios")
   };
 
   function switchTab(name) {
+    if (!panes[name]) return;
     activeTab = name;
     tabs.forEach((b) => {
       const on = b.dataset.tab === name;
@@ -237,20 +245,22 @@
     Object.entries(panes).forEach(([k, el]) => { el.hidden = k !== name; });
     exportCsvBtn.hidden = name !== "bookings";
     primaryActionBtn.hidden = name === "studios";
-    primaryActionBtn.textContent = name === "packages" ? "+ Add Package" : "+ Add Booking";
+    primaryActionBtn.textContent = name === "packages" ? "+ Add Package" : (name === "work" ? "+ Upload Photos" : "+ Add Booking");
   }
   tabs.forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
 
   primaryActionBtn.addEventListener("click", () => {
     if (activeTab === "packages") openPackageModal(null);
+    else if (activeTab === "work") openWorkModal(null, "photo");
     else openBookingModal(null);
   });
 
-  /* Load Admin Data (Bookings + Live Packages + Partner Studios SaaS) */
+  /* Load Admin Data (Bookings + Live Packages + Portfolio Media + Partner Studios SaaS) */
   async function loadAll() {
-    const [bRes, pkgRes, stRes, payRes] = await Promise.all([
+    const [bRes, pkgRes, workRes, stRes, payRes] = await Promise.all([
       sb.from("bookings").select("*").order("event_date", { ascending: true }),
       sb.from("packages").select("*").order("sort_order", { ascending: true }),
+      sb.from("portfolio_media").select("*").order("sort_order", { ascending: true }).order("created_at", { ascending: false }),
       sb.from("studios").select("*").order("created_at", { ascending: false }),
       sb.from("subscription_payments").select("*").order("created_at", { ascending: false })
     ]);
@@ -271,6 +281,14 @@
       myPackages = primaryStudioId ? rows.filter((p) => !p.studio_id || p.studio_id === primaryStudioId) : rows;
     }
 
+    if (workRes.error) {
+      workTableReady = false;
+      allWork = [];
+    } else {
+      workTableReady = true;
+      allWork = workRes.data || [];
+    }
+
     const banner = document.getElementById("pkgSyncBanner");
     if (banner) {
       banner.innerHTML = packagesTableReady
@@ -278,8 +296,16 @@
         : `<strong>Showing Current 5 Website Packages:</strong> Live Add / Edit / Remove chalu karne ke liye ek baar Supabase SQL Editor me chhota <code>supabase-packages-setup.sql</code> Run karo.`;
     }
 
+    const workBanner = document.getElementById("workSyncBanner");
+    if (workBanner) {
+      workBanner.innerHTML = workTableReady
+        ? `<strong>Live Portfolio Cloud Ready:</strong> Yahan Haldi, Mehndi, Jaymaala, Kanyadaan, Vidai photos ya Album PDFs upload karte hi <strong>clickastra.github.io/#portfolio</strong> par apne aap sahi category me live dikhega!`
+        : `<strong>One-Time Cloud Storage Setup Needed:</strong> Apne Admin ID se Photos &amp; Album PDF upload chalu karne ke liye bas ek baar Supabase Dashboard &rarr; SQL Editor me <code>supabase-portfolio-setup.sql</code> paste karke <strong>Run</strong> dabayein.`;
+    }
+
     renderBookings();
     renderPackages();
+    renderWork();
     renderStudios();
   }
 
@@ -461,10 +487,44 @@
     document.getElementById("bGalleryUrl").value = b?.gallery_url || "";
     document.getElementById("bAdminNotes").value = b?.admin_notes || "";
     document.getElementById("bNotes").value = b?.notes || "";
+    const upStat = document.getElementById("bGalleryUploadStatus");
+    if (upStat) upStat.textContent = "";
     document.getElementById("deleteBookingBtn").hidden = !b;
     updateBalance();
     openModal("bookingModal");
   }
+
+  const bookingPdfBtn = document.getElementById("uploadBookingPdfBtn");
+  const bookingPdfInp = document.getElementById("bGalleryPdfFile");
+  bookingPdfBtn?.addEventListener("click", () => {
+    if (!workTableReady) {
+      return toast("Run supabase-portfolio-setup.sql in Supabase first to enable PDF uploads.");
+    }
+    bookingPdfInp?.click();
+  });
+  bookingPdfInp?.addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const upStat = document.getElementById("bGalleryUploadStatus");
+    if (upStat) upStat.textContent = `Uploading ${file.name}…`;
+    const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-").slice(-60) || "album.pdf";
+    const path = `client-albums/${Date.now()}-${cleanName}`;
+    const { error } = await sb.storage.from("clickastra-media").upload(path, file, {
+      contentType: file.type || "application/pdf",
+      upsert: false
+    });
+    bookingPdfInp.value = "";
+    if (error) {
+      if (upStat) upStat.textContent = "Upload error: " + error.message;
+      return toast("PDF upload failed: " + error.message);
+    }
+    const { data: pub } = sb.storage.from("clickastra-media").getPublicUrl(path);
+    if (pub?.publicUrl) {
+      document.getElementById("bGalleryUrl").value = pub.publicUrl;
+      if (upStat) upStat.textContent = "PDF uploaded & linked! Click Save Booking below.";
+      toast("Client Album PDF uploaded!");
+    }
+  });
 
   document.getElementById("bookingForm").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -674,6 +734,321 @@
     const { error } = await sb.from("packages").delete().eq("id", id);
     if (error) return toast(error.message);
     closeModal("packageModal"); toast("Package removed."); await loadAll();
+  });
+
+  /* ---------- TAB 3: Studio Work & Album PDF Uploader ---------- */
+  const WORK_CAT_LABELS = {
+    haldi: "Haldi",
+    mehndi: "Mehndi",
+    jaymaala: "Jaymaala",
+    kanyadaan: "Kanyadaan",
+    vidai: "Vidai",
+    prewedding: "Pre-Wedding",
+    bridal: "Bridal",
+    bts: "Behind Lens",
+    album: "Album PDF"
+  };
+  let workFilter = "all";
+
+  function compressImageFile(file, maxSide = 1600, quality = 0.85) {
+    return new Promise((resolve) => {
+      if (!file || !file.type.startsWith("image/") || file.size <= 320 * 1024) {
+        const ext = (file?.name?.split(".").pop() || "jpg").toLowerCase();
+        return resolve({ blob: file, ext, contentType: file?.type || "image/jpeg" });
+      }
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        if (Math.max(w, h) > maxSide) {
+          const r = maxSide / Math.max(w, h);
+          w = Math.round(w * r);
+          h = Math.round(h * r);
+        }
+        const cv = document.createElement("canvas");
+        cv.width = w;
+        cv.height = h;
+        cv.getContext("2d").drawImage(img, 0, 0, w, h);
+        cv.toBlob(
+          (b) => {
+            if (b && b.size < file.size) resolve({ blob: b, ext: "jpg", contentType: "image/jpeg" });
+            else resolve({ blob: file, ext: (file.name.split(".").pop() || "jpg").toLowerCase(), contentType: file.type || "image/jpeg" });
+          },
+          "image/jpeg",
+          quality
+        );
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        resolve({ blob: file, ext: (file.name.split(".").pop() || "jpg").toLowerCase(), contentType: file.type || "image/jpeg" });
+      };
+      img.src = url;
+    });
+  }
+
+  document.getElementById("workFilterTabs")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-work-filter]");
+    if (!btn) return;
+    workFilter = btn.dataset.workFilter || "all";
+    document.querySelectorAll("[data-work-filter]").forEach((b) => b.classList.toggle("is-active", b === btn));
+    renderWork();
+  });
+
+  document.getElementById("addWorkPhotoBtn")?.addEventListener("click", () => openWorkModal(null, "photo"));
+  document.getElementById("addAlbumPdfBtn")?.addEventListener("click", () => openWorkModal(null, "pdf"));
+
+  function syncWorkModalInputs() {
+    const typeEl = document.getElementById("wkType");
+    const catEl = document.getElementById("wkCategory");
+    const filesEl = document.getElementById("wkFiles");
+    const filesLabel = document.getElementById("wkFilesLabel");
+    const show3dWrap = document.getElementById("wkShow3dWrap");
+    const isEditing = Boolean(document.getElementById("editWorkId").value);
+    const isPdf = typeEl?.value === "pdf";
+
+    if (isPdf && catEl && !isEditing) catEl.value = "album";
+    if (filesEl) {
+      filesEl.accept = isPdf ? "application/pdf" : "image/*";
+      filesEl.multiple = !isPdf && !isEditing;
+    }
+    if (filesLabel) {
+      filesLabel.textContent = isPdf
+        ? (isEditing ? "Replace PDF File (optional)" : "Select Album PDF File *")
+        : (isEditing ? "Replace Photo (optional)" : "Select Photos (Multiple Allowed) *");
+    }
+    if (show3dWrap) show3dWrap.hidden = isPdf;
+  }
+
+  document.getElementById("wkType")?.addEventListener("change", syncWorkModalInputs);
+  document.getElementById("wkCategory")?.addEventListener("change", (e) => {
+    if (e.target.value === "album") {
+      document.getElementById("wkType").value = "pdf";
+      syncWorkModalInputs();
+    }
+  });
+  document.getElementById("wkFiles")?.addEventListener("change", (e) => {
+    const info = document.getElementById("wkFileInfo");
+    const files = Array.from(e.target.files || []);
+    if (info) info.textContent = files.length ? `${files.length} file(s) selected` : "";
+  });
+
+  function renderWork() {
+    const box = document.getElementById("workContainer");
+    if (!box) return;
+    const filtered = allWork.filter((m) => workFilter === "all" || m.category === workFilter);
+    if (!filtered.length) {
+      box.innerHTML = `<div class="empty-state"><h3 class="empty-state__title">No uploaded work yet</h3><p class="empty-state__text">Click "+ Upload Photos" (Haldi, Mehndi, Jaymaala, Kanyadaan, Vidai) or "+ Upload Album PDF" to showcase your real work live on clickastra.github.io.</p></div>`;
+      return;
+    }
+    box.innerHTML = filtered.map((m) => {
+      const catName = WORK_CAT_LABELS[m.category] || m.category;
+      const isPdf = m.media_type === "pdf" || m.category === "album";
+      return `
+        <article class="work-mgr-card${m.is_active ? "" : " is-inactive"}">
+          <div class="work-mgr-card__thumb">
+            ${isPdf
+              ? `<div class="work-mgr-card__pdf"><span>PDF ALBUM</span><small style="font-family:var(--font-sans);opacity:0.75;">Tap Open PDF</small></div>`
+              : `<img src="${esc(m.file_url)}" alt="${esc(m.title)}" loading="lazy" />`
+            }
+          </div>
+          <div class="work-mgr-card__badges">
+            <span class="booking-item__date">${esc(catName)}</span>
+            ${m.show_in_3d && !isPdf ? `<span class="booking-item__date" style="color:#82e9b3;">3D SHOWCASE</span>` : ""}
+            <span class="booking-item__date">${m.is_active ? "LIVE" : "HIDDEN"}</span>
+          </div>
+          <h3 class="pkg-mgr-card__name" style="font-size:1.18rem;">${esc(m.title)}</h3>
+          ${m.ceremony_tag ? `<span class="pkg-mgr-card__meta">${esc(m.ceremony_tag)}</span>` : ""}
+          <div class="quick-actions" style="margin-top:auto;">
+            <button type="button" class="btn btn--gold btn--sm" data-edit-work="${esc(m.id)}">Edit / Remove</button>
+            <a href="${esc(m.file_url)}" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--sm">${isPdf ? "Open PDF" : "View"}</a>
+          </div>
+        </article>`;
+    }).join("");
+    box.querySelectorAll("[data-edit-work]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = allWork.find((x) => x.id === btn.dataset.editWork);
+        if (item) openWorkModal(item, item.media_type);
+      });
+    });
+  }
+
+  function openWorkModal(item, defaultType) {
+    document.getElementById("workFormError").hidden = true;
+    document.getElementById("wkProgress").hidden = true;
+    document.getElementById("workForm").reset();
+    delWorkArmed = false;
+    const dwb = document.getElementById("deleteWorkBtn");
+    if (dwb) { dwb.classList.remove("is-confirming"); dwb.textContent = "Remove Work"; dwb.hidden = !item; }
+
+    document.getElementById("editWorkId").value = item?.id || "";
+    const kind = item?.media_type || (defaultType === "pdf" ? "pdf" : "photo");
+    document.getElementById("wkType").value = kind;
+    document.getElementById("wkCategory").value = item?.category || (kind === "pdf" ? "album" : (workFilter !== "all" ? workFilter : "haldi"));
+    document.getElementById("wkTitle").value = item?.title || "";
+    document.getElementById("wkTag").value = item?.ceremony_tag || "";
+    document.getElementById("wkOrder").value = String(item?.sort_order ?? 1);
+    document.getElementById("wkExternalUrl").value = item?.file_url || "";
+    document.getElementById("wkShow3d").checked = Boolean(item?.show_in_3d);
+    document.getElementById("wkActive").checked = item ? Boolean(item.is_active) : true;
+    document.getElementById("wkFileInfo").textContent = "";
+    document.getElementById("workModalTitle").textContent = item
+      ? `Edit — ${item.title}`
+      : (kind === "pdf" ? "Upload Wedding Album PDF" : "Upload Studio Photos");
+    document.getElementById("wkSubmitBtn").textContent = item ? "Save Changes" : "Upload & Publish Live";
+    syncWorkModalInputs();
+    openModal("workModal");
+  }
+
+  document.getElementById("workForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById("workFormError"); errEl.hidden = true;
+    const progEl = document.getElementById("wkProgress"); progEl.hidden = true;
+
+    if (!workTableReady) {
+      errEl.textContent = "Supabase SQL Editor me ek baar supabase-portfolio-setup.sql Run karein taaki upload chalu ho sake.";
+      errEl.hidden = false;
+      return;
+    }
+
+    const id = document.getElementById("editWorkId").value;
+    const mediaType = document.getElementById("wkType").value === "pdf" ? "pdf" : "photo";
+    const category = document.getElementById("wkCategory").value || (mediaType === "pdf" ? "album" : "haldi");
+    const baseTitle = document.getElementById("wkTitle").value.trim();
+    const ceremonyTag = document.getElementById("wkTag").value.trim();
+    const sortOrder = Math.max(1, Number(document.getElementById("wkOrder").value) || 1);
+    const showIn3d = mediaType === "photo" && document.getElementById("wkShow3d").checked;
+    const isActive = document.getElementById("wkActive").checked;
+    const files = Array.from(document.getElementById("wkFiles").files || []);
+    const externalUrl = safeUrl(document.getElementById("wkExternalUrl").value.trim());
+    const catNice = WORK_CAT_LABELS[category] || "ClickAstra Studio";
+
+    const submitBtn = document.getElementById("wkSubmitBtn");
+    submitBtn.disabled = true;
+
+    try {
+      if (id) {
+        const existing = allWork.find((x) => x.id === id);
+        let fileUrl = externalUrl || existing?.file_url || "";
+        let storagePath = existing?.storage_path || "";
+        if (files[0]) {
+          progEl.hidden = false;
+          progEl.textContent = "Uploading updated file…";
+          const f = files[0];
+          const prep = mediaType === "pdf"
+            ? { blob: f, ext: "pdf", contentType: f.type || "application/pdf" }
+            : await compressImageFile(f);
+          const path = `${mediaType === "pdf" ? "albums" : `photos/${category}`}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${prep.ext}`;
+          const { error: upErr } = await sb.storage.from("clickastra-media").upload(path, prep.blob, {
+            contentType: prep.contentType,
+            upsert: false
+          });
+          if (upErr) throw upErr;
+          const { data: pub } = sb.storage.from("clickastra-media").getPublicUrl(path);
+          fileUrl = pub.publicUrl;
+          storagePath = path;
+        }
+        if (!fileUrl) throw new Error("Please select a file or enter a valid https:// URL.");
+        const { error: dbErr } = await sb.from("portfolio_media").update({
+          title: baseTitle || existing?.title || catNice,
+          category,
+          media_type: mediaType,
+          file_url: fileUrl,
+          storage_path: storagePath,
+          ceremony_tag: ceremonyTag,
+          show_in_3d: showIn3d,
+          sort_order: sortOrder,
+          is_active: isActive
+        }).eq("id", id);
+        if (dbErr) throw dbErr;
+        closeModal("workModal");
+        toast("Portfolio item updated live!");
+        await loadAll();
+        return;
+      }
+
+      if (!files.length && !externalUrl) {
+        throw new Error("Please pick photo/PDF files to upload, or paste a direct https:// link.");
+      }
+
+      if (files.length) {
+        const rowsToInsert = [];
+        for (let i = 0; i < files.length; i++) {
+          progEl.hidden = false;
+          progEl.textContent = `Uploading ${i + 1} / ${files.length}…`;
+          const f = files[i];
+          const prep = mediaType === "pdf"
+            ? { blob: f, ext: "pdf", contentType: f.type || "application/pdf" }
+            : await compressImageFile(f);
+          const path = `${mediaType === "pdf" ? "albums" : `photos/${category}`}/${Date.now()}-${i}-${Math.random().toString(36).slice(2, 7)}.${prep.ext}`;
+          const { error: upErr } = await sb.storage.from("clickastra-media").upload(path, prep.blob, {
+            contentType: prep.contentType,
+            upsert: false
+          });
+          if (upErr) throw upErr;
+          const { data: pub } = sb.storage.from("clickastra-media").getPublicUrl(path);
+          const itemTitle = baseTitle
+            ? (files.length > 1 ? `${baseTitle} (${i + 1})` : baseTitle)
+            : (mediaType === "pdf" ? f.name.replace(/\.pdf$/i, "") : `${catNice} Moment`);
+          rowsToInsert.push({
+            title: itemTitle,
+            category,
+            media_type: mediaType,
+            file_url: pub.publicUrl,
+            storage_path: path,
+            ceremony_tag: ceremonyTag || catNice,
+            show_in_3d: showIn3d,
+            sort_order: sortOrder + i,
+            is_active: isActive
+          });
+        }
+        const { error: insErr } = await sb.from("portfolio_media").insert(rowsToInsert);
+        if (insErr) throw insErr;
+        closeModal("workModal");
+        toast(`${rowsToInsert.length} ${mediaType === "pdf" ? "Album PDF" : "photo(s)"} uploaded live!`);
+        await loadAll();
+        return;
+      }
+
+      const { error: linkErr } = await sb.from("portfolio_media").insert({
+        title: baseTitle || catNice,
+        category,
+        media_type: mediaType,
+        file_url: externalUrl,
+        storage_path: "",
+        ceremony_tag: ceremonyTag || catNice,
+        show_in_3d: showIn3d,
+        sort_order: sortOrder,
+        is_active: isActive
+      });
+      if (linkErr) throw linkErr;
+      closeModal("workModal");
+      toast("Published live to portfolio!");
+      await loadAll();
+    } catch (err) {
+      errEl.textContent = err?.message || "Upload failed.";
+      errEl.hidden = false;
+    } finally {
+      submitBtn.disabled = false;
+      progEl.hidden = true;
+    }
+  });
+
+  document.getElementById("deleteWorkBtn")?.addEventListener("click", async () => {
+    const id = document.getElementById("editWorkId").value;
+    if (!id) return;
+    const btn = document.getElementById("deleteWorkBtn");
+    if (!delWorkArmed) { delWorkArmed = true; btn.classList.add("is-confirming"); btn.textContent = "Click Again to Remove"; return; }
+    const existing = allWork.find((x) => x.id === id);
+    const { error } = await sb.from("portfolio_media").delete().eq("id", id);
+    if (error) return toast(error.message);
+    if (existing?.storage_path) {
+      await sb.storage.from("clickastra-media").remove([existing.storage_path]);
+    }
+    closeModal("workModal");
+    toast("Removed from portfolio.");
+    await loadAll();
   });
 
   /* ---------- TAB 3: Studios & Subscriptions SaaS ---------- */

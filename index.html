@@ -29,7 +29,7 @@
     href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=20270102g" />
+  <link rel="stylesheet" href="./styles.css?v=20270102i" />
   <link rel="stylesheet" href="./gold-hero.css" />
   <link rel="stylesheet" href="./lens-carousel.css" />
   <link rel="stylesheet" href="./package-spotlight.css" />
@@ -38,7 +38,7 @@
   <link rel="stylesheet" href="./spatial-3d.css" />
   <link rel="stylesheet" href="./wedtools.css?v=20270102g" />
   <link rel="stylesheet" href="./i18n.css?v=20270102g" />
-  <link rel="stylesheet" href="./theme.css?v=20270102g" />
+  <link rel="stylesheet" href="./theme.css?v=20270102i" />
   <noscript>
     <style>
       .reveal { opacity: 1 !important; transform: none !important; }
@@ -148,9 +148,13 @@
           </button>
           <div class="wt-cat__body" hidden>
             <button type="button" class="wt-sub-link" data-wt-filter="all"><span>All Portfolio Photos</span><span>&rarr;</span></button>
-            <button type="button" class="wt-sub-link" data-wt-filter="wedding"><span>Wedding Moments</span><span>&rarr;</span></button>
+            <button type="button" class="wt-sub-link" data-wt-filter="haldi"><span>Haldi Ceremony</span><span>&rarr;</span></button>
+            <button type="button" class="wt-sub-link" data-wt-filter="mehndi"><span>Mehndi Details</span><span>&rarr;</span></button>
+            <button type="button" class="wt-sub-link" data-wt-filter="jaymaala"><span>Jaymaala &amp; Pheras</span><span>&rarr;</span></button>
+            <button type="button" class="wt-sub-link" data-wt-filter="kanyadaan"><span>Kanyadaan</span><span>&rarr;</span></button>
+            <button type="button" class="wt-sub-link" data-wt-filter="vidai"><span>Vidai &amp; Griha Pravesh</span><span>&rarr;</span></button>
             <button type="button" class="wt-sub-link" data-wt-filter="prewedding"><span>Pre-Wedding Shoots</span><span>&rarr;</span></button>
-            <button type="button" class="wt-sub-link" data-wt-filter="haldi"><span>Haldi &amp; Mehndi</span><span>&rarr;</span></button>
+            <button type="button" class="wt-sub-link" data-wt-filter="album"><span>Sample Album PDFs</span><span>&rarr;</span></button>
             <a href="./glass-gallery.html" class="wt-sub-link"><span>3D Glass Gallery</span><span>&nearr;</span></a>
             <a href="#hall" class="wt-sub-link"><span>Atrium Exhibition Hall</span><span>&rarr;</span></a>
           </div>
@@ -183,7 +187,7 @@
             <svg class="wt-cat__chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6l4 4 4-4"/></svg>
           </button>
           <div class="wt-cat__body" hidden>
-            <button type="button" class="wt-sub-link" data-wt-filter="candid"><span>Candid Wedding Stills</span><span>&rarr;</span></button>
+            <button type="button" class="wt-sub-link" data-wt-filter="all"><span>Candid Wedding Stills</span><span>&rarr;</span></button>
             <button type="button" class="wt-sub-link" data-prefill="Full Wedding Coverage"><span>4K Multi-Cam Cinema</span><span>&rarr;</span></button>
             <button type="button" class="wt-sub-link" data-prefill="Pre-Wedding Shoot"><span>Pre-Wedding Shoots</span><span>&rarr;</span></button>
             <button type="button" class="wt-sub-link" data-wt-filter="bts"><span>Behind the Lens</span><span>&rarr;</span></button>
@@ -202,8 +206,10 @@
           </button>
           <div class="wt-cat__body" hidden>
             <button type="button" class="wt-sub-link" data-wt-filter="haldi"><span>Haldi Ceremony Gallery</span><span>&rarr;</span></button>
-            <button type="button" class="wt-sub-link" data-wt-filter="bridal"><span>Bridal Couture &amp; Mehndi</span><span>&rarr;</span></button>
-            <button type="button" class="wt-sub-link" data-wt-filter="ritual"><span>Mandap &amp; Night Baraat</span><span>&rarr;</span></button>
+            <button type="button" class="wt-sub-link" data-wt-filter="mehndi"><span>Mehndi Art Gallery</span><span>&rarr;</span></button>
+            <button type="button" class="wt-sub-link" data-wt-filter="jaymaala"><span>Jaymaala &amp; Pheras</span><span>&rarr;</span></button>
+            <button type="button" class="wt-sub-link" data-wt-filter="kanyadaan"><span>Kanyadaan Ceremony</span><span>&rarr;</span></button>
+            <button type="button" class="wt-sub-link" data-wt-filter="vidai"><span>Vidai &amp; Griha Pravesh</span><span>&rarr;</span></button>
             <button type="button" class="wt-sub-link" data-prefill="Haldi &amp; Mehndi"><span>Book Haldi &amp; Mehndi</span><span>&rarr;</span></button>
           </div>
         </div>
@@ -588,21 +594,53 @@
 
         <div class="filter-bar reveal" role="tablist" aria-label="Filter Portfolio">
           <button class="filter-btn is-active" type="button" role="tab" aria-selected="true" data-filter="all">All</button>
-          <button class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="wedding">Wedding</button>
+          <button class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="haldi">Haldi</button>
+          <button class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="mehndi">Mehndi</button>
+          <button class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="jaymaala">Jaymaala</button>
+          <button class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="kanyadaan">Kanyadaan</button>
+          <button class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="vidai">Vidai</button>
           <button class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="prewedding">Pre-Wedding</button>
-          <button class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="haldi">Haldi &amp; Mehndi</button>
           <button class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="bridal">Bridal</button>
           <button class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="bts">Behind the Lens</button>
+          <button class="filter-btn" type="button" role="tab" aria-selected="false" data-filter="album">Albums (PDF)</button>
           <button class="filter-btn" type="button" data-open-wt="videos">Best Videos &rarr;</button>
         </div>
 
-        <!-- Category Thumbnail Cards (Click Now to Filter or Open Videos) -->
+        <!-- Category Thumbnail Cards (Auto-synced from Studio Uploads) -->
         <div class="cat-strip reveal" aria-label="Explore portfolio categories">
           <button type="button" class="cat-card" data-cat-jump="haldi">
             <span class="cat-card__thumb">
               <img src="./assets/haldi-moment.jpg" alt="Haldi Ceremony gallery" loading="lazy" />
             </span>
-            <h3 class="cat-card__title">Haldi Ceremony</h3>
+            <h3 class="cat-card__title">Haldi</h3>
+            <span class="cat-card__cta">Click Now &rarr;</span>
+          </button>
+          <button type="button" class="cat-card" data-cat-jump="mehndi">
+            <span class="cat-card__thumb">
+              <img src="./assets/mehndi-details.jpg" alt="Mehndi details gallery" loading="lazy" />
+            </span>
+            <h3 class="cat-card__title">Mehndi</h3>
+            <span class="cat-card__cta">Click Now &rarr;</span>
+          </button>
+          <button type="button" class="cat-card" data-cat-jump="jaymaala">
+            <span class="cat-card__thumb">
+              <img src="./assets/pheras-fire.jpg" alt="Jaymaala and Pheras ceremony" loading="lazy" />
+            </span>
+            <h3 class="cat-card__title">Jaymaala</h3>
+            <span class="cat-card__cta">Click Now &rarr;</span>
+          </button>
+          <button type="button" class="cat-card" data-cat-jump="kanyadaan">
+            <span class="cat-card__thumb">
+              <img src="./assets/kanyadaan-ritual.jpg" alt="Kanyadaan ritual moments" loading="lazy" />
+            </span>
+            <h3 class="cat-card__title">Kanyadaan</h3>
+            <span class="cat-card__cta">Click Now &rarr;</span>
+          </button>
+          <button type="button" class="cat-card" data-cat-jump="vidai">
+            <span class="cat-card__thumb">
+              <img src="./assets/grihapravesh-ritual.jpg" alt="Vidai and Griha Pravesh ceremony" loading="lazy" />
+            </span>
+            <h3 class="cat-card__title">Vidai</h3>
             <span class="cat-card__cta">Click Now &rarr;</span>
           </button>
           <button type="button" class="cat-card" data-cat-jump="prewedding">
@@ -612,26 +650,19 @@
             <h3 class="cat-card__title">Pre-Wedding</h3>
             <span class="cat-card__cta">Click Now &rarr;</span>
           </button>
-          <button type="button" class="cat-card" data-cat-jump="wedding">
-            <span class="cat-card__thumb">
-              <img src="./assets/kanyadaan-ritual.jpg" alt="Wedding moments" loading="lazy" />
-            </span>
-            <h3 class="cat-card__title">Wedding</h3>
-            <span class="cat-card__cta">Click Now &rarr;</span>
-          </button>
           <button type="button" class="cat-card" data-cat-jump="bridal">
             <span class="cat-card__thumb">
-              <img src="./assets/bridal-portrait.jpg" alt="Portrait sessions" loading="lazy" />
+              <img src="./assets/bridal-portrait.jpg" alt="Bridal portraits" loading="lazy" />
             </span>
-            <h3 class="cat-card__title">Portrait Sessions</h3>
+            <h3 class="cat-card__title">Portraits</h3>
             <span class="cat-card__cta">Click Now &rarr;</span>
           </button>
-          <button type="button" class="cat-card" data-cat-jump="bts">
+          <button type="button" class="cat-card" data-cat-jump="album">
             <span class="cat-card__thumb">
-              <img src="./assets/behind-the-lens.jpg" alt="Behind the lens cinema crew" loading="lazy" />
+              <img src="./assets/mandap-decor.jpg" alt="Sample wedding album PDFs" loading="lazy" />
             </span>
-            <h3 class="cat-card__title">Behind the Lens</h3>
-            <span class="cat-card__cta">Click Now &rarr;</span>
+            <h3 class="cat-card__title">Album PDFs</h3>
+            <span class="cat-card__cta">Open Albums &rarr;</span>
           </button>
           <button type="button" class="cat-card" data-open-wt="videos">
             <span class="cat-card__thumb">
@@ -644,11 +675,11 @@
 
         <div class="gallery-grid" id="galleryGrid">
           <!-- Card 1: Wide — Kanyadaan Ritual -->
-          <article class="gallery-card gallery-card--wide reveal" data-category="wedding" tabindex="0" role="button" aria-label="Open Sacred Kanyadaan image">
+          <article class="gallery-card gallery-card--wide reveal" data-category="kanyadaan" tabindex="0" role="button" aria-label="Open Sacred Kanyadaan image">
             <img src="./assets/kanyadaan-ritual.jpg" alt="Close-up of Indian wedding Kanyadaan ritual with henna hands, red and gold bangles, and sacred water pouring" loading="lazy" />
             <div class="viewfinder" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
             <div class="gallery-card__overlay">
-              <span class="gallery-card__tag">Sacred Ritual</span>
+              <span class="gallery-card__tag">Kanyadaan</span>
               <h3 class="gallery-card__title">Kanyadaan in Gold &amp; Crimson</h3>
             </div>
           </article>
@@ -658,17 +689,17 @@
             <img src="./assets/bridal-portrait.jpg" alt="Sunset portrait of an Indian bride wearing a richly embroidered red and gold lehenga with traditional chooda and maang tikka" loading="lazy" />
             <div class="viewfinder" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
             <div class="gallery-card__overlay">
-              <span class="gallery-card__tag">Bridal Couture</span>
+              <span class="gallery-card__tag">Bridal Portraits</span>
               <h3 class="gallery-card__title">Golden Hour &amp; Crimson Grace</h3>
             </div>
           </article>
 
-          <!-- Card 3: Tall — Sacred Fire Pheras -->
-          <article class="gallery-card gallery-card--tall reveal" data-category="wedding" tabindex="0" role="button" aria-label="Open Sacred Fire Havan image">
+          <!-- Card 3: Tall — Jaymaala & Pheras -->
+          <article class="gallery-card gallery-card--tall reveal" data-category="jaymaala" tabindex="0" role="button" aria-label="Open Jaymaala & Sacred Pheras image">
             <img src="./assets/pheras-fire.jpg" alt="Sacred Indian wedding havan fire glowing warmly beneath the bride and groom's clasped hands" loading="lazy" />
             <div class="viewfinder" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
             <div class="gallery-card__overlay">
-              <span class="gallery-card__tag">Sacred Pheras</span>
+              <span class="gallery-card__tag">Jaymaala &amp; Pheras</span>
               <h3 class="gallery-card__title">Vows Around the Eternal Flame</h3>
             </div>
           </article>
@@ -684,7 +715,7 @@
           </article>
 
           <!-- Card 5: Standard — Mehndi Details -->
-          <article class="gallery-card reveal" data-category="haldi" tabindex="0" role="button" aria-label="Open Mehndi palms close-up">
+          <article class="gallery-card reveal" data-category="mehndi" tabindex="0" role="button" aria-label="Open Mehndi palms close-up">
             <img src="./assets/mehndi-details.jpg" alt="Fine-art close-up of an Indian bride's intricately henna-patterned palms with traditional bangles" loading="lazy" />
             <div class="viewfinder" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
             <div class="gallery-card__overlay">
@@ -693,12 +724,12 @@
             </div>
           </article>
 
-          <!-- Card 6: Standard — Griha Pravesh -->
-          <article class="gallery-card reveal" data-category="wedding" tabindex="0" role="button" aria-label="Open Griha Pravesh ritual image">
+          <!-- Card 6: Standard — Vidai & Griha Pravesh -->
+          <article class="gallery-card reveal" data-category="vidai" tabindex="0" role="button" aria-label="Open Vidai & Griha Pravesh ritual image">
             <img src="./assets/grihapravesh-ritual.jpg" alt="Indian bride stepping into her new home tipping a copper kalash of white jasmine and marigold petals" loading="lazy" />
             <div class="viewfinder" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
             <div class="gallery-card__overlay">
-              <span class="gallery-card__tag">Griha Pravesh</span>
+              <span class="gallery-card__tag">Vidai &amp; Griha Pravesh</span>
               <h3 class="gallery-card__title">First Steps in Rose &amp; Marigold</h3>
             </div>
           </article>
@@ -734,9 +765,20 @@
           </article>
         </div>
 
+        <!-- Live Studio Sample Album PDFs (Auto-populated when uploaded from Admin Console) -->
+        <div class="portfolio-albums-wrap" id="portfolioAlbumsWrap" hidden>
+          <div class="portfolio-albums-head">
+            <div>
+              <p class="eyebrow" style="margin-bottom:0.15rem;">E-Albums &amp; Sample Books</p>
+              <h3 class="portfolio-albums-title">Wedding <em>Album PDFs</em></h3>
+            </div>
+            <a href="./portal.html" class="btn btn--ghost btn--sm">Client Private Album Login &nearr;</a>
+          </div>
+          <div class="album-grid" id="portfolioAlbumsGrid"></div>
+        </div>
+
         <p class="gallery-note">
-          Curated stock preview gallery — swap files inside <code>assets/</code> anytime with
-          your latest real ClickAstra wedding shoots.
+          Curated stock &amp; live studio archive — upload your Haldi, Mehndi, Jaymaala, Kanyadaan, Vidai &amp; Album PDFs directly from <code>Admin Console</code>.
         </p>
       </div>
     </section>
@@ -2440,16 +2482,16 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
   <script src="./config.js?v=20270102f"></script>
   <script src="./gold-hero.js" defer></script>
-  <script src="./lens-carousel.js" defer></script>
+  <script src="./lens-carousel.js?v=20270102i" defer></script>
   <script src="./package-spotlight.js" defer></script>
   <script src="./atrium-hall.js" defer></script>
   <script src="./spatial-decks.js?v=20270102f" defer></script>
   <script src="./i18n-data-a.js" defer></script>
-  <script src="./i18n-data-b.js?v=20270102h" defer></script>
+  <script src="./i18n-data-b.js?v=20270102i" defer></script>
   <script src="./i18n.js" defer></script>
   <script src="./theme.js" defer></script>
   <script src="./spatial-3d.js?v=20270102g" defer></script>
   <script src="./wedtools.js?v=20270102f" defer></script>
-  <script src="./app.js?v=20270102f" defer></script>
+  <script src="./app.js?v=20270102i" defer></script>
 </body>
 </html>

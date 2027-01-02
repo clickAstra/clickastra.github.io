@@ -1035,17 +1035,17 @@ code {
   display: none;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1180px) {
   .cat-strip {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(9, minmax(0, 1fr));
     overflow-x: visible;
   }
 }
 
 .cat-card {
   position: relative;
-  flex: 0 0 138px;
+  flex: 0 0 124px;
   scroll-snap-align: start;
   display: flex;
   flex-direction: column;
@@ -1059,10 +1059,88 @@ code {
   transition: transform 0.25s var(--ease), border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1180px) {
   .cat-card {
     flex: initial;
   }
+}
+
+.portfolio-albums-wrap {
+  margin-top: 2rem;
+  padding: 1.35rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-strong);
+  background: linear-gradient(160deg, rgba(22, 20, 18, 0.92), rgba(11, 11, 14, 0.96));
+}
+
+.portfolio-albums-wrap[hidden] {
+  display: none;
+}
+
+.portfolio-albums-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.portfolio-albums-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.35rem, 2.8vw, 1.85rem);
+  font-weight: 500;
+}
+
+.portfolio-albums-title em {
+  font-style: italic;
+  color: var(--gold-light);
+}
+
+.album-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+  gap: 0.95rem;
+}
+
+.album-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 1.1rem;
+  border-radius: 16px;
+  border: 1px solid rgba(214, 177, 106, 0.26);
+  background: rgba(16, 15, 20, 0.94);
+}
+
+.album-card__badge {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 0.24rem 0.62rem;
+  border-radius: 999px;
+  background: rgba(214, 177, 106, 0.14);
+  border: 1px solid rgba(214, 177, 106, 0.34);
+  color: var(--gold-light);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.album-card__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.28rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.album-card__actions {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 .cat-card:hover,

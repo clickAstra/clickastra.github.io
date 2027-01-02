@@ -182,23 +182,38 @@
     revealEls.forEach((el) => el.classList.add("is-visible"));
   }
 
-  /* ---------- Portfolio Filtering & Category Cards ---------- */
+  /* ---------- Portfolio Filtering & Category Cards (Works for Static + Live Uploaded Photos & Albums) ---------- */
   const filterButtons = document.querySelectorAll(".filter-btn");
   const catCards = Array.from(document.querySelectorAll(".cat-card[data-cat-jump]"));
-  const galleryCards = Array.from(document.querySelectorAll(".gallery-card"));
+  const galleryGrid = document.getElementById("galleryGrid");
+  const albumsWrap = document.getElementById("portfolioAlbumsWrap");
+  let activePortfolioFilter = "all";
+
+  function getGalleryCards() {
+    return galleryGrid ? Array.from(galleryGrid.querySelectorAll(".gallery-card")) : [];
+  }
 
   function applyPortfolioFilter(filter) {
+    activePortfolioFilter = filter || "all";
     filterButtons.forEach((b) => {
-      const active = b.dataset.filter === filter;
+      const active = b.dataset.filter === activePortfolioFilter;
       b.classList.toggle("is-active", active);
       b.setAttribute("aria-selected", String(active));
     });
-    catCards.forEach((c) => c.classList.toggle("is-active", c.dataset.catJump === filter));
-    galleryCards.forEach((card) => {
-      const match = filter === "all" || card.dataset.category === filter;
+    catCards.forEach((c) => c.classList.toggle("is-active", c.dataset.catJump === activePortfolioFilter));
+
+    const isAlbumView = activePortfolioFilter === "album";
+    getGalleryCards().forEach((card) => {
+      const cat = card.dataset.category || "";
+      const match = !isAlbumView && (activePortfolioFilter === "all" || cat === activePortfolioFilter);
       card.classList.toggle("is-hidden", !match);
       if (match) card.classList.add("is-visible");
     });
+
+    if (albumsWrap) {
+      const hasAlbums = Boolean(albumsWrap.querySelector(".album-card"));
+      albumsWrap.hidden = !hasAlbums || (activePortfolioFilter !== "all" && activePortfolioFilter !== "album");
+    }
   }
 
   filterButtons.forEach((btn) => {
@@ -213,7 +228,8 @@
       const cat = card.dataset.catJump;
       if (!cat) return;
       applyPortfolioFilter(cat);
-      document.getElementById("galleryGrid")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      const target = cat === "album" ? (albumsWrap || galleryGrid) : galleryGrid;
+      target?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
   });
 
@@ -256,7 +272,7 @@
   }
 
   function openLightbox(card) {
-    activeCards = galleryCards.filter((c) => !c.classList.contains("is-hidden"));
+    activeCards = getGalleryCards().filter((c) => !c.classList.contains("is-hidden"));
     currentIndex = Math.max(0, activeCards.indexOf(card));
     renderLightbox();
     lightbox.hidden = false;
@@ -275,14 +291,18 @@
     renderLightbox();
   }
 
-  galleryCards.forEach((card) => {
-    card.addEventListener("click", () => openLightbox(card));
-    card.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        openLightbox(card);
-      }
-    });
+  galleryGrid?.addEventListener("click", (e) => {
+    const card = e.target.closest(".gallery-card");
+    if (card) openLightbox(card);
+  });
+
+  galleryGrid?.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const card = e.target.closest(".gallery-card");
+    if (card) {
+      e.preventDefault();
+      openLightbox(card);
+    }
   });
 
   lbClose?.addEventListener("click", closeLightbox);
@@ -917,6 +937,114 @@
     }
   }
 
+  const CATEGORY_NAMES = {
+    haldi: "Haldi Ceremony",
+    mehndi: "Mehndi Details",
+    jaymaala: "Jaymaala & Pheras",
+    kanyadaan: "Kanyadaan Ritual",
+    vidai: "Vidai & Griha Pravesh",
+    prewedding: "Pre-Wedding",
+    bridal: "Bridal Portraits",
+    bts: "Behind the Lens",
+    album: "Wedding Album PDF"
+  };
+
+  async function syncPortfolioMedia() {
+    const cfg = window.CLICKASTRA_CONFIG || {};
+    if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY || !window.supabase?.createClient) return;
+    if (!galleryGrid) return;
+
+    try {
+      const sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+      const { data: items, error } = await sb
+        .from("portfolio_media")
+        .select("*")
+        .eq("is_active", true)
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: false });
+      if (error || !Array.isArray(items) || !items.length) return;
+
+      const photos = items.filter((m) => m.media_type === "photo" && /^https?:\/\//i.test(m.file_url || ""));
+      const pdfs = items.filter((m) => (m.media_type === "pdf" || m.category === "album") && /^https?:\/\//i.test(m.file_url || ""));
+
+      /* Prepend Admin-uploaded real wedding photos into their exact categories */
+      if (photos.length) {
+        const uploadedHtml = photos.map((m, idx) => {
+          const cat = m.category || "haldi";
+          const catLabel = m.ceremony_tag || CATEGORY_NAMES[cat] || "Wedding Moment";
+          const spanCls = idx === 0 ? " gallery-card--wide" : (idx === 1 ? " gallery-card--tall" : "");
+          return `
+            <article class="gallery-card${spanCls} is-live-upload reveal is-visible" data-category="${escHtml(cat)}" tabindex="0" role="button" aria-label="Open ${escHtml(m.title)}">
+              <img src="${escHtml(m.file_url)}" alt="${escHtml(m.title)}" loading="lazy" />
+              <div class="viewfinder" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+              <div class="gallery-card__overlay">
+                <span class="gallery-card__tag">${escHtml(catLabel)}</span>
+                <h3 class="gallery-card__title">${escHtml(m.title)}</h3>
+              </div>
+            </article>`;
+        }).join("");
+
+        galleryGrid.querySelectorAll(".is-live-upload").forEach((el) => el.remove());
+        galleryGrid.insertAdjacentHTML("afterbegin", uploadedHtml);
+
+        /* Automatically refresh Category Card cover photo with latest uploaded work */
+        const latestByCat = {};
+        photos.forEach((m) => {
+          if (m.category && !latestByCat[m.category]) latestByCat[m.category] = m;
+        });
+        catCards.forEach((card) => {
+          const hit = latestByCat[card.dataset.catJump];
+          const thumbImg = card.querySelector(".cat-card__thumb img");
+          if (hit && thumbImg) {
+            thumbImg.src = hit.file_url;
+            thumbImg.alt = hit.title;
+          }
+        });
+
+        /* Sync show_in_3d photos into Curved Lens Carousel */
+        const featured3d = photos.filter((m) => m.show_in_3d);
+        if (featured3d.length) {
+          window.ClickAstraLensCarousel?.setCustomSlides(
+            featured3d.map((m) => ({
+              kicker: m.ceremony_tag || CATEGORY_NAMES[m.category] || "ClickAstra Work",
+              title: m.title,
+              caption: "ClickAstra Studio & Films · Rath, Hamirpur",
+              image: m.file_url,
+              alt: m.title
+            }))
+          );
+        }
+      }
+
+      /* Render uploaded Wedding Album PDFs cleanly inside Portfolio */
+      const albumsGrid = document.getElementById("portfolioAlbumsGrid");
+      if (albumsGrid && albumsWrap) {
+        if (pdfs.length) {
+          albumsGrid.innerHTML = pdfs.map((pdf) => {
+            const safePdfUrl = escHtml(pdf.file_url);
+            return `
+              <article class="album-card">
+                <span class="album-card__badge">${escHtml(pdf.ceremony_tag || "Wedding Album PDF")}</span>
+                <h4 class="album-card__title">${escHtml(pdf.title)}</h4>
+                <div class="album-card__actions">
+                  <a href="${safePdfUrl}" target="_blank" rel="noopener noreferrer" class="btn btn--gold btn--sm">Open Album PDF &nearr;</a>
+                  <a href="${safePdfUrl}" download class="btn btn--ghost btn--sm">Download</a>
+                </div>
+              </article>`;
+          }).join("");
+        } else {
+          albumsGrid.innerHTML = "";
+        }
+      }
+
+      applyPortfolioFilter(activePortfolioFilter);
+      window.ClickAstraDecks?.refreshPortfolio?.();
+    } catch {
+      /* Retain curated fallback portfolio seamlessly */
+    }
+  }
+
   syncLivePackages();
+  syncPortfolioMedia();
   window.ClickAstraOpenBooking = openBookModal;
 })();

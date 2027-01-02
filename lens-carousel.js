@@ -536,4 +536,37 @@
   }, 1500);
 
   reduced.addEventListener?.("change", () => kick());
+
+  window.ClickAstraLensCarousel = {
+    setCustomSlides(customList) {
+      if (!Array.isArray(customList) || !customList.length) return;
+      const limit = Math.min(customList.length, SLIDES.length);
+      for (let i = 0; i < limit; i++) {
+        const srcSlide = customList[i];
+        if (!srcSlide?.image) continue;
+        SLIDES[i] = {
+          kicker: srcSlide.kicker || SLIDES[i].kicker,
+          title: srcSlide.title || SLIDES[i].title,
+          caption: srcSlide.caption || SLIDES[i].caption,
+          image: srcSlide.image,
+          alt: srcSlide.alt || srcSlide.title || SLIDES[i].alt
+        };
+        const img = new Image();
+        if (/^https?:\/\//i.test(srcSlide.image)) img.crossOrigin = "anonymous";
+        img.decoding = "async";
+        const idxCopy = i;
+        img.onload = () => {
+          if (disposed) return;
+          gl.bindTexture(gl.TEXTURE_2D, tex[idxCopy].t);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+          tex[idxCopy].aspect = img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 0.8;
+          tex[idxCopy].ready = true;
+          kick();
+        };
+        img.src = srcSlide.image;
+      }
+      if (current < limit) renderCopy(current, true);
+      kick();
+    }
+  };
 })();

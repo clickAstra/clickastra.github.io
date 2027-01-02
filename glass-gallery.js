@@ -544,9 +544,11 @@ if (webglAlive && renderer) {
 
   /* ---------- Load 10 Curved Real Wedding Photo Frames ---------- */
   const loader = new THREE.TextureLoader();
+  loader.setCrossOrigin("anonymous");
   const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy?.() || 4);
   const photoMeshes = [];
   const frameGroups = [];
+  const frameHolders = [];
   let loadedCount = 0;
 
   FRAMES.forEach((f, idx) => {
@@ -591,8 +593,10 @@ if (webglAlive && renderer) {
     photoMesh.renderOrder = 1;
     group.add(photoMesh);
     photoMeshes.push(photoMesh);
+    frameHolders.push({ photoMesh, backMesh, goldPin, photoMat });
 
-    loader.load(
+    function loadFrameTexture(imgSrc) {
+      loader.load(
       f.image,
       (tex) => {
         tex.colorSpace = THREE.SRGBColorSpace;
@@ -630,15 +634,58 @@ if (webglAlive && renderer) {
         }
       },
       undefined,
-      () => {
-        loadedCount++;
-        if (loadedCount >= N) {
-          canvas.classList.add("is-ready");
-          loadingEl.classList.add("is-hidden");
+        () => {
+          loadedCount++;
+          if (loadedCount >= N) {
+            canvas.classList.add("is-ready");
+            loadingEl.classList.add("is-hidden");
+          }
         }
-      }
-    );
+      );
+    }
+    frameHolders[idx].reload = loadFrameTexture;
+    loadFrameTexture(f.image);
   });
+
+  /* Live sync Admin-uploaded show_in_3d wedding photos into the 3D Glass Cylinder */
+  (async () => {
+    try {
+      const cfg = window.CLICKASTRA_CONFIG || {};
+      if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY || !window.supabase?.createClient) return;
+      const sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+      const { data: rows, error } = await sb
+        .from("portfolio_media")
+        .select("*")
+        .eq("is_active", true)
+        .eq("media_type", "photo")
+        .eq("show_in_3d", true)
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: false })
+        .limit(N);
+      if (error || !Array.isArray(rows) || !rows.length) return;
+      rows.forEach((m, i) => {
+        if (!/^https?:\/\//i.test(m.file_url || "") || !frameHolders[i]) return;
+        FRAMES[i] = {
+          kicker: m.ceremony_tag || (m.category || "Wedding").toUpperCase(),
+          title: m.title,
+          caption: "ClickAstra Studio & Films · Rath, Hamirpur",
+          image: m.file_url,
+          alt: m.title
+        };
+        frameHolders[i].reload(m.file_url);
+        const tile = gridEl?.querySelector(`.gg-tile[data-idx="${i}"]`);
+        if (tile) {
+          const im = tile.querySelector("img");
+          const tg = tile.querySelector(".gg-tile__tag");
+          const tt = tile.querySelector(".gg-tile__title");
+          if (im) { im.src = m.file_url; im.alt = m.title; }
+          if (tg) tg.innerHTML = `${pad2(i + 1)} &middot; ${FRAMES[i].kicker}`;
+          if (tt) tt.textContent = m.title;
+        }
+      });
+      updateCard(activeIdx);
+    } catch { /* retain curated fallback smoothly */ }
+  })();
 
   /* Safety reveal if local cache loads differently */
   window.setTimeout(() => {
