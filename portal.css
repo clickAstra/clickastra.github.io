@@ -46,7 +46,29 @@
 }
 
 .portal-main {
-  padding: 6.4rem 0 4.5rem;
+  padding: 6.8rem 0 4.5rem;
+}
+
+@media (max-width: 640px) {
+  .portal-main {
+    padding: 6.6rem 0 4rem;
+  }
+
+  .portal-header__right {
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .portal-header__right .mode-pill {
+    display: none;
+  }
+
+  .portal-header__right .btn--sm {
+    height: 30px;
+    padding: 0 9px;
+    font-size: 9.5px;
+    letter-spacing: 0.04em;
+  }
 }
 
 /* Demo Notice */
