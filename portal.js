@@ -287,11 +287,28 @@
       },
       async signIn({ email, password }) {
         const ident = String(email || "").trim();
-        if (!ident || !ident.includes("@")) {
-          throw new Error("Please sign in using your registered Email ID (or use Continue with Google below).");
+        let loginEmail = ident;
+        if (!ident.includes("@")) {
+          const digits = ident.replace(/\D/g, "");
+          if (digits.length < 10) {
+            throw new Error("Please enter a valid Email ID or 10-digit Mobile Number.");
+          }
+          const { data: resolvedEmail, error: rpcErr } = await sb.rpc("login_email_for_phone", { p_phone: ident });
+          if (rpcErr) {
+            throw new Error("Mobile + Password login abhi Supabase SQL setup (`supabase-phone-login-setup.sql`) Run karne ke baad chalega. Tab tak Email ID se login karein.");
+          }
+          if (!resolvedEmail) {
+            throw new Error("Invalid mobile number/email or password.");
+          }
+          loginEmail = resolvedEmail;
         }
-        const { data, error } = await sb.auth.signInWithPassword({ email: ident, password });
-        if (error) throw error;
+        const { data, error } = await sb.auth.signInWithPassword({ email: loginEmail, password });
+        if (error) {
+          if (/email not confirmed/i.test(error.message || "")) {
+            throw new Error("Please confirm your email link first (inbox check karein), phir Email ya Mobile + Password se login ho jayega.");
+          }
+          throw error;
+        }
         const profile = await loadProfile(data.user);
         return { user: data.user, profile };
       },
@@ -1290,7 +1307,7 @@
     const email = document.getElementById("loginEmail").value.trim();
     const password = document.getElementById("loginPassword").value;
     if (!email || !password) {
-      loginError.textContent = "Please enter both registered Email ID and password.";
+      loginError.textContent = "Please enter Email ID / Mobile Number and password.";
       loginError.hidden = false;
       return;
     }
