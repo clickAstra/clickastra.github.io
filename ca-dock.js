@@ -759,6 +759,7 @@
         showToast(`Profile handle: @${handle}`);
       } else if (act === "switch" || act === "logout") {
         const sb = getSb();
+        window.ClickAstraSessionGuard?.clearLocal?.();
         if (sb) await sb.auth.signOut();
         try { window.localStorage.removeItem("clickastra_local_session_v1"); } catch { /* ignore */ }
         stateProfile = null;
@@ -778,6 +779,11 @@
   /* ---------- Sync Lifecycle ---------- */
   window.addEventListener("pageshow", syncSessionAndData);
   window.addEventListener("focus", syncSessionAndData);
+  window.addEventListener("clickastra:forced-logout", () => {
+    stateProfile = null;
+    stateBookings = [];
+    renderDock();
+  });
   window.addEventListener("storage", (e) => {
     if (!e.key || e.key.includes("auth-token") || e.key.includes("clickastra_local")) {
       syncSessionAndData();

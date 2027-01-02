@@ -5,9 +5,13 @@
 
 (() => {
   const CFG = window.CLICKASTRA_CONFIG || {};
-  const sb = window.supabase?.createClient && CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY
-    ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY)
-    : null;
+  const sb = (() => {
+    if (!window.supabase?.createClient || !CFG.SUPABASE_URL || !CFG.SUPABASE_ANON_KEY) return null;
+    if (!window.__CLICKASTRA_SB) {
+      window.__CLICKASTRA_SB = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
+    }
+    return window.__CLICKASTRA_SB;
+  })();
 
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const formatINR = (n) => "₹" + new Intl.NumberFormat("en-IN").format(Number(n) || 0);
@@ -1448,16 +1452,20 @@
   });
 
   /* Auth */
-  async function enterIfAdmin(user) {
+  async function enterIfAdmin(user, isFreshLogin) {
     const { data: profile } = await sb.from("profiles").select("role, full_name, avatar_url").eq("id", user.id).single();
     if (profile?.role !== "admin") {
-      await sb.auth.signOut();
+      window.ClickAstraSessionGuard?.clearLocal?.();
+      await sb.auth.signOut({ scope: "local" });
       if (admDockBar) admDockBar.hidden = true;
       document.body.classList.remove("has-ca-dock");
       loadingView.hidden = true; dashboardView.hidden = true; signOutBtn.hidden = true; authView.hidden = false;
       loginError.textContent = "Access denied — Super Admin only. Please use Client Portal (portal.html).";
       loginError.hidden = false;
       return;
+    }
+    if (isFreshLogin) {
+      await window.ClickAstraSessionGuard?.claimNewSession?.(user);
     }
     const adminName = profile.full_name || "Hariom Shakhya";
     document.getElementById("dashUserName").textContent = adminName;
@@ -1483,10 +1491,11 @@
       password: document.getElementById("loginPassword").value
     });
     if (error) { loginError.textContent = error.message; loginError.hidden = false; return; }
-    await enterIfAdmin(data.user);
+    await enterIfAdmin(data.user, true);
   });
 
   signOutBtn.addEventListener("click", async () => {
+    window.ClickAstraSessionGuard?.clearLocal?.();
     await sb.auth.signOut();
     if (admDockBar) admDockBar.hidden = true;
     document.body.classList.remove("has-ca-dock");

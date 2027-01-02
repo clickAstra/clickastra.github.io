@@ -162,7 +162,10 @@
      Adapter 1: Real Supabase Cloud Auth + PostgreSQL
      ========================================================================== */
   function createSupabaseAdapter() {
-    const sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
+    if (!window.__CLICKASTRA_SB) {
+      window.__CLICKASTRA_SB = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
+    }
+    const sb = window.__CLICKASTRA_SB;
     let cachedSettings = null;
 
     async function getAuthCapabilities() {
@@ -269,12 +272,14 @@
         if (!data.session) {
           return { needsVerification: true, email, phone: cleanPhone, fullName };
         }
+        await window.ClickAstraSessionGuard?.claimNewSession?.(data.user);
         const profile = await loadProfile(data.user);
         return { user: data.user, profile };
       },
       async verifySignupEmailOtp({ email, token }) {
         const { data, error } = await sb.auth.verifyOtp({ email, token, type: "signup" });
         if (error) throw error;
+        await window.ClickAstraSessionGuard?.claimNewSession?.(data.user);
         const profile = await loadProfile(data.user);
         return { user: data.user, profile };
       },
@@ -306,6 +311,7 @@
         const { data, error } = await sb.auth.updateUser({ password: newPassword });
         if (error) throw error;
         const user = data?.user || (await sb.auth.getUser()).data?.user;
+        if (user) await window.ClickAstraSessionGuard?.claimNewSession?.(user);
         const profile = user ? await loadProfile(user) : null;
         return { user, profile };
       },
@@ -325,6 +331,7 @@
       async verifyLoginOtp({ target, token }) {
         const { data, error } = await sb.auth.verifyOtp({ email: target, token, type: "email" });
         if (error) throw error;
+        await window.ClickAstraSessionGuard?.claimNewSession?.(data.user);
         const profile = await loadProfile(data.user);
         return { user: data.user, profile };
       },
@@ -352,6 +359,7 @@
           }
           throw error;
         }
+        await window.ClickAstraSessionGuard?.claimNewSession?.(data.user);
         const profile = await loadProfile(data.user);
         return { user: data.user, profile };
       },
@@ -360,6 +368,7 @@
         if (caps && caps.external && caps.external.google === false) {
           throw new Error("GOOGLE_NOT_ENABLED");
         }
+        window.ClickAstraSessionGuard?.markOAuthPending?.();
         const redirectTo = window.location.origin + window.location.pathname;
         const { error } = await sb.auth.signInWithOAuth({
           provider: "google",
@@ -371,6 +380,7 @@
         if (error) throw error;
       },
       async signOut() {
+        window.ClickAstraSessionGuard?.clearLocal?.();
         await sb.auth.signOut();
       },
       async getFeatureFlags() {
@@ -957,11 +967,13 @@
     }
 
     if (!IS_ADMIN_PAGE && role === "admin") {
+      await window.ClickAstraSessionGuard?.ensureOAuthClaimed?.(session.user);
       window.location.replace("./admin.html");
       return;
     }
 
     if (!IS_ADMIN_PAGE && role === "studio_owner") {
+      await window.ClickAstraSessionGuard?.ensureOAuthClaimed?.(session.user);
       window.location.replace("./studio.html");
       return;
     }

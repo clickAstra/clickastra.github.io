@@ -1315,6 +1315,10 @@
   window.addEventListener("clickastra:langchange", () => {
     if (latestResolvedAuthProfile) renderAuthNavState(latestResolvedAuthProfile);
   });
+  window.addEventListener("clickastra:forced-logout", () => {
+    latestResolvedAuthProfile = null;
+    renderAuthNavState(null);
+  });
   document.getElementById("menuToggle")?.addEventListener("click", () => {
     renderAuthNavState(latestResolvedAuthProfile || readCachedAuthProfile());
   });
@@ -1326,6 +1330,7 @@
     if (btn) btn.disabled = true;
     try {
       const sb = getSupabaseClient();
+      window.ClickAstraSessionGuard?.clearLocal?.();
       if (sb) {
         await sb.auth.signOut();
       }
