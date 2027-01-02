@@ -244,74 +244,53 @@
         });
         if (error) throw error;
       },
-      async requestPhoneOtp(phoneRaw) {
-        const phone = normalizePhoneE164(phoneRaw);
-        if (!phone) throw new Error("Please enter a valid 10-digit mobile number.");
-        const caps = await getAuthCapabilities();
-        if (caps && caps.external && caps.external.phone !== true) {
-          throw new Error("PHONE_OTP_DISABLED");
+      async sendPasswordResetOtp(emailRaw) {
+        const email = String(emailRaw || "").trim();
+        if (!email || !email.includes("@")) {
+          throw new Error("Please enter your registered Email ID.");
         }
-        const { error } = await sb.auth.updateUser({ phone });
+        const redirectTo = window.location.origin + window.location.pathname;
+        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
         if (error) throw error;
-        return phone;
+        return email;
       },
-      async verifyPhoneChangeOtp({ phone, token }) {
-        const clean = normalizePhoneE164(phone);
-        const { data, error } = await sb.auth.verifyOtp({ phone: clean, token, type: "phone_change" });
+      async verifyPasswordResetOtp({ email, token }) {
+        const { data, error } = await sb.auth.verifyOtp({ email, token, type: "recovery" });
         if (error) throw error;
-        const profile = await loadProfile(data.user);
-        return { user: data.user, profile };
+        return data;
+      },
+      async updateUserPassword(newPassword) {
+        const { data, error } = await sb.auth.updateUser({ password: newPassword });
+        if (error) throw error;
+        const user = data?.user || (await sb.auth.getUser()).data?.user;
+        const profile = user ? await loadProfile(user) : null;
+        return { user, profile };
       },
       async sendLoginOtp(identRaw) {
         const ident = String(identRaw || "").trim();
+        if (!ident || !ident.includes("@")) {
+          throw new Error("Please enter your Email ID (e.g., you@example.com) for free 6-digit Email OTP.");
+        }
         const redirectTo = window.location.origin + window.location.pathname;
-        if (ident.includes("@")) {
-          const { error } = await sb.auth.signInWithOtp({
-            email: ident,
-            options: { shouldCreateUser: true, emailRedirectTo: redirectTo }
-          });
-          if (error) throw error;
-          return { channel: "email", target: ident };
-        }
-        const phone = normalizePhoneE164(ident);
-        if (!phone) throw new Error("Enter a valid Email ID or 10-digit mobile number.");
-        const caps = await getAuthCapabilities();
-        if (caps && caps.external && caps.external.phone !== true) {
-          throw new Error("PHONE_OTP_DISABLED");
-        }
         const { error } = await sb.auth.signInWithOtp({
-          phone,
-          options: { shouldCreateUser: true }
+          email: ident,
+          options: { shouldCreateUser: true, emailRedirectTo: redirectTo }
         });
         if (error) throw error;
-        return { channel: "sms", target: phone };
+        return { channel: "email", target: ident };
       },
-      async verifyLoginOtp({ channel, target, token }) {
-        const payload = channel === "sms"
-          ? { phone: target, token, type: "sms" }
-          : { email: target, token, type: "email" };
-        const { data, error } = await sb.auth.verifyOtp(payload);
+      async verifyLoginOtp({ target, token }) {
+        const { data, error } = await sb.auth.verifyOtp({ email: target, token, type: "email" });
         if (error) throw error;
         const profile = await loadProfile(data.user);
         return { user: data.user, profile };
       },
       async signIn({ email, password }) {
         const ident = String(email || "").trim();
-        if (ident.includes("@")) {
-          const { data, error } = await sb.auth.signInWithPassword({ email: ident, password });
-          if (error) throw error;
-          const profile = await loadProfile(data.user);
-          return { user: data.user, profile };
+        if (!ident || !ident.includes("@")) {
+          throw new Error("Please sign in using your registered Email ID (or use Continue with Google below).");
         }
-        const phone = normalizePhoneE164(ident);
-        if (!phone) {
-          throw new Error("Please enter a valid Email ID or 10-digit mobile number.");
-        }
-        const caps = await getAuthCapabilities();
-        if (caps && caps.external && caps.external.phone !== true) {
-          throw new Error("Mobile password/SMS login abhi Supabase me Twilio/MSG91 SMS provider setup hone ke baad chalega. Tab tak apni Email ID se Password ya OTP Login karein.");
-        }
-        const { data, error } = await sb.auth.signInWithPassword({ phone, password });
+        const { data, error } = await sb.auth.signInWithPassword({ email: ident, password });
         if (error) throw error;
         const profile = await loadProfile(data.user);
         return { user: data.user, profile };
@@ -626,8 +605,10 @@
 
   const authTabs = document.querySelectorAll(".auth-tab");
   const signInPane = document.getElementById("signInPane");
+  const signInModeSwitch = signInPane?.querySelector(".auth-mode-switch") || null;
   const signInForm = document.getElementById("signInForm");
   const otpLoginForm = document.getElementById("otpLoginForm");
+  const forgotPasswordForm = document.getElementById("forgotPasswordForm");
   const signUpForm = document.getElementById("signUpForm");
   const verifyAccountBox = document.getElementById("verifyAccountBox");
   const loginError = document.getElementById("loginError");
@@ -701,7 +682,68 @@
     }
   });
 
-  /* ---------- Auth Tabs & Sign-In Mode (Password vs OTP) ---------- */
+  /* ---------- Auth Tabs & Sign-In Mode (Password vs Email OTP vs Forgot Password) ---------- */
+  let recoveryFlowActive = false;
+  let recoveryAuthenticated = false;
+  let pendingForgotEmail = "";
+
+  function setSignInMode(mode) {
+    document.querySelectorAll("[data-signin-mode]").forEach((b) => {
+      const on = b.dataset.signinMode === mode;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-selected", String(on));
+    });
+    if (signInModeSwitch) signInModeSwitch.hidden = mode === "forgot";
+    signInForm.hidden = mode !== "password";
+    if (otpLoginForm) otpLoginForm.hidden = mode !== "otp";
+    if (forgotPasswordForm) forgotPasswordForm.hidden = mode !== "forgot";
+    loginError.hidden = true;
+    const oe = document.getElementById("otpLoginErr");
+    const oi = document.getElementById("otpLoginInfo");
+    const fe = document.getElementById("forgotSendErr");
+    const fre = document.getElementById("forgotErr");
+    if (oe) oe.hidden = true;
+    if (oi) oi.hidden = true;
+    if (fe) fe.hidden = true;
+    if (fre) fre.hidden = true;
+  }
+
+  function openForgotPasswordFlow(viaEmailLink = false) {
+    switchAuthTab("signin");
+    setSignInMode("forgot");
+    const stepEmail = document.getElementById("forgotStepEmail");
+    const stepReset = document.getElementById("forgotStepReset");
+    const otpWrap = document.getElementById("forgotOtpFieldWrap");
+    const resendAct = document.getElementById("forgotResendActions");
+    const infoEl = document.getElementById("forgotSentInfo");
+    const submitBtn = document.getElementById("completeResetPassBtn");
+
+    if (viaEmailLink) {
+      recoveryFlowActive = true;
+      recoveryAuthenticated = true;
+      if (stepEmail) stepEmail.hidden = true;
+      if (stepReset) stepReset.hidden = false;
+      if (otpWrap) otpWrap.hidden = true;
+      if (resendAct) resendAct.hidden = true;
+      if (infoEl) infoEl.textContent = "Email link verified! Enter and confirm your new password below.";
+      if (submitBtn) submitBtn.textContent = "Save New Password & Sign In";
+      document.getElementById("forgotNewPass")?.focus();
+      return;
+    }
+
+    recoveryFlowActive = false;
+    recoveryAuthenticated = false;
+    if (stepEmail) stepEmail.hidden = false;
+    if (stepReset) stepReset.hidden = true;
+    if (otpWrap) otpWrap.hidden = false;
+    if (resendAct) resendAct.hidden = false;
+    if (submitBtn) submitBtn.textContent = "Verify OTP & Update Password";
+    const typedEmail = document.getElementById("loginEmail")?.value?.trim() || "";
+    const forgotEmailEl = document.getElementById("forgotEmail");
+    if (forgotEmailEl && typedEmail.includes("@")) forgotEmailEl.value = typedEmail;
+    forgotEmailEl?.focus();
+  }
+
   function switchAuthTab(tabName) {
     if (!signUpForm || !authTabs.length) return;
     authTabs.forEach((btn) => {
@@ -711,6 +753,7 @@
     });
     if (signInPane) signInPane.hidden = tabName !== "signin";
     else signInForm.hidden = tabName !== "signin";
+    if (tabName === "signin") setSignInMode("password");
     signUpForm.hidden = tabName !== "signup";
     if (verifyAccountBox) verifyAccountBox.hidden = true;
     loginError.hidden = true;
@@ -722,18 +765,7 @@
   document.querySelectorAll("[data-signin-mode]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const mode = btn.dataset.signinMode === "otp" ? "otp" : "password";
-      document.querySelectorAll("[data-signin-mode]").forEach((b) => {
-        const on = b === btn;
-        b.classList.toggle("is-active", on);
-        b.setAttribute("aria-selected", String(on));
-      });
-      signInForm.hidden = mode !== "password";
-      if (otpLoginForm) otpLoginForm.hidden = mode !== "otp";
-      loginError.hidden = true;
-      const oe = document.getElementById("otpLoginErr");
-      const oi = document.getElementById("otpLoginInfo");
-      if (oe) oe.hidden = true;
-      if (oi) oi.hidden = true;
+      setSignInMode(mode);
     });
   });
 
@@ -1248,7 +1280,7 @@
   statusFilter.addEventListener("change", renderBookingList);
   sortSelect.addEventListener("change", renderBookingList);
 
-  /* ---------- Auth Form Handlers (Password + Email/Phone OTP + Dual Verification + Google OAuth) ---------- */
+  /* ---------- Auth Form Handlers (Password + Forgot Password + Email OTP + Verification + Google OAuth) ---------- */
   let pendingLoginOtp = null;
   let pendingSignupData = null;
 
@@ -1258,7 +1290,7 @@
     const email = document.getElementById("loginEmail").value.trim();
     const password = document.getElementById("loginPassword").value;
     if (!email || !password) {
-      loginError.textContent = "Please enter both email / mobile and password.";
+      loginError.textContent = "Please enter both registered Email ID and password.";
       loginError.hidden = false;
       return;
     }
@@ -1268,6 +1300,106 @@
     } catch (err) {
       loginError.textContent = err.message || "Sign in failed.";
       loginError.hidden = false;
+    }
+  });
+
+  document.getElementById("openForgotPassBtn")?.addEventListener("click", () => openForgotPasswordFlow(false));
+  document.getElementById("backFromForgotBtn")?.addEventListener("click", () => {
+    recoveryFlowActive = false;
+    recoveryAuthenticated = false;
+    setSignInMode("password");
+  });
+  document.getElementById("changeForgotEmailBtn")?.addEventListener("click", () => openForgotPasswordFlow(false));
+
+  forgotPasswordForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById("forgotSendErr");
+    const sendBtn = document.getElementById("sendResetOtpBtn");
+    if (errEl) errEl.hidden = true;
+    const email = document.getElementById("forgotEmail").value.trim();
+    if (!email || !email.includes("@")) {
+      if (errEl) { errEl.textContent = "Please enter your registered Email ID."; errEl.hidden = false; }
+      return;
+    }
+    if (!api.sendPasswordResetOtp) {
+      if (errEl) { errEl.textContent = "Password reset requires Supabase Cloud connection."; errEl.hidden = false; }
+      return;
+    }
+    if (sendBtn) sendBtn.disabled = true;
+    try {
+      pendingForgotEmail = await api.sendPasswordResetOtp(email);
+      recoveryAuthenticated = false;
+      document.getElementById("forgotStepEmail").hidden = true;
+      document.getElementById("forgotStepReset").hidden = false;
+      document.getElementById("forgotOtpFieldWrap").hidden = false;
+      document.getElementById("forgotResendActions").hidden = false;
+      document.getElementById("forgotSentInfo").textContent =
+        `Reset OTP & link sent to ${pendingForgotEmail}. Enter the 6-digit code from email (or tap the Reset Password link inside that email).`;
+      document.getElementById("forgotOtpCode")?.focus();
+    } catch (err) {
+      if (errEl) { errEl.textContent = err?.message || "Could not send password reset email."; errEl.hidden = false; }
+    } finally {
+      if (sendBtn) sendBtn.disabled = false;
+    }
+  });
+
+  document.getElementById("resendResetOtpBtn")?.addEventListener("click", async () => {
+    if (!pendingForgotEmail || !api.sendPasswordResetOtp) return;
+    try {
+      await api.sendPasswordResetOtp(pendingForgotEmail);
+      showToast(`Reset email re-sent to ${pendingForgotEmail}`);
+    } catch (err) {
+      const errEl = document.getElementById("forgotErr");
+      if (errEl) { errEl.textContent = err?.message || "Could not resend reset email."; errEl.hidden = false; }
+    }
+  });
+
+  document.getElementById("completeResetPassBtn")?.addEventListener("click", async () => {
+    const errEl = document.getElementById("forgotErr");
+    const btn = document.getElementById("completeResetPassBtn");
+    if (errEl) errEl.hidden = true;
+
+    const token = document.getElementById("forgotOtpCode").value.trim();
+    const newPass = document.getElementById("forgotNewPass").value;
+    const confirmPass = document.getElementById("forgotConfirmPass").value;
+
+    if (!recoveryAuthenticated && token.length < 6) {
+      errEl.textContent = "Enter the 6-digit OTP code from your email (or click the Reset link inside the email).";
+      errEl.hidden = false;
+      return;
+    }
+    if (newPass.length < 6) {
+      errEl.textContent = "New password must be at least 6 characters long.";
+      errEl.hidden = false;
+      return;
+    }
+    if (newPass !== confirmPass) {
+      errEl.textContent = "Passwords do not match. Re-enter the same new password.";
+      errEl.hidden = false;
+      return;
+    }
+
+    if (btn) btn.disabled = true;
+    try {
+      if (!recoveryAuthenticated) {
+        await api.verifyPasswordResetOtp({ email: pendingForgotEmail, token });
+        recoveryAuthenticated = true;
+        document.getElementById("forgotOtpFieldWrap").hidden = true;
+      }
+      const session = await api.updateUserPassword(newPass);
+      recoveryFlowActive = false;
+      recoveryAuthenticated = false;
+      showToast("New password saved! Welcome back.");
+      if (session?.user) {
+        await showDashboard(session);
+      } else {
+        setSignInMode("password");
+      }
+    } catch (err) {
+      errEl.textContent = err?.message || "Invalid/expired OTP or could not update password.";
+      errEl.hidden = false;
+    } finally {
+      if (btn) btn.disabled = false;
     }
   });
 
@@ -1283,7 +1415,7 @@
 
     const ident = document.getElementById("otpIdent").value.trim();
     if (!ident) {
-      if (errEl) { errEl.textContent = "Please enter your Email ID or 10-digit Mobile Number."; errEl.hidden = false; }
+      if (errEl) { errEl.textContent = "Please enter your Email ID."; errEl.hidden = false; }
       return;
     }
     if (!api.sendLoginOtp) {
@@ -1298,19 +1430,12 @@
       if (stepSend) stepSend.hidden = true;
       if (verifyWrap) verifyWrap.hidden = false;
       if (sentText) {
-        sentText.textContent = pendingLoginOtp.channel === "sms"
-          ? `6-digit SMS OTP sent to ${pendingLoginOtp.target}.`
-          : `6-digit OTP code & login link sent to ${pendingLoginOtp.target}. Check inbox/spam.`;
+        sentText.textContent = `6-digit OTP code & login link sent to ${pendingLoginOtp.target}. Check inbox/spam.`;
       }
       document.getElementById("loginOtpCode")?.focus();
     } catch (err) {
-      if (err?.message === "PHONE_OTP_DISABLED") {
-        if (errEl) {
-          errEl.textContent = "Mobile SMS OTP abhi Supabase Dashboard me Twilio / MSG91 SMS gateway se connect hona baaki hai. Abhi Email ID daalkar 6-digit OTP se turant login karein!";
-          errEl.hidden = false;
-        }
-      } else if (errEl) {
-        errEl.textContent = err?.message || "Could not send OTP.";
+      if (errEl) {
+        errEl.textContent = err?.message || "Could not send Email OTP.";
         errEl.hidden = false;
       }
     } finally {
@@ -1328,7 +1453,7 @@
     }
     try {
       const session = await api.verifyLoginOtp({ ...pendingLoginOtp, token });
-      showToast("OTP Verified! Welcome back.");
+      showToast("Email OTP Verified! Welcome back.");
       await showDashboard(session);
     } catch (err) {
       if (errEl) { errEl.textContent = err?.message || "Invalid or expired OTP."; errEl.hidden = false; }
@@ -1339,7 +1464,7 @@
     if (!pendingLoginOtp || !api.sendLoginOtp) return;
     try {
       await api.sendLoginOtp(pendingLoginOtp.target);
-      showToast(`OTP re-sent to ${pendingLoginOtp.target}`);
+      showToast(`Email OTP re-sent to ${pendingLoginOtp.target}`);
     } catch (err) {
       const errEl = document.getElementById("otpVerifyErr");
       if (errEl) { errEl.textContent = err?.message || "Could not resend OTP."; errEl.hidden = false; }
@@ -1360,7 +1485,7 @@
     } catch (err) {
       if (infoEl) {
         infoEl.textContent = err?.message === "GOOGLE_NOT_ENABLED"
-          ? "Google login abhi Supabase me OFF hai: Studio Admin ko Supabase Dashboard -> Authentication -> Providers -> Google ON karke Client ID/Secret daalna hoga (Redirect URL: https://clickastra.github.io/portal.html). Tab tak upar Email OTP ya Password se login/account banayein."
+          ? "Google login abhi Supabase me OFF hai. Tab tak upar Email OTP ya Password se login/account banayein."
           : (err?.message || "Could not launch Google login.");
         infoEl.hidden = false;
       }
@@ -1374,21 +1499,13 @@
     if (verifyAccountBox) verifyAccountBox.hidden = false;
 
     document.getElementById("verifyBoxSub").textContent =
-      `Account created for ${data.email}. Verify your Email (and Mobile OTP once SMS is enabled) to unlock your diary.`;
-    document.getElementById("verifyPhoneLabel").textContent = `Mobile: ${data.phone}`;
+      `Account created for ${data.email} (WhatsApp ${data.phone} saved). Enter the 6-digit code from your email or tap the confirmation link in inbox.`;
 
     const eBadge = document.getElementById("verifyEmailBadge");
     const eCtrl = document.getElementById("verifyEmailControls");
     eBadge.textContent = "Pending";
     eBadge.className = "status-pill status-pill--pending";
     eCtrl.hidden = false;
-
-    const pBadge = document.getElementById("verifyPhoneBadge");
-    pBadge.textContent = "Pending";
-    pBadge.className = "status-pill status-pill--pending";
-    document.getElementById("verifyPhoneInfo").hidden = true;
-    document.getElementById("verifyPhoneErr").hidden = true;
-    document.getElementById("verifyPhoneOtpWrap").hidden = true;
     document.getElementById("verifyContinueBtn").hidden = true;
   }
 
@@ -1409,7 +1526,7 @@
       eBadge.className = "status-pill status-pill--confirmed";
       document.getElementById("verifyEmailControls").hidden = true;
       document.getElementById("verifyContinueBtn").hidden = false;
-      showToast("Email verified! Now verify Mobile OTP or continue.");
+      showToast("Email verified! Welcome to ClickAstra.");
     } catch (err) {
       errEl.textContent = err?.message || "Invalid email code.";
       errEl.hidden = false;
@@ -1424,57 +1541,6 @@
     } catch (err) {
       const errEl = document.getElementById("verifyEmailErr");
       errEl.textContent = err?.message || "Could not resend email.";
-      errEl.hidden = false;
-    }
-  });
-
-  document.getElementById("sendSignupPhoneOtpBtn")?.addEventListener("click", async () => {
-    const infoEl = document.getElementById("verifyPhoneInfo");
-    const errEl = document.getElementById("verifyPhoneErr");
-    infoEl.hidden = true;
-    errEl.hidden = true;
-    if (!pendingSignupData?.session && !(await api.getSession())) {
-      errEl.textContent = "Please complete Step 1 (Email Verification) first before sending SMS OTP.";
-      errEl.hidden = false;
-      return;
-    }
-    try {
-      await api.requestPhoneOtp(pendingSignupData.phone);
-      document.getElementById("verifyPhoneOtpWrap").hidden = false;
-      infoEl.textContent = `6-digit SMS OTP sent to ${pendingSignupData.phone}.`;
-      infoEl.hidden = false;
-    } catch (err) {
-      if (err?.message === "PHONE_OTP_DISABLED") {
-        infoEl.textContent = `Phone ${pendingSignupData.phone} saved! Live SMS OTP needs Twilio/MSG91 setup in Supabase. Click "Continue to My Bookings" below.`;
-        infoEl.hidden = false;
-        document.getElementById("verifyContinueBtn").hidden = false;
-      } else {
-        errEl.textContent = err?.message || "Could not send SMS OTP.";
-        errEl.hidden = false;
-      }
-    }
-  });
-
-  document.getElementById("verifySignupPhoneBtn")?.addEventListener("click", async () => {
-    const errEl = document.getElementById("verifyPhoneErr");
-    errEl.hidden = true;
-    const token = document.getElementById("verifyPhoneOtpCode").value.trim();
-    if (token.length < 6) {
-      errEl.textContent = "Enter 6-digit SMS OTP.";
-      errEl.hidden = false;
-      return;
-    }
-    try {
-      const session = await api.verifyPhoneChangeOtp({ phone: pendingSignupData.phone, token });
-      pendingSignupData.session = session;
-      const pBadge = document.getElementById("verifyPhoneBadge");
-      pBadge.textContent = "Verified ✓";
-      pBadge.className = "status-pill status-pill--confirmed";
-      document.getElementById("verifyPhoneControls").hidden = true;
-      document.getElementById("verifyContinueBtn").hidden = false;
-      showToast("Mobile number verified!");
-    } catch (err) {
-      errEl.textContent = err?.message || "Invalid SMS OTP.";
       errEl.hidden = false;
     }
   });
@@ -1611,10 +1677,13 @@
     }
   }
 
-  /* ---------- Boot (Supports Password, Email/Phone OTP & Google OAuth Return) ---------- */
+  /* ---------- Boot (Supports Password, Forgot Password, Email OTP & Google OAuth Return) ---------- */
   (async () => {
     try {
       const hashParams = new URLSearchParams((window.location.hash || "").replace(/^#/, ""));
+      if (hashParams.get("type") === "recovery" || params.get("type") === "recovery") {
+        recoveryFlowActive = true;
+      }
       const oauthErr = params.get("error_description") || hashParams.get("error_description");
       if (oauthErr) {
         const infoEl = document.getElementById("authOAuthInfo");
@@ -1634,17 +1703,25 @@
 
       if (!api.isDemo && api.client?.auth?.onAuthStateChange) {
         api.client.auth.onAuthStateChange((event, sess) => {
-          if ((event === "SIGNED_IN" || event === "USER_UPDATED") && sess?.user && !currentUser) {
+          if (event === "PASSWORD_RECOVERY") {
+            showAuth();
+            openForgotPasswordFlow(true);
+            return;
+          }
+          if ((event === "SIGNED_IN" || event === "USER_UPDATED") && sess?.user && !currentUser && !recoveryFlowActive) {
             window.setTimeout(async () => {
               const hydrated = await api.getSession();
-              if (hydrated) await showDashboard(hydrated);
+              if (hydrated && !recoveryFlowActive) await showDashboard(hydrated);
             }, 60);
           }
         });
       }
 
       const session = await api.getSession();
-      if (session) {
+      if (recoveryFlowActive) {
+        showAuth();
+        openForgotPasswordFlow(true);
+      } else if (session) {
         await showDashboard(session);
       } else {
         showAuth();

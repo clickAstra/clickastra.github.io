@@ -19,7 +19,7 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="./styles.css?v=20270102k" />
-  <link rel="stylesheet" href="./portal.css?v=20270102k" />
+  <link rel="stylesheet" href="./portal.css?v=20270102n" />
   <link rel="stylesheet" href="./spatial-3d.css" />
   <link rel="stylesheet" href="./receipt-printer.css" />
   <link rel="stylesheet" href="./i18n.css?v=20270102k" />
@@ -102,25 +102,28 @@
             </button>
           </div>
 
-          <!-- Sign-In Container (Password + OTP Login) -->
+          <!-- Sign-In Container (Password + Forgot Password + Email OTP Login) -->
           <div id="signInPane">
             <div class="auth-mode-switch" role="tablist" aria-label="Sign In Method">
               <button type="button" class="auth-mode-btn is-active" data-signin-mode="password" role="tab" aria-selected="true">
                 Password Login
               </button>
               <button type="button" class="auth-mode-btn" data-signin-mode="otp" role="tab" aria-selected="false">
-                OTP Login (Email / Mobile)
+                Email OTP Login
               </button>
             </div>
 
             <form id="signInForm" class="auth-form" novalidate>
               <div class="field">
-                <label for="loginEmail">Email ID or Mobile Number</label>
-                <input id="loginEmail" type="text" autocomplete="username" placeholder="you@example.com or 10-digit mobile" required />
+                <label for="loginEmail">Email ID</label>
+                <input id="loginEmail" type="email" autocomplete="email" placeholder="you@example.com" required />
               </div>
               <div class="field">
                 <label for="loginPassword">Password</label>
                 <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+              </div>
+              <div class="auth-inline-actions" style="margin-top:-0.25rem;margin-bottom:0.85rem;">
+                <button type="button" class="btn-link" id="openForgotPassBtn">Forgot Password? Reset via Email OTP</button>
               </div>
               <p class="form-error" id="loginError" role="alert" hidden></p>
               <button type="submit" class="btn btn--gold btn--lg btn--block" id="loginSubmitBtn">
@@ -131,20 +134,20 @@
             <form id="otpLoginForm" class="auth-form" hidden novalidate>
               <div id="otpStepSend">
                 <div class="field">
-                  <label for="otpIdent">Email ID or 10-Digit Mobile Number *</label>
-                  <input id="otpIdent" type="text" autocomplete="username" placeholder="you@example.com or 98XXXXXXXX" required />
+                  <label for="otpIdent">Registered Email ID *</label>
+                  <input id="otpIdent" type="email" autocomplete="email" placeholder="you@example.com" required />
                 </div>
                 <p class="form-error" id="otpLoginErr" role="alert" hidden></p>
                 <p class="form-info" id="otpLoginInfo" role="status" hidden></p>
                 <button type="submit" class="btn btn--gold btn--lg btn--block" id="sendLoginOtpBtn">
-                  Send 6-Digit OTP
+                  Send 6-Digit Email OTP
                 </button>
               </div>
 
               <div id="otpVerifyWrap" hidden>
                 <p class="form-info" id="otpSentToText" role="status"></p>
                 <div class="field">
-                  <label for="loginOtpCode">Enter 6-Digit OTP Code *</label>
+                  <label for="loginOtpCode">Enter 6-Digit Email OTP Code *</label>
                   <input id="loginOtpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="6-digit OTP" />
                 </div>
                 <p class="form-error" id="otpVerifyErr" role="alert" hidden></p>
@@ -152,8 +155,51 @@
                   Verify OTP &amp; Sign In
                 </button>
                 <div class="auth-inline-actions">
-                  <button type="button" class="btn-link" id="resendLoginOtpBtn">Resend OTP</button>
-                  <button type="button" class="btn-link" id="changeOtpIdentBtn">Change Email / Mobile</button>
+                  <button type="button" class="btn-link" id="resendLoginOtpBtn">Resend Email OTP</button>
+                  <button type="button" class="btn-link" id="changeOtpIdentBtn">Change Email ID</button>
+                </div>
+              </div>
+            </form>
+
+            <!-- Forgot Password Flow (Email 6-Digit OTP + Recovery Link Support) -->
+            <form id="forgotPasswordForm" class="auth-form" hidden novalidate>
+              <div class="forgot-head">
+                <strong>Reset Password via Email</strong>
+                <button type="button" class="btn-link" id="backFromForgotBtn">Back to Sign In</button>
+              </div>
+
+              <div id="forgotStepEmail">
+                <div class="field">
+                  <label for="forgotEmail">Registered Email ID *</label>
+                  <input id="forgotEmail" type="email" autocomplete="email" placeholder="you@example.com" required />
+                </div>
+                <p class="form-error" id="forgotSendErr" role="alert" hidden></p>
+                <button type="submit" class="btn btn--gold btn--lg btn--block" id="sendResetOtpBtn">
+                  Send Reset OTP to Email
+                </button>
+              </div>
+
+              <div id="forgotStepReset" hidden>
+                <p class="form-info" id="forgotSentInfo" role="status"></p>
+                <div class="field" id="forgotOtpFieldWrap">
+                  <label for="forgotOtpCode">6-Digit Email OTP Code *</label>
+                  <input id="forgotOtpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Enter 6-digit OTP from email" />
+                </div>
+                <div class="field">
+                  <label for="forgotNewPass">New Password *</label>
+                  <input id="forgotNewPass" type="password" autocomplete="new-password" placeholder="Minimum 6 characters" required />
+                </div>
+                <div class="field">
+                  <label for="forgotConfirmPass">Confirm New Password *</label>
+                  <input id="forgotConfirmPass" type="password" autocomplete="new-password" placeholder="Re-enter new password" required />
+                </div>
+                <p class="form-error" id="forgotErr" role="alert" hidden></p>
+                <button type="button" class="btn btn--gold btn--lg btn--block" id="completeResetPassBtn">
+                  Verify OTP &amp; Update Password
+                </button>
+                <div class="auth-inline-actions" id="forgotResendActions">
+                  <button type="button" class="btn-link" id="resendResetOtpBtn">Resend Email OTP</button>
+                  <button type="button" class="btn-link" id="changeForgotEmailBtn">Change Email</button>
                 </div>
               </div>
             </form>
@@ -165,11 +211,11 @@
               <input id="regName" type="text" autocomplete="name" placeholder="e.g., Rahul Sharma" required />
             </div>
             <div class="field">
-              <label for="regPhone">Mobile / WhatsApp Number (Verify via OTP) *</label>
+              <label for="regPhone">Mobile / WhatsApp Number (for booking updates) *</label>
               <input id="regPhone" type="tel" autocomplete="tel" inputmode="numeric" placeholder="10-digit mobile number" required />
             </div>
             <div class="field">
-              <label for="regEmail">Email Address (Verify via OTP / Link) *</label>
+              <label for="regEmail">Email Address (Verified via Email OTP) *</label>
               <input id="regEmail" type="email" autocomplete="email" placeholder="you@example.com" required />
             </div>
             <div class="field">
@@ -179,49 +225,29 @@
             <p class="form-error" id="regError" role="alert" hidden></p>
             <p class="form-info" id="regSuccess" role="status" hidden></p>
             <button type="submit" class="btn btn--gold btn--lg btn--block" id="regSubmitBtn">
-              Create Account &amp; Verify
+              Create Account &amp; Verify Email
             </button>
           </form>
 
-          <!-- Step 2 Verification View (Email OTP + Mobile OTP Verification after Signup) -->
+          <!-- Step 2 Verification View (Free 6-Digit Email OTP / Link Verification) -->
           <div id="verifyAccountBox" class="verify-box" hidden>
-            <h3 class="verify-box__title">Verify Your Contact Details</h3>
+            <h3 class="verify-box__title">Verify Your Email ID</h3>
             <p class="verify-box__sub" id="verifyBoxSub"></p>
 
             <div class="verify-step" id="verifyEmailStep">
               <div class="verify-step__head">
-                <strong>1. Email Verification</strong>
+                <strong>Email Verification (6-Digit OTP)</strong>
                 <span class="status-pill status-pill--pending" id="verifyEmailBadge">Pending</span>
               </div>
               <div id="verifyEmailControls">
                 <div class="field" style="margin-bottom:0.55rem;">
-                  <label for="verifyEmailOtpCode">Enter 6-Digit Email OTP (or click confirmation link in inbox)</label>
+                  <label for="verifyEmailOtpCode">Enter 6-Digit Email OTP (or tap confirm link in inbox)</label>
                   <input id="verifyEmailOtpCode" type="text" inputmode="numeric" maxlength="8" placeholder="6-digit code from email" />
                 </div>
                 <p class="form-error" id="verifyEmailErr" role="alert" hidden></p>
                 <div class="quick-actions">
                   <button type="button" class="btn btn--gold btn--sm" id="verifyEmailOtpBtn">Verify Email</button>
                   <button type="button" class="btn btn--ghost btn--sm" id="resendSignupEmailBtn">Resend Email Code</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="verify-step" id="verifyPhoneStep">
-              <div class="verify-step__head">
-                <strong>2. Mobile Number Verification</strong>
-                <span class="status-pill status-pill--pending" id="verifyPhoneBadge">Pending</span>
-              </div>
-              <p class="booking-item__sub" id="verifyPhoneLabel"></p>
-              <div id="verifyPhoneControls">
-                <p class="form-info" id="verifyPhoneInfo" role="status" hidden></p>
-                <p class="form-error" id="verifyPhoneErr" role="alert" hidden></p>
-                <button type="button" class="btn btn--ghost btn--sm" id="sendSignupPhoneOtpBtn">Send Mobile SMS OTP</button>
-                <div id="verifyPhoneOtpWrap" hidden style="margin-top:0.6rem;">
-                  <div class="field" style="margin-bottom:0.55rem;">
-                    <label for="verifyPhoneOtpCode">Enter Mobile SMS OTP</label>
-                    <input id="verifyPhoneOtpCode" type="text" inputmode="numeric" maxlength="8" placeholder="6-digit SMS OTP" />
-                  </div>
-                  <button type="button" class="btn btn--gold btn--sm" id="verifySignupPhoneBtn">Verify Mobile</button>
                 </div>
               </div>
             </div>
@@ -463,9 +489,9 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
   <script src="./config.js"></script>
   <script src="./receipt-printer.js" defer></script>
-  <script src="./portal.js?v=20270102m" defer></script>
+  <script src="./portal.js?v=20270102n" defer></script>
   <script src="./i18n-data-a.js" defer></script>
-  <script src="./i18n-data-b.js?v=20270102l" defer></script>
+  <script src="./i18n-data-b.js?v=20270102n" defer></script>
   <script src="./i18n.js" defer></script>
   <script src="./theme.js" defer></script>
   <script src="./spatial-3d.js" defer></script>

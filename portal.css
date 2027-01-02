@@ -325,6 +325,18 @@
   margin-top: 0.65rem;
 }
 
+.forgot-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.86rem;
+  color: var(--gold-light);
+}
+
 .verify-box {
   display: flex;
   flex-direction: column;
