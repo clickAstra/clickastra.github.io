@@ -1634,30 +1634,61 @@
   background: rgba(255, 255, 255, 0.1);
 }
 
+.auth-continue-label {
+  margin: -0.25rem 0 0.65rem;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
 .btn-google {
   width: 100%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.65rem;
-  padding: 0.78rem 1.15rem;
-  border-radius: 999px;
-  border: 1px solid rgba(214, 177, 106, 0.34);
-  background: linear-gradient(160deg, rgba(30, 27, 24, 0.94), rgba(16, 15, 19, 0.98));
-  color: #f7f2e7;
+  gap: 0.72rem;
+  padding: 0.78rem 1.2rem;
+  border-radius: 12px;
+  border: 1px solid #dadce0;
+  background: #ffffff;
+  color: #1f1f1f;
   font-family: var(--font-sans);
-  font-size: 0.86rem;
+  font-size: 0.9rem;
   font-weight: 600;
+  letter-spacing: 0.01em;
   cursor: pointer;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 244, 214, 0.18),
-    0 12px 26px rgba(0, 0, 0, 0.44);
-  transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
 .btn-google:hover {
-  border-color: var(--gold-light);
-  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.56), 0 0 22px rgba(214, 177, 106, 0.22);
+  background: #f8f9fa;
+  transform: translateY(-1px);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.44), 0 0 18px rgba(66, 133, 244, 0.22);
+}
+
+.btn-google:active {
+  transform: scale(0.985);
+}
+
+.btn-google svg {
+  flex-shrink: 0;
+  display: block;
+}
+
+.auth-terms-note {
+  margin: 0.85rem 0 0;
+  text-align: center;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  line-height: 1.45;
+}
+
+.auth-terms-note a {
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 /* Admin Work & Albums Uploader */

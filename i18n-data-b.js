@@ -401,6 +401,8 @@ window.CLICKASTRA_I18N_DATA.ml = {
       "Verify OTP & Sign In": "OTP सत्यापित करें और लॉगिन करें",
       "Create Account & Verify Email": "खाता बनाएं और ईमेल सत्यापित करें",
       "Continue with Google (Sign In / Sign Up)": "Google से जारी रखें (लॉगिन / नया खाता)",
+      "Continue with Google": "Google से जारी रखें",
+      "Continue With": "या इससे जारी रखें",
       "Haldi": "हल्दी",
       "Mehndi": "मेहंदी",
       "Jaymaala": "जयमाला",
