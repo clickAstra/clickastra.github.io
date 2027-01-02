@@ -151,7 +151,7 @@
         user.user_metadata?.name ||
         (emailStr ? emailStr.split("@")[0] : "") ||
         phoneStr ||
-        "Client";
+        "Guest";
       if (error || !data) {
         return {
           id: user.id,
@@ -757,7 +757,7 @@
       currentUser = null;
       currentProfile = null;
       showAuth();
-      loginError.textContent = "Access denied — this page is for ClickAstra Studio Admin only. Please use Client Portal (portal.html).";
+      loginError.textContent = "Access denied — this page is for ClickAstra Studio Admin only. Please use Booking Portal (portal.html).";
       loginError.hidden = false;
       return;
     }
@@ -785,9 +785,9 @@
     dashRoleEyebrow.textContent = isAdmin
       ? "Studio Admin Dashboard"
       : targetStudio && targetStudio.slug !== "clickastra"
-      ? `${activeStudioName} · Client Portal`
-      : "Client Booking Diary";
-    dashUserName.textContent = currentProfile.full_name || (currentProfile.email ? currentProfile.email.split("@")[0] : "") || currentProfile.phone || "Client";
+      ? `${activeStudioName} · Booking Portal`
+      : "Personal Booking Diary";
+    dashUserName.textContent = currentProfile.full_name || (currentProfile.email ? currentProfile.email.split("@")[0] : "") || currentProfile.phone || "Guest";
     const contactLabel = currentProfile.email || currentProfile.phone || "your account";
     dashSubtitle.textContent = isAdmin
       ? "Manage all ClickAstra weddings, confirmation status, advance payments & gallery delivery links."
