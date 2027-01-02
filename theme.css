@@ -207,6 +207,7 @@ html[data-theme="glacier"],
 [data-theme="glacier"] .rate-chip.is-active,
 [data-theme="glacier"] .wt-tab-btn.is-active,
 [data-theme="glacier"] .dash-tab.is-active,
+[data-theme="glacier"] .pkg-cat-pill.is-active,
 [data-theme="glacier"] .btn-follow {
   background: linear-gradient(135deg, #b8e1ff 0%, #62a7ea 58%, #347bc7 100%);
   color: #091538;

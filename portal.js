@@ -1219,12 +1219,16 @@
       }
     }
     if (Array.isArray(pkgs) && pkgs.length && bPackage) {
+      const isDj = (p) => /^dj\b|^music\b|\bdj\s*&\s*music\b|\bdj booking\b/i.test(String(p?.functions_text || "")) || /^(dj & music|dj package)$/i.test(String(p?.badge || "").trim());
       const opts = pkgs
         .map((p) => {
-          const labelVal = `${p.name} Wedding Package (${formatINR(p.price)})`;
-          return `<option value="${esc(labelVal)}" data-price="${esc(p.price)}"${p.is_featured ? " selected" : ""}>${esc(p.name)} — ${esc(formatINR(p.price))}</option>`;
+          const dj = isDj(p);
+          const labelVal = dj ? `${p.name} DJ Package (${formatINR(p.price)})` : `${p.name} Wedding Package (${formatINR(p.price)})`;
+          return `<option value="${esc(labelVal)}" data-price="${esc(p.price)}"${p.is_featured && !dj ? " selected" : ""}>${dj ? "DJ: " : ""}${esc(p.name)} — ${esc(formatINR(p.price))}</option>`;
         })
-        .join("") + `<option value="Custom / Pre-Wedding Package" data-price="0">Custom / Pre-Wedding Quote</option>`;
+        .join("") +
+        `<option value="DJ & Music Booking" data-price="0">DJ & Music Booking</option>` +
+        `<option value="Custom / Pre-Wedding Package" data-price="0">Custom / Pre-Wedding Quote</option>`;
       bPackage.innerHTML = opts;
     } else if (studio && studio.slug !== "clickastra" && bPackage) {
       bPackage.innerHTML = `<option value="Custom Wedding / Event Package" data-price="0" selected>Custom Wedding / Event Quote</option>`;

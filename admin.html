@@ -14,12 +14,12 @@
     href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=20270102c" />
+  <link rel="stylesheet" href="./styles.css?v=20270102d" />
   <link rel="stylesheet" href="./portal.css" />
   <link rel="stylesheet" href="./spatial-3d.css" />
   <link rel="stylesheet" href="./receipt-printer.css" />
   <link rel="stylesheet" href="./i18n.css?v=20270102c" />
-  <link rel="stylesheet" href="./theme.css?v=20270102c" />
+  <link rel="stylesheet" href="./theme.css?v=20270102d" />
 </head>
 <body class="portal-body portal-body--admin">
   <header class="site-header is-scrolled portal-header">
@@ -136,7 +136,18 @@
         <!-- TAB 2: My Packages -->
         <div class="tab-pane" id="panePackages" hidden>
           <div class="demo-banner" id="pkgSyncBanner">
-            <strong>Live Website Sync:</strong> Yahan jo bhi package Add, Update ya Remove karoge, wo turant <strong>clickastra.github.io/#packages</strong> par update ho jayega!
+            <strong>Live Website Sync:</strong> Yahan jo bhi Wedding ya DJ Booking package Add, Update ya Remove karoge, wo turant <strong>clickastra.github.io</strong> par live update ho jayega!
+          </div>
+          <div class="toolbar" style="margin-bottom:1rem;">
+            <div class="quick-actions" id="pkgFilterTabs" role="tablist" aria-label="Filter packages by category">
+              <button type="button" class="dash-tab is-active" data-pkg-filter="all">All Packages</button>
+              <button type="button" class="dash-tab" data-pkg-filter="photo">Wedding Packages</button>
+              <button type="button" class="dash-tab" data-pkg-filter="dj">DJ &amp; Music Packages</button>
+            </div>
+            <div class="quick-actions">
+              <button type="button" class="btn btn--ghost btn--sm" id="addPhotoPkgBtn">+ Add Wedding Package</button>
+              <button type="button" class="btn btn--gold btn--sm" id="addDjPkgBtn">+ Add DJ Package</button>
+            </div>
           </div>
           <div class="pkg-mgr-grid" id="packagesContainer"></div>
         </div>
@@ -188,6 +199,7 @@
               <option value="Engagement / Ring Ceremony">Engagement / Ring Ceremony</option>
               <option value="Reception Only">Reception Only</option>
               <option value="Destination Multi-Day Wedding">Destination Multi-Day Wedding</option>
+              <option value="DJ &amp; Music Booking">DJ &amp; Music Booking</option>
             </select>
           </div>
           <div class="field">
@@ -240,6 +252,13 @@
       </div>
       <form id="packageForm" novalidate>
         <input type="hidden" id="editPkgId" />
+        <div class="field">
+          <label for="pkCategory">Package Category *</label>
+          <select id="pkCategory">
+            <option value="photo">Wedding Photography &amp; Cinema Package</option>
+            <option value="dj">Music &amp; DJ Booking Package</option>
+          </select>
+        </div>
         <div class="form-row">
           <div class="field"><label for="pkName">Package Name *</label><input id="pkName" type="text" placeholder="e.g., Premium" required /></div>
           <div class="field"><label for="pkOrder">Sort Order</label><input id="pkOrder" type="number" min="1" value="1" /></div>
@@ -318,9 +337,9 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
   <script src="./config.js"></script>
   <script src="./receipt-printer.js" defer></script>
-  <script src="./admin.js" defer></script>
+  <script src="./admin.js?v=20270102d" defer></script>
   <script src="./i18n-data-a.js" defer></script>
-  <script src="./i18n-data-b.js" defer></script>
+  <script src="./i18n-data-b.js?v=20270102d" defer></script>
   <script src="./i18n.js" defer></script>
   <script src="./theme.js" defer></script>
   <script src="./spatial-3d.js" defer></script>

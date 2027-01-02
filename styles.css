@@ -1600,7 +1600,9 @@ code {
 
 .pkg-trigger-row {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
+  gap: 0.75rem;
   margin: 0 0 1.45rem;
 }
 
@@ -1689,6 +1691,41 @@ code {
 .pkg-modal__title em {
   font-style: italic;
   color: var(--gold-light);
+}
+
+.pkg-cat-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.48rem;
+  margin: 0 0 0.72rem;
+}
+
+.pkg-cat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.46rem 0.96rem;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 177, 106, 0.34);
+  background: rgba(20, 18, 15, 0.88);
+  color: var(--text-muted);
+  font-size: 0.73rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.pkg-cat-pill.is-active {
+  background: linear-gradient(135deg, #f3dcab 0%, #d6b16a 56%, #a3742d 100%);
+  border-color: transparent;
+  color: #141008;
+  box-shadow: 0 8px 22px rgba(214, 177, 106, 0.24);
+}
+
+.is-cat-hidden {
+  display: none !important;
 }
 
 .pkg-modal__tabs {

@@ -29,7 +29,7 @@
     href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=20270102c" />
+  <link rel="stylesheet" href="./styles.css?v=20270102d" />
   <link rel="stylesheet" href="./gold-hero.css" />
   <link rel="stylesheet" href="./lens-carousel.css" />
   <link rel="stylesheet" href="./package-spotlight.css" />
@@ -38,7 +38,7 @@
   <link rel="stylesheet" href="./spatial-3d.css" />
   <link rel="stylesheet" href="./wedtools.css?v=20270102c" />
   <link rel="stylesheet" href="./i18n.css?v=20270102c" />
-  <link rel="stylesheet" href="./theme.css?v=20270102c" />
+  <link rel="stylesheet" href="./theme.css?v=20270102d" />
   <noscript>
     <style>
       .reveal { opacity: 1 !important; transform: none !important; }
@@ -187,14 +187,30 @@
               <span class="wt-cat__ic" aria-hidden="true">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l2.6 6.2L21 9l-5 4.4 1.5 6.6-5.5-3.4-5.5 3.4L8 13.4 3 9l6.4-.8L12 2z"/></svg>
               </span>
-              <span>Packages, Bridal &amp; Music Prep</span>
+              <span>Packages</span>
             </span>
             <svg class="wt-cat__chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6l4 4 4-4"/></svg>
           </button>
           <div class="wt-cat__body" hidden>
-            <button type="button" class="wt-sub-link" data-open-packages><span>All 5 Packages (&#8377;35k&ndash;&#8377;1.2L)</span><span>&rarr;</span></button>
+            <button type="button" class="wt-sub-link" data-open-packages="photo"><span>Photography Packages (&#8377;35k&ndash;&#8377;1.2L)</span><span>&rarr;</span></button>
             <button type="button" class="wt-sub-link" data-open-wt="genie"><span>Smart Wedding Genie Planner</span><span>&rarr;</span></button>
-            <button type="button" class="wt-sub-link" data-open-wt="blogs"><span>Bridal, Makeup &amp; Pose Guides</span><span>&rarr;</span></button>
+            <button type="button" class="wt-sub-link" data-open-wt="blogs"><span>Album &amp; Film Guide</span><span>&rarr;</span></button>
+          </div>
+        </div>
+
+        <div class="wt-cat">
+          <button type="button" class="wt-cat__head" data-wt-cat-toggle aria-expanded="false">
+            <span class="wt-cat__left">
+              <span class="wt-cat__ic" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              </span>
+              <span>Music &amp; DJ Booking</span>
+            </span>
+            <svg class="wt-cat__chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6l4 4 4-4"/></svg>
+          </button>
+          <div class="wt-cat__body" hidden>
+            <button type="button" class="wt-sub-link" data-open-packages="dj"><span>DJ Booking Packages</span><span>&rarr;</span></button>
+            <button type="button" class="wt-sub-link" data-prefill="DJ &amp; Music Booking"><span>Book DJ / Music Event</span><span>&rarr;</span></button>
           </div>
         </div>
       </div>
@@ -801,8 +817,11 @@
         </nav>
 
         <div class="pkg-trigger-row reveal">
-          <button type="button" class="btn btn--gold btn--lg" data-open-packages>
+          <button type="button" class="btn btn--gold btn--lg" data-open-packages="photo">
             Explore All 5 Packages &amp; Gifts &rarr;
+          </button>
+          <button type="button" class="btn btn--ghost btn--lg" data-open-packages="dj">
+            Music &amp; DJ Booking &rarr;
           </button>
         </div>
 
@@ -1288,6 +1307,7 @@
                     <option value="Engagement / Ring Ceremony">Engagement / Ring Ceremony</option>
                     <option value="Reception Only">Reception Only</option>
                     <option value="Destination Multi-Day Wedding">Destination Multi-Day Wedding</option>
+                    <option value="DJ &amp; Music Booking">DJ &amp; Music Booking</option>
                   </select>
                 </div>
                 <div class="field">
@@ -1298,6 +1318,7 @@
                     <option value="Premium Wedding Package (₹75,000)" selected>Premium — &#8377;75,000 (Most Popular)</option>
                     <option value="Elite Wedding Package (₹95,000)">Elite — &#8377;95,000</option>
                     <option value="Super Elite Wedding Package (₹1,20,000)">Super Elite — &#8377;1,20,000</option>
+                    <option value="DJ &amp; Music Booking">DJ &amp; Music Booking Package</option>
                     <option value="Custom / Pre-Wedding Package">Custom / Pre-Wedding Quote</option>
                   </select>
                 </div>
@@ -1630,11 +1651,20 @@
       <button class="pkg-modal__close" id="packagesModalClose" type="button" aria-label="Close packages viewer">&times;</button>
 
       <div class="pkg-modal__head">
-        <p class="eyebrow">
+        <p class="eyebrow" id="pkgModalEyebrow">
           <span class="eyebrow__dot" aria-hidden="true"></span>
           Official Rate List &middot; ClickAstra
         </p>
         <h2 class="pkg-modal__title" id="pkgModalTitle">Wedding <em>Packages</em></h2>
+      </div>
+
+      <div class="pkg-cat-switch" id="pkgCategorySwitch" role="tablist" aria-label="Package category">
+        <button type="button" class="pkg-cat-pill is-active" data-pkg-cat="photo" role="tab" aria-selected="true">
+          Wedding Packages
+        </button>
+        <button type="button" class="pkg-cat-pill" data-pkg-cat="dj" role="tab" aria-selected="false">
+          Music &amp; DJ Booking
+        </button>
       </div>
 
       <div class="pkg-modal__tabs" id="pkgModalTabs" role="tablist" aria-label="Select wedding package"></div>
@@ -1849,6 +1879,32 @@
               Book Super Elite &mdash; &#8377;1,20,000
             </a>
           </article>
+
+          <!-- Default Music & DJ Booking Card (Replaced automatically when studio adds DJ packages in Admin Console) -->
+          <article class="package-card pkg-card--dj is-cat-hidden" id="pkgDjEmptyCard" data-pkg-cat="dj">
+            <span class="package-card__badge">DJ &amp; Music</span>
+            <div class="package-card__head">
+              <span class="package-card__tier">Music &amp; Sound Division</span>
+              <h3 class="package-card__name">DJ &amp; Baraat Sound Booking</h3>
+              <p class="package-card__price" style="font-size: clamp(1.55rem, 3.2vw, 2.05rem);">Custom Rate Quote</p>
+              <span class="package-card__funcs">Baraat DJ &middot; Sangeet &middot; Haldi &middot; Reception</span>
+            </div>
+            <p class="package-card__group-label">Available Music &amp; Sound Setups</p>
+            <ul class="package-card__list">
+              <li>High-Power Wedding &amp; Baraat DJ Sound</li>
+              <li>Sangeet Stage Audio, Cordless Mics &amp; Mixer</li>
+              <li>Moving Head Lights, Truss &amp; Floor Fog FX</li>
+              <li>Live DJ Event Slot &amp; Custom Rate Quote</li>
+            </ul>
+            <a
+              href="#contact"
+              class="btn btn--gold btn--block package-cta"
+              data-package="DJ &amp; Music Booking"
+              data-event-type="DJ &amp; Music Booking"
+            >
+              Book DJ / Music Event &rarr;
+            </a>
+          </article>
         </div>
       </div>
 
@@ -1909,6 +1965,7 @@
                 <option value="Engagement / Ring Ceremony">Engagement / Ring Ceremony</option>
                 <option value="Reception Only">Reception Only</option>
                 <option value="Destination Multi-Day Wedding">Destination Multi-Day Wedding</option>
+                <option value="DJ &amp; Music Booking">DJ &amp; Music Booking</option>
               </select>
             </div>
             <div class="field">
@@ -1919,6 +1976,7 @@
                 <option value="Premium Wedding Package (₹75,000)" selected>Premium — &#8377;75,000 (Most Popular)</option>
                 <option value="Elite Wedding Package (₹95,000)">Elite — &#8377;95,000</option>
                 <option value="Super Elite Wedding Package (₹1,20,000)">Super Elite — &#8377;1,20,000</option>
+                <option value="DJ &amp; Music Booking">DJ &amp; Music Booking Package</option>
                 <option value="Custom / Pre-Wedding Package">Custom / Pre-Wedding Quote</option>
               </select>
             </div>
@@ -2175,11 +2233,11 @@
   <script src="./atrium-hall.js" defer></script>
   <script src="./spatial-decks.js" defer></script>
   <script src="./i18n-data-a.js" defer></script>
-  <script src="./i18n-data-b.js" defer></script>
+  <script src="./i18n-data-b.js?v=20270102d" defer></script>
   <script src="./i18n.js" defer></script>
   <script src="./theme.js" defer></script>
   <script src="./spatial-3d.js" defer></script>
   <script src="./wedtools.js" defer></script>
-  <script src="./app.js" defer></script>
+  <script src="./app.js?v=20270102d" defer></script>
 </body>
 </html>

@@ -364,35 +364,57 @@
   document.querySelectorAll(".package-cta").forEach((cta) => {
     cta.addEventListener("click", (e) => {
       e.preventDefault();
-      openBookModal({ pkg: cta.dataset.package });
+      openBookModal({ pkg: cta.dataset.package, eventType: cta.dataset.eventType });
     });
   });
 
-  /* ---------- Interactive Packages Modal (Opens on Packages / Chip Tap) ---------- */
+  /* ---------- Interactive Packages Modal (Wedding Packages + Music & DJ Booking) ---------- */
   const pkgModal = document.getElementById("packagesModal");
   const pkgModalClose = document.getElementById("packagesModalClose");
+  const pkgModalEyebrow = document.getElementById("pkgModalEyebrow");
+  const pkgModalTitle = document.getElementById("pkgModalTitle");
+  const pkgCategorySwitch = document.getElementById("pkgCategorySwitch");
   const pkgModalTabs = document.getElementById("pkgModalTabs");
+  const pkgModalControls = document.getElementById("pkgModalControls");
   const pkgModalPrev = document.getElementById("pkgModalPrev");
   const pkgModalNext = document.getElementById("pkgModalNext");
   const pkgModalCounter = document.getElementById("pkgModalCounter");
   const pkgModalCompareBtn = document.getElementById("pkgModalCompareBtn");
   const pkgModalViewport = document.getElementById("pkgModalViewport");
   let pkgIdx = 0;
+  let pkgCat = "photo";
   let pkgCompareAll = false;
 
-  function getModalCards() {
+  function isDjPackage(p) {
+    const f = String(p?.functions_text || "").trim().toLowerCase();
+    const b = String(p?.badge || "").trim().toLowerCase();
+    return /^dj\b|^music\b|\bdj\s*&\s*music\b|\bdj booking\b/.test(f) || b === "dj & music" || b === "dj package";
+  }
+
+  function getAllCards() {
     const grid = document.getElementById("packagesGrid");
     return grid ? Array.from(grid.querySelectorAll(".package-card")) : [];
   }
 
+  function getModalCards() {
+    return getAllCards().filter((c) => (c.dataset.pkgCat || "photo") === pkgCat);
+  }
+
   function renderPackagesModal(idx) {
+    const all = getAllCards();
+    all.forEach((c) => {
+      const cat = c.dataset.pkgCat || "photo";
+      c.classList.toggle("is-cat-hidden", cat !== pkgCat);
+    });
     const cards = getModalCards();
     const n = cards.length;
     if (!n) return;
     pkgIdx = ((idx % n) + n) % n;
+    all.forEach((c) => c.classList.remove("is-modal-active"));
     cards.forEach((c, i) => c.classList.toggle("is-modal-active", i === pkgIdx));
 
     if (pkgModalTabs) {
+      pkgModalTabs.hidden = n <= 1;
       Array.from(pkgModalTabs.children).forEach((tab, i) => {
         const active = i === pkgIdx;
         tab.classList.toggle("is-active", active);
@@ -403,21 +425,44 @@
       });
     }
 
+    if (pkgModalControls) {
+      pkgModalControls.hidden = n <= 1;
+    }
+
     if (pkgModalCounter) {
       const pad = (v) => (v < 10 ? "0" + v : String(v));
       pkgModalCounter.textContent = `${pad(pkgIdx + 1)} / ${pad(n)}`;
     }
   }
 
-  function syncPackagesModal(preferredIdx) {
+  function syncModalHeading() {
+    if (pkgModalEyebrow) {
+      pkgModalEyebrow.innerHTML = `<span class="eyebrow__dot" aria-hidden="true"></span>${
+        pkgCat === "dj" ? "Music &amp; DJ Division &middot; ClickAstra" : "Official Rate List &middot; ClickAstra"
+      }`;
+    }
+    if (pkgModalTitle) {
+      pkgModalTitle.innerHTML = pkgCat === "dj" ? "Music &amp; <em>DJ Booking</em>" : "Wedding <em>Packages</em>";
+    }
+    pkgCategorySwitch?.querySelectorAll("[data-pkg-cat]").forEach((b) => {
+      const active = b.dataset.pkgCat === pkgCat;
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-selected", String(active));
+    });
+  }
+
+  function syncPackagesModal(preferredIdx, category) {
+    if (category === "dj" || category === "photo") pkgCat = category;
+    syncModalHeading();
     const cards = getModalCards();
     if (!cards.length) return;
     if (pkgModalTabs) {
       pkgModalTabs.innerHTML = cards
         .map((c, i) => {
           const nm = c.querySelector(".package-card__name")?.textContent?.trim() || `Plan ${i + 1}`;
-          const pr = c.querySelector(".package-card__price")?.textContent?.replace("/-", "").trim() || "";
-          return `<button type="button" class="pkg-modal__tab" role="tab" aria-selected="false" data-pkg-idx="${i}">${escHtml(nm)} <span>${escHtml(pr)}</span></button>`;
+          const rawPr = c.querySelector(".package-card__price")?.textContent?.replace("/-", "").trim() || "";
+          const pr = /custom/i.test(rawPr) ? "" : rawPr;
+          return `<button type="button" class="pkg-modal__tab" role="tab" aria-selected="false" data-pkg-idx="${i}">${escHtml(nm)}${pr ? ` <span>${escHtml(pr)}</span>` : ""}</button>`;
         })
         .join("");
     }
@@ -428,15 +473,30 @@
     renderPackagesModal(defIdx);
   }
 
-  function openPackagesModal(idx) {
+  function openPackagesModal(idxOrCat) {
     if (!pkgModal) return;
     closeDrawer();
+    let idx = null;
+    if (idxOrCat === "dj" || idxOrCat === "photo") {
+      pkgCat = idxOrCat;
+    } else if (typeof idxOrCat === "number") {
+      pkgCat = "photo";
+      idx = idxOrCat;
+    } else {
+      pkgCat = "photo";
+    }
+    pkgCompareAll = false;
+    pkgModal.classList.remove("is-compare-all");
+    if (pkgModalCompareBtn) {
+      pkgModalCompareBtn.classList.remove("is-active");
+      pkgModalCompareBtn.textContent = "Compare All";
+    }
     const cards = getModalCards();
     const targetIdx =
       typeof idx === "number"
         ? idx
         : Math.max(0, cards.findIndex((c) => c.classList.contains("package-card--featured")));
-    syncPackagesModal(targetIdx);
+    syncPackagesModal(targetIdx, pkgCat);
     pkgModal.hidden = false;
     document.body.classList.add("no-scroll");
     pkgModalClose?.focus();
@@ -451,8 +511,15 @@
   document.querySelectorAll("[data-open-packages]").forEach((trigger) => {
     trigger.addEventListener("click", (e) => {
       e.preventDefault();
-      openPackagesModal();
+      const mode = trigger.dataset.openPackages;
+      openPackagesModal(mode === "dj" ? "dj" : "photo");
     });
+  });
+
+  pkgCategorySwitch?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-pkg-cat]");
+    if (!btn) return;
+    openPackagesModal(btn.dataset.pkgCat === "dj" ? "dj" : "photo");
   });
 
   document.getElementById("rateStrip")?.addEventListener("click", (e) => {
@@ -518,7 +585,11 @@
   document.querySelectorAll("[data-prefill]").forEach((link) => {
     link.addEventListener("click", (e) => {
       e.preventDefault();
-      openBookModal({ eventType: link.dataset.prefill });
+      const ev = link.dataset.prefill;
+      openBookModal({
+        eventType: ev,
+        pkg: ev === "DJ & Music Booking" ? "DJ & Music Booking" : undefined
+      });
     });
   });
 
@@ -706,81 +777,108 @@
         .order("sort_order", { ascending: true });
       if (error || !pkgs?.length) return;
 
-      /* Rebuild quick-jump strip */
-      strip.innerHTML = pkgs
-        .map((p, idx) => {
-          const slug = `pkg-live-${idx + 1}`;
-          return `<a href="#${slug}" class="rate-chip${p.is_featured ? " rate-chip--gold" : ""}">${escHtml(p.name)} <span>${escHtml(formatINR(p.price))}</span></a>`;
-        })
-        .join("");
+      const photoPkgs = pkgs.filter((p) => !isDjPackage(p));
+      const djPkgs = pkgs.filter((p) => isDjPackage(p));
 
-      /* Rebuild package cards */
-      grid.innerHTML = pkgs
-        .map((p, idx) => {
-          const slug = `pkg-live-${idx + 1}`;
-          const services = Array.isArray(p.services) ? p.services : [];
-          const gifts = Array.isArray(p.gifts) ? p.gifts : [];
-          const mrpNum = Number(p.mrp) || 0;
-          const priceNum = Number(p.price) || 0;
-          const saveAmt = mrpNum > priceNum ? mrpNum - priceNum : 0;
-          const labelVal = `${p.name} Wedding Package (${formatINR(priceNum)})`;
-          const cardCls = [
-            "package-card",
-            p.is_featured && !p.is_wide ? "package-card--featured" : "",
-            p.is_wide ? "package-card--wide" : "",
-            p.is_featured && p.is_wide ? "package-card--super" : "",
-            "reveal",
-            "is-visible"
-          ].filter(Boolean).join(" ");
+      function renderPackageCardHtml(p, idx, cat) {
+        const isDj = cat === "dj";
+        const slug = `pkg-${cat}-${idx + 1}`;
+        const services = Array.isArray(p.services) ? p.services : [];
+        const gifts = Array.isArray(p.gifts) ? p.gifts : [];
+        const mrpNum = Number(p.mrp) || 0;
+        const priceNum = Number(p.price) || 0;
+        const saveAmt = mrpNum > priceNum ? mrpNum - priceNum : 0;
+        const labelVal = isDj
+          ? `${p.name} DJ Package (${formatINR(priceNum)})`
+          : `${p.name} Wedding Package (${formatINR(priceNum)})`;
+        const cardCls = [
+          "package-card",
+          isDj ? "pkg-card--dj" : "",
+          p.is_featured && !p.is_wide ? "package-card--featured" : "",
+          p.is_wide ? "package-card--wide" : "",
+          p.is_featured && p.is_wide ? "package-card--super" : "",
+          cat !== pkgCat ? "is-cat-hidden" : "",
+          "reveal",
+          "is-visible"
+        ].filter(Boolean).join(" ");
+        const eventTypeAttr = isDj ? ' data-event-type="DJ &amp; Music Booking"' : "";
+        const funcsFallback = isDj ? "DJ &amp; Music · Baraat · Sangeet" : "Haldi · Mehndi · Wedding";
 
-          return `
-            <article class="${cardCls}" id="${slug}">
-              ${p.badge ? `<span class="package-card__badge">${escHtml(p.badge)}</span>` : ""}
-              <div class="package-card__head">
-                <span class="package-card__tier">Package ${String(idx + 1).padStart(2, "0")}</span>
-                <h3 class="package-card__name">${escHtml(p.name)}</h3>
-                ${mrpNum > priceNum ? `
-                  <p class="package-card__mrp">
-                    <span class="package-card__mrp-label">Package Price:</span>
-                    <s>${escHtml(formatINR(mrpNum))}/-</s>
-                    <span class="package-card__save">Save ${escHtml(formatINR(saveAmt))}</span>
-                  </p>
-                  <p class="package-card__offer-label">Special Offer</p>
-                ` : ""}
-                <p class="package-card__price">${escHtml(formatINR(priceNum))}<span class="package-card__slash">/-</span></p>
-                <span class="package-card__funcs">${escHtml(p.functions_text || "Haldi · Mehndi · Wedding")}</span>
-              </div>
-              <p class="package-card__group-label">Services Included</p>
-              <ul class="package-card__list${p.is_wide ? " package-card__list--cols" : ""}">
-                ${services.map((item) => `<li>${escHtml(item)}</li>`).join("")}
-              </ul>
-              ${gifts.length ? `
-                <div class="package-card__gifts">
-                  <p class="package-card__gifts-title">Complimentary Gifts</p>
-                  <ul${p.is_wide ? ' class="package-card__gifts-row"' : ""}>
-                    ${gifts.map((g) => `<li>${escHtml(g)}</li>`).join("")}
-                  </ul>
-                </div>
+        return `
+          <article class="${cardCls}" id="${slug}" data-pkg-cat="${cat}">
+            ${p.badge ? `<span class="package-card__badge">${escHtml(p.badge)}</span>` : ""}
+            <div class="package-card__head">
+              <span class="package-card__tier">${isDj ? "DJ Package" : "Package"} ${String(idx + 1).padStart(2, "0")}</span>
+              <h3 class="package-card__name">${escHtml(p.name)}</h3>
+              ${mrpNum > priceNum ? `
+                <p class="package-card__mrp">
+                  <span class="package-card__mrp-label">Package Price:</span>
+                  <s>${escHtml(formatINR(mrpNum))}/-</s>
+                  <span class="package-card__save">Save ${escHtml(formatINR(saveAmt))}</span>
+                </p>
+                <p class="package-card__offer-label">Special Offer</p>
               ` : ""}
-              <a
-                href="#contact"
-                class="btn ${p.is_featured ? "btn--gold" : "btn--ghost"} btn--block package-cta"
-                data-package="${escHtml(labelVal)}"
-              >
-                Book ${escHtml(p.name)} &mdash; ${escHtml(formatINR(priceNum))}
-              </a>
-            </article>`;
-        })
-        .join("");
+              <p class="package-card__price">${escHtml(formatINR(priceNum))}<span class="package-card__slash">/-</span></p>
+              <span class="package-card__funcs">${escHtml(p.functions_text || funcsFallback)}</span>
+            </div>
+            <p class="package-card__group-label">${isDj ? "DJ &amp; Sound Setup Included" : "Services Included"}</p>
+            <ul class="package-card__list${p.is_wide ? " package-card__list--cols" : ""}">
+              ${services.map((item) => `<li>${escHtml(item)}</li>`).join("")}
+            </ul>
+            ${gifts.length ? `
+              <div class="package-card__gifts">
+                <p class="package-card__gifts-title">Complimentary Add-ons</p>
+                <ul${p.is_wide ? ' class="package-card__gifts-row"' : ""}>
+                  ${gifts.map((g) => `<li>${escHtml(g)}</li>`).join("")}
+                </ul>
+              </div>
+            ` : ""}
+            <a
+              href="#contact"
+              class="btn ${p.is_featured || isDj ? "btn--gold" : "btn--ghost"} btn--block package-cta"
+              data-package="${escHtml(labelVal)}"${eventTypeAttr}
+            >
+              Book ${escHtml(p.name)} &mdash; ${escHtml(formatINR(priceNum))}
+            </a>
+          </article>`;
+      }
+
+      /* Rebuild quick-jump strip from Wedding Photography packages */
+      if (photoPkgs.length) {
+        strip.innerHTML = photoPkgs
+          .map((p, idx) => {
+            const slug = `pkg-photo-${idx + 1}`;
+            return `<a href="#${slug}" class="rate-chip${p.is_featured ? " rate-chip--gold" : ""}">${escHtml(p.name)} <span>${escHtml(formatINR(p.price))}</span></a>`;
+          })
+          .join("");
+      }
+
+      /* Rebuild Wedding + DJ package cards */
+      const existingStaticPhotoHtml = !photoPkgs.length
+        ? Array.from(grid.querySelectorAll('.package-card:not([data-pkg-cat="dj"])')).map((el) => el.outerHTML).join("")
+        : photoPkgs.map((p, i) => renderPackageCardHtml(p, i, "photo")).join("");
+
+      const djEmptyEl = document.getElementById("pkgDjEmptyCard");
+      const djHtml = djPkgs.length
+        ? djPkgs.map((p, i) => renderPackageCardHtml(p, i, "dj")).join("")
+        : (djEmptyEl ? djEmptyEl.outerHTML : "");
+
+      grid.innerHTML = existingStaticPhotoHtml + djHtml;
 
       /* Sync both booking form dropdowns */
+      const photoOpts = photoPkgs.map((p) => {
+        const labelVal = `${p.name} Wedding Package (${formatINR(p.price)})`;
+        return `<option value="${escHtml(labelVal)}"${p.is_featured ? " selected" : ""}>${escHtml(p.name)} — ${escHtml(formatINR(p.price))}${p.badge ? ` (${escHtml(p.badge)})` : ""}</option>`;
+      }).join("");
+      const djOpts = djPkgs.map((p) => {
+        const labelVal = `${p.name} DJ Package (${formatINR(p.price)})`;
+        return `<option value="${escHtml(labelVal)}">${escHtml(p.name)} — ${escHtml(formatINR(p.price))}</option>`;
+      }).join("");
+
       const optsHtml =
-        pkgs
-          .map((p) => {
-            const labelVal = `${p.name} Wedding Package (${formatINR(p.price)})`;
-            return `<option value="${escHtml(labelVal)}"${p.is_featured ? " selected" : ""}>${escHtml(p.name)} — ${escHtml(formatINR(p.price))}${p.badge ? ` (${escHtml(p.badge)})` : ""}</option>`;
-          })
-          .join("") + `<option value="Custom / Pre-Wedding Package">Custom / Pre-Wedding Quote</option>`;
+        (photoOpts ? `<optgroup label="Wedding Photography Packages">${photoOpts}</optgroup>` : "") +
+        `<optgroup label="Music & DJ Booking">${djOpts}<option value="DJ & Music Booking">DJ & Music Booking (Custom Quote)</option></optgroup>` +
+        `<option value="Custom / Pre-Wedding Package">Custom / Pre-Wedding Quote</option>`;
       if (packageSelect) packageSelect.innerHTML = optsHtml;
       if (mPackageSelect) mPackageSelect.innerHTML = optsHtml;
 
@@ -788,13 +886,13 @@
       grid.querySelectorAll(".package-cta").forEach((cta) => {
         cta.addEventListener("click", (e) => {
           e.preventDefault();
-          openBookModal({ pkg: cta.dataset.package });
+          openBookModal({ pkg: cta.dataset.package, eventType: cta.dataset.eventType });
         });
       });
 
       window.ClickAstraDecks?.refreshPackages?.();
       window.ClickAstraPackagesModal?.sync?.();
-      window.CLICKASTRA_LIVE_PACKAGES = pkgs;
+      window.CLICKASTRA_LIVE_PACKAGES = photoPkgs.length ? photoPkgs : undefined;
       window.ClickAstraWedTools?.refreshGenie?.();
     } catch {
       /* Gracefully retain static fallback packages if offline */

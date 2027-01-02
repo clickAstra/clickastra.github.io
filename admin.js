@@ -397,12 +397,23 @@
     document.getElementById(id).addEventListener("change", renderBookings);
   });
 
+  function isDjPackage(p) {
+    const f = String(p?.functions_text || "").trim().toLowerCase();
+    const b = String(p?.badge || "").trim().toLowerCase();
+    return /^dj\b|^music\b|\bdj\s*&\s*music\b|\bdj booking\b/.test(f) || b === "dj & music" || b === "dj package";
+  }
+
   function syncPkgDropdown() {
     const sel = document.getElementById("bPackage");
     const opts = myPackages.map((p) => {
-      const val = `${p.name} Wedding Package (${formatINR(p.price)})`;
-      return `<option value="${esc(val)}" data-price="${esc(p.price)}">${esc(p.name)} — ${esc(formatINR(p.price))}</option>`;
-    }).join("") + `<option value="Custom / Pre-Wedding Package" data-price="0">Custom / Pre-Wedding Quote</option>`;
+      const dj = isDjPackage(p);
+      const val = dj
+        ? `${p.name} DJ Package (${formatINR(p.price)})`
+        : `${p.name} Wedding Package (${formatINR(p.price)})`;
+      return `<option value="${esc(val)}" data-price="${esc(p.price)}">${dj ? "DJ: " : ""}${esc(p.name)} — ${esc(formatINR(p.price))}</option>`;
+    }).join("") +
+      `<option value="DJ & Music Booking" data-price="0">DJ & Music Booking</option>` +
+      `<option value="Custom / Pre-Wedding Package" data-price="0">Custom / Pre-Wedding Quote</option>`;
     sel.innerHTML = opts;
   }
 
@@ -497,23 +508,75 @@
     closeModal("bookingModal"); toast("Booking deleted."); await loadAll();
   });
 
-  /* ---------- TAB 2: My Packages (Live Website Sync!) ---------- */
+  /* ---------- TAB 2: My Packages (Wedding + Music & DJ Live Website Sync!) ---------- */
+  let pkgCategoryFilter = "all";
+
+  function applyPkgCategoryHints(cat, isEditing) {
+    const nameEl = document.getElementById("pkName");
+    const funcsEl = document.getElementById("pkFuncs");
+    const svcEl = document.getElementById("pkServices");
+    const badgeEl = document.getElementById("pkBadge");
+    const giftsEl = document.getElementById("pkGifts");
+    if (cat === "dj") {
+      if (nameEl) nameEl.placeholder = "e.g., Grand Baraat DJ + Truss Sound";
+      if (badgeEl) badgeEl.placeholder = "e.g., DJ Special";
+      if (svcEl) svcEl.placeholder = "High-Power JBL DJ Setup\nMoving Head Lights & Truss\nCordless Mic + Live Mixer\nFloor Fog / CO2 Jets";
+      if (giftsEl) giftsEl.placeholder = "1 Hour Extra Sangeet Slot\nDhol Entry Sync";
+      if (!isEditing && funcsEl && (!funcsEl.value.trim() || funcsEl.value.trim() === "Haldi · Mehndi · Wedding")) {
+        funcsEl.value = "DJ & Music · Baraat · Sangeet";
+      }
+    } else {
+      if (nameEl) nameEl.placeholder = "e.g., Premium";
+      if (badgeEl) badgeEl.placeholder = "e.g., Most Popular";
+      if (svcEl) svcEl.placeholder = "Photography\nVideography\nDrone Shoot";
+      if (giftsEl) giftsEl.placeholder = "20x30 Couple Photo Frame\nPillow + Mug";
+      if (!isEditing && funcsEl && (!funcsEl.value.trim() || /^dj\b|^music\b/i.test(funcsEl.value.trim()))) {
+        funcsEl.value = "Haldi · Mehndi · Wedding";
+      }
+    }
+  }
+
+  document.getElementById("pkCategory")?.addEventListener("change", (e) => {
+    const cat = e.target.value === "dj" ? "dj" : "photo";
+    const isEditing = Boolean(document.getElementById("editPkgId").value);
+    applyPkgCategoryHints(cat, isEditing);
+  });
+
+  document.getElementById("pkgFilterTabs")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-pkg-filter]");
+    if (!btn) return;
+    pkgCategoryFilter = btn.dataset.pkgFilter || "all";
+    document.querySelectorAll("[data-pkg-filter]").forEach((b) => b.classList.toggle("is-active", b === btn));
+    renderPackages();
+  });
+
+  document.getElementById("addPhotoPkgBtn")?.addEventListener("click", () => openPackageModal(null, "photo"));
+  document.getElementById("addDjPkgBtn")?.addEventListener("click", () => openPackageModal(null, "dj"));
+
   function renderPackages() {
     const box = document.getElementById("packagesContainer");
-    if (!myPackages.length) {
-      box.innerHTML = `<div class="empty-state"><h3 class="empty-state__title">No packages yet</h3><p class="empty-state__text">Click "+ Add Package" to add your first wedding package.</p></div>`;
+    const list = myPackages.filter((p) => {
+      if (pkgCategoryFilter === "dj") return isDjPackage(p);
+      if (pkgCategoryFilter === "photo") return !isDjPackage(p);
+      return true;
+    });
+    if (!list.length) {
+      const isDjEmpty = pkgCategoryFilter === "dj";
+      box.innerHTML = `<div class="empty-state"><h3 class="empty-state__title">${isDjEmpty ? "No DJ & Music packages yet" : "No packages yet"}</h3><p class="empty-state__text">${isDjEmpty ? 'Click "+ Add DJ Package" to publish your first DJ & Music booking rate live on clickastra.github.io.' : 'Click "+ Add Wedding Package" to add your first wedding package.'}</p></div>`;
       return;
     }
-    box.innerHTML = myPackages.map((p) => {
+    box.innerHTML = list.map((p) => {
       const svcs = Array.isArray(p.services) ? p.services : [];
       const gfts = Array.isArray(p.gifts) ? p.gifts : [];
+      const dj = isDjPackage(p);
+      const catTag = dj ? "DJ & MUSIC" : "WEDDING PHOTO";
       const statusTag = p._isFallback ? "CURRENT SITE" : (p.is_active ? "LIVE" : "HIDDEN");
       const btnLabel = p._isFallback ? "View Package" : "Edit / Remove";
       return `
         <article class="pkg-mgr-card${p.is_active ? "" : " is-inactive"}">
           <div class="pkg-mgr-card__head">
             <div>
-              <span class="booking-item__date">#${esc(p.sort_order)} &middot; ${statusTag}</span>
+              <span class="booking-item__date">#${esc(p.sort_order)} &middot; ${catTag} &middot; ${statusTag}</span>
               <h3 class="pkg-mgr-card__name">${esc(p.name)}</h3>
             </div>
             <span class="pkg-mgr-card__price">${esc(formatINR(p.price))}</span>
@@ -531,18 +594,25 @@
     });
   }
 
-  function openPackageModal(p) {
+  function openPackageModal(p, defaultCat) {
     document.getElementById("packageFormError").hidden = true;
     document.getElementById("packageForm").reset();
+    delPkgArmed = false;
+    const delBtn = document.getElementById("deletePkgBtn");
+    if (delBtn) { delBtn.classList.remove("is-confirming"); delBtn.textContent = "Remove Package"; }
+    const cat = p ? (isDjPackage(p) ? "dj" : "photo") : (defaultCat === "dj" ? "dj" : "photo");
+    const catEl = document.getElementById("pkCategory");
+    if (catEl) catEl.value = cat;
+
     document.getElementById("editPkgId").value = p && !p._isFallback ? p.id : "";
     document.getElementById("packageModalTitle").textContent = p
       ? (p._isFallback ? `Current Package — ${p.name}` : `Edit — ${p.name}`)
-      : "Add New Package";
+      : (cat === "dj" ? "Add DJ Booking Package" : "Add Wedding Package");
     document.getElementById("pkName").value = p?.name || "";
     document.getElementById("pkOrder").value = String(p?.sort_order ?? myPackages.length + 1);
     document.getElementById("pkPrice").value = p ? String(p.price) : "";
     document.getElementById("pkMrp").value = p?.mrp ? String(p.mrp) : "";
-    document.getElementById("pkFuncs").value = p?.functions_text || "Haldi · Mehndi · Wedding";
+    document.getElementById("pkFuncs").value = p?.functions_text || (cat === "dj" ? "DJ & Music · Baraat · Sangeet" : "Haldi · Mehndi · Wedding");
     document.getElementById("pkBadge").value = p?.badge || "";
     document.getElementById("pkServices").value = Array.isArray(p?.services) ? p.services.join("\n") : "";
     document.getElementById("pkGifts").value = Array.isArray(p?.gifts) ? p.gifts.join("\n") : "";
@@ -550,6 +620,7 @@
     document.getElementById("pkWide").checked = Boolean(p?.is_wide);
     document.getElementById("pkActive").checked = p ? Boolean(p.is_active) : true;
     document.getElementById("deletePkgBtn").hidden = !p || Boolean(p._isFallback);
+    applyPkgCategoryHints(cat, Boolean(p));
     openModal("packageModal");
   }
 
@@ -562,15 +633,25 @@
       return;
     }
     const id = document.getElementById("editPkgId").value;
+    const cat = document.getElementById("pkCategory")?.value === "dj" ? "dj" : "photo";
     const services = document.getElementById("pkServices").value.split("\n").map((s) => s.trim()).filter(Boolean);
     const gifts = document.getElementById("pkGifts").value.split("\n").map((s) => s.trim()).filter(Boolean);
     const mrpVal = document.getElementById("pkMrp").value.trim();
+    let funcsVal = document.getElementById("pkFuncs").value.trim();
+    if (cat === "dj") {
+      if (!funcsVal) funcsVal = "DJ & Music · Baraat · Sangeet";
+      else if (!/^dj\b|^music\b|\bdj\s*&\s*music\b|\bdj booking\b/i.test(funcsVal)) {
+        funcsVal = `DJ & Music · ${funcsVal}`;
+      }
+    } else {
+      funcsVal = funcsVal.replace(/^DJ\s*&\s*Music\s*[·|:-]\s*/i, "").trim() || "Haldi · Mehndi · Wedding";
+    }
     const payload = {
       name: document.getElementById("pkName").value.trim(),
       sort_order: Math.max(1, Number(document.getElementById("pkOrder").value) || 1),
       price: Math.max(0, Number(document.getElementById("pkPrice").value) || 0),
       mrp: mrpVal ? Math.max(0, Number(mrpVal)) : null,
-      functions_text: document.getElementById("pkFuncs").value.trim() || "Haldi · Mehndi · Wedding",
+      functions_text: funcsVal,
       badge: document.getElementById("pkBadge").value.trim(),
       services,
       gifts,
@@ -582,7 +663,7 @@
     if (!payload.name) { errEl.textContent = "Package name is required."; errEl.hidden = false; return; }
     const { error } = id ? await sb.from("packages").update(payload).eq("id", id) : await sb.from("packages").insert(payload);
     if (error) { errEl.textContent = error.message; errEl.hidden = false; return; }
-    closeModal("packageModal"); toast(id ? "Package updated live!" : "Package added live!"); await loadAll();
+    closeModal("packageModal"); toast(id ? "Package updated live!" : (cat === "dj" ? "DJ Booking package added live!" : "Package added live!")); await loadAll();
   });
 
   document.getElementById("deletePkgBtn").addEventListener("click", async () => {
